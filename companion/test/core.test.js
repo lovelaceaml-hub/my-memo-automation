@@ -208,6 +208,6 @@ test('preaching records get exact boxes; missing genders/ages are spread, and Bi
 
   await h.handleMessage('memo door to door, 1 woman 50s, tools: brochure', 'signal', 21);
   const two = h.claimNext().preaching.records[0];
-  assert.deepEqual(two, { type: 101, people: { F50: 1 }, spread: false, tools: [150] });
+  assert.deepEqual(two, { type: 101, people: { F50: 1 }, spread: false, tools: [150], place: null });
   assert.match(describe(two ? { activities: [], preaching: { records: [two] } } : {}).join(), /Unconnected preaching, Door-to-Door Preaching: 1 woman 50s · tools: Preaching Brochure/);
 });

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { parseMessage, describe, isMemoMessage } = require('../lib/parse.js');
+const { parseMessage, splitDays, describe, isMemoMessage } = require('../lib/parse.js');
 const A = require('../../extension/shared/activities.js');
 
 const today = '2026-09-30'; // a Wednesday
@@ -42,7 +42,7 @@ test('unconnected preaching: people groups become one record per preaching type'
   const r = p('memo street, 2 men 30s, 1 woman 50s');
   assert.deepEqual(r.errors, []);
   assert.deepEqual(r.activities, [102]);
-  assert.deepEqual(r.preaching.records, [{ type: 102, tools: null, groups: [
+  assert.deepEqual(r.preaching.records, [{ type: 102, tools: null, place: null, groups: [
     { count: 2, gender: 'M', age: '30' }, { count: 1, gender: 'F', age: '50' }] }]);
 });
 
@@ -156,4 +156,18 @@ test('matcher basics', () => {
   assert.equal(A.match('member care').hit.cd, 212);
   assert.equal(A.match('streets').hit.cd, 102);
   assert.deepEqual(A.match('zzz'), {});
+});
+
+test('the place goes with the preaching record', () => {
+  const place = (text) => recs(text).map((r) => [r.type, r.place]);
+  assert.deepEqual(place('memo street 33 at UNLV'), [[102, 'UNLV']]);
+  assert.deepEqual(place('memo street, 12, at Walmart in Reno'), [[102, 'Walmart in Reno']]);
+  assert.deepEqual(place('memo street @ UNLV, 2 men 30s'), [[102, 'UNLV']]);
+  assert.deepEqual(place('memo street, 5, place: Legends'), [[102, 'Legends']]);
+  assert.deepEqual(place('memo door to door 3 at Summerlin, street 4 at UNLV'), [[101, 'Summerlin'], [102, 'UNLV']]);
+  assert.deepEqual(place('memo street 12'), [[102, null]]);
+  assert.match(describe({ activities: [], preaching: { records: [{ type: 102, people: { M30: 1 }, spread: false, tools: [10], place: 'UNLV' }] } })[0],
+    /Unconnected preaching, Street Preaching at UNLV: 1 man 30s · tools: Bible/);
+  const days = splitDays('memo\n9/2 street 33 at UNLV\n9/3 street 18 at CSN', '2026-09-30').map((t) => parseMessage(t, { today }));
+  assert.deepEqual(days.map((d) => d.preaching.records[0].place), ['UNLV', 'CSN']);
 });

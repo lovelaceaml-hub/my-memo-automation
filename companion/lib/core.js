@@ -79,7 +79,7 @@ class Helper {
           people[key] = (people[key] || 0) + 1;
         }
       }
-      return { type: r.type, people, spread, tools: r.tools || defaults };
+      return { type: r.type, people, spread, tools: r.tools || defaults, place: r.place || null };
     });
   }
 
@@ -123,7 +123,7 @@ class Helper {
       const recs = ((j.preaching && j.preaching.records) || []).map((r) => {
         const total = Object.values(r.people).reduce((a, b) => a + b, 0);
         const who = !r.spread && Object.keys(r.people).length <= 2 ? Object.entries(r.people).map(([k, c]) => groupText(k, c)).join(', ') : `${total} people`;
-        return `${A.nameOf(r.type).replace(/ Preaching$/, '')} ${who}`;
+        return `${A.nameOf(r.type).replace(/ Preaching$/, '')} ${who}${r.place ? ' at ' + r.place : ''}`;
       }).join('; ');
       const what = recs || (j.activities || []).map(A.nameOf).join(', ');
       if (j.status === 'failed' || j.status === 'cancelled') return `✗ ${D.label(j.date)}: ${what}. ${res.detail || 'not saved'}`;

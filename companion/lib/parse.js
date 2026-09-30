@@ -69,7 +69,17 @@ const TEXT_FIELDS = [
   { re: /^(?:edu(?:cation)?\s+)?meeting\b\s*[:\-]?\s*/i, put: (o, t) => { o.edu.meeting = t || true; } },
   { re: /^other\s+edu(?:cation)?\s*:\s*/i, put: (o, t) => { o.edu.other = t || true; } },
   { re: /^tools?\s*[:\-]\s*/i, put: (o, t) => { o.toolsText = t; } },
+  { re: /^(?:place|where|location|listener)\s*[:\-]\s*/i, put: (o, t) => { setPlace(o, t); } },
 ];
+
+// Where the preaching happened ("at UNLV"): goes in the record's Listener box, the way Anthony
+// fills it in by hand. A place named after a preaching type belongs to that type's record.
+function setPlace(out, text) {
+  const place = String(text || '').trim().replace(/\s+/g, ' ');
+  if (!place) return;
+  out.places = out.places || {};
+  out.places[out.lastType || 'any'] = place;
+}
 
 // People preached to, for an Unconnected preaching record: "2 men 30s", "1 woman", "2m30",
 // "1 college woman", "3 unconnected". Genders or ages left out are filled in later (core.js).
@@ -204,6 +214,13 @@ function parseMessage(text, opts) {
 }
 
 function classify(seg, out, prefer) {
+  // "street 33 at UNLV", "at Walmart in Reno", "street @ UNLV": the place, then the rest.
+  const at = seg.match(/^(.*?)(?:^|\s+)(?:at|@)\s+(.+)$/i);
+  if (at && !/^\d+$/.test(at[2].trim())) {
+    if (at[1].trim()) classify(at[1].trim(), out, prefer);
+    setPlace(out, at[2]);
+    return;
+  }
   const n = A.norm(seg);
   if (!n) return;
   let m;
@@ -322,6 +339,8 @@ function buildRecords(out) {
   }
   if (!p.groups.length) {
     if (tools) out.warnings.push('Tools only go on preaching records, and this message has no people preached to.');
+    if (out.places) out.warnings.push('A place only goes on a preaching record, and this message has no people preached to.');
+    delete out.places;
     delete p.groups;
     return;
   }
@@ -338,8 +357,13 @@ function buildRecords(out) {
     if (!rec) p.records.push((rec = { type, groups: [], tools }));
     rec.groups.push({ count: g.count, gender: g.gender, age: g.age });
   }
+  const places = out.places || {};
+  for (const r of p.records) r.place = places[r.type] || places.any || null;
+  if (Object.keys(places).length && !p.records.length) out.warnings.push('A place only goes on a preaching record, and this message has no people preached to.');
+  delete out.places;
   for (const r of p.records) {
     const total = r.groups.reduce((n, g) => n + g.count, 0);
+    if (r.place && r.place.length > 100) out.errors.push('The place can be at most 100 characters.');
     if (total > 100) out.errors.push(`My Memo takes at most 100 people in one record, and this has ${total}.`);
   }
   delete p.groups;
@@ -369,7 +393,8 @@ function describe(job) {
     const people = r.people ? Object.entries(r.people).map(([k, c]) => groupText(k, c)).join(', ')
       : r.groups.map((g) => `${g.count}${g.gender ? ' ' + g.gender : ''}${g.age ? ' ' + g.age : ''}`).join(', ');
     const tools = r.tools && r.tools.length ? ` · tools: ${r.tools.map((cd) => (A.TOOLS.find((t) => t.cd === cd) || {}).name).join(', ')}` : '';
-    lines.push(`Unconnected preaching, ${A.nameOf(r.type)}: ${people}${r.spread ? ' (genders/ages not given were spread across 20s-40s)' : ''}${tools}`);
+    const where = r.place ? ` at ${r.place}` : '';
+    lines.push(`Unconnected preaching, ${A.nameOf(r.type)}${where}: ${people}${r.spread ? ' (genders/ages not given were spread across 20s-40s)' : ''}${tools}`);
   }
   if (job.visit && job.visit.member) lines.push('Visited member: ' + job.visit.member);
   if (job.visit && job.visit.nonmember) lines.push('Visited nonmember: ' + job.visit.nonmember);
@@ -387,6 +412,7 @@ const HELP = [
   'How to send your Daily Activity Memo (Note to Self):',
   '• memo door to door, online',
   '• memo street, 2 men 30s, 1 woman 50s  (unconnected preaching)',
+  '• memo street 12 at UNLV  (the place goes in the Listener box)',
   '• memo yesterday door to door, 3 people, tools: bible, brochure',
   '• Several days at once, one line each:  memo\n  9/1 street 12\n  9/2 acquaintance, 1 40m',
   '• memo online, service: set up chairs',

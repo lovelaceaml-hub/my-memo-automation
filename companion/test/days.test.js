@@ -49,7 +49,7 @@ test('small typos still find the activity', () => {
 test('a plain number after a preaching type is a head count', () => {
   const r = parseMessage('memo street 12', { today });
   assert.deepEqual(r.errors, []);
-  assert.deepEqual(r.preaching.records, [{ type: 102, tools: null, groups: [{ count: 12, gender: null, age: null }] }]);
+  assert.deepEqual(r.preaching.records, [{ type: 102, tools: null, place: null, groups: [{ count: 12, gender: null, age: null }] }]);
   assert.deepEqual(parseMessage('memo street, 40', { today }).preaching.records[0].groups, [{ count: 40, gender: null, age: null }]);
 });
 

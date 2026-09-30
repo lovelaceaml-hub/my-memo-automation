@@ -20,6 +20,7 @@ Open Signal, go to **Note to Self**, and send a message that starts with `memo`:
 | `memo door to door, 3 people` | Same, with genders and ages left out: they're spread across 20s–40s at random, and the reply says so |
 | `memo street, 2m30 1f50, tools: bible, brochure` | Short forms, and your own choice of tools (Bible is used when you name none) |
 | `memo street 12` | 12 people, genders and ages spread across 20s–40s |
+| `memo street 12 at UNLV` | Same, with the place in the record's Listener box (also `@ UNLV` or `place: UNLV`) |
 | `memo` then one line per day, like `9/1 street 12` / `9/2 acquaintance, 1 40m` | Several days at once. Lines with the same date are joined. You get one reply now and one summary when all are in |
 | `memo online, service: set up chairs` | Adds a Volunteer Service note |
 | `memo evangelist education, meeting: Sabbath education` | An education activity with its detail |
@@ -39,7 +40,7 @@ Good to know:
 - **Up to 3 activities a day.** That is My Memo's own limit.
 - **Only your Major Activities can be ticked.** If you name one that isn't on your list, the reply lists yours. To change the list, use "Setting Major Activities" on the memo page.
 - **Education activities need one detail**: `meeting: …`, `sermon evaluation`, `lms`, or `other edu: …`.
-- **Unconnected preaching** is entered for you when the message names the people: say how you preached (door to door, street, booth, event or acquaintance) and who, like `2 men 30s`, `1 woman 50s`, `1 college woman`, `2 high school boys`, `1 young adult man`, or short forms `2m30`, `1f50`. Leave out genders or ages and they're spread at random across 20s–40s. The Listener box gets the preaching type (never a real name), team member 1 is you, the region is your church's, and tools are Bible unless you say `tools: …` (up to 3).
+- **Unconnected preaching** is entered for you when the message names the people: say how you preached (door to door, street, booth, event or acquaintance) and who, like `2 men 30s`, `1 woman 50s`, `1 college woman`, `2 high school boys`, `1 young adult man`, or short forms `2m30`, `1f50`. Leave out genders or ages and they're spread at random across 20s–40s. The Listener box gets the place when you add one (`at UNLV`), otherwise the preaching type (never a real name; a place under 4 letters gets the type added, like "CSN (Street Preaching)"), team member 1 is you, the region is your church's, and tools are Bible unless you say `tools: …` (up to 3).
 - **Connected contacts** (people who gave you their details) still need to be entered in My Memo yourself for now.
 - **Older days:** preaching records can go in up to 12 months back, but My Memo closes each day's memo after a while. Then the reply says the preaching was entered and the memo was not changed.
 - **Small typos** in activity names are fine ("steet", "acquiantance").

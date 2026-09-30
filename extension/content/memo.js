@@ -214,9 +214,12 @@
     }
 
     setValue($('#preachDate'), job.date);
-    // "Listener" must be 4-100 characters and never a real name; unconnected listeners have none,
-    // so the preaching type goes there ("Street Preaching").
-    if ($('#nickName') && !$('#nickName').value.trim()) setValue($('#nickName'), A.nameOf(rec.type));
+    // "Listener" must be 4-100 characters and never a real name. Anthony puts the place there
+    // ("UNLV"); without one the preaching type goes in ("Street Preaching"). A short place gets
+    // the type added so it reaches 4 characters ("CSN (Street Preaching)").
+    const place = (rec.place || '').trim();
+    const listener = !place ? A.nameOf(rec.type) : place.length >= 4 ? place : `${place} (${A.nameOf(rec.type)})`;
+    if ($('#nickName')) setValue($('#nickName'), listener.slice(0, 100));
     for (const [key, c] of Object.entries(rec.people)) {
       const box = $(`input[name="${AGE_INPUT[key]}"]`);
       if (!box) return { ok: false, detail: `The form has no box for ${key} (${n}).` };
