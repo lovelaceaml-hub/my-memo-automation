@@ -17,7 +17,9 @@ function loadSignalSettings(songIngestConfigPath) {
   return { bin: home(c.signalCliBin), javaHome: home(c.javaHome), account: String(c.signalAccount) };
 }
 
-function makeSender({ settings, log, dryRun, retries = 3, backoffMs = 20000, timeoutMs = 60000 }) {
+// signal-cli can take over a minute on a send (Java start-up, then the send itself). On
+// 2026-09-30 a 60-second limit cut one off after the message had already been delivered.
+function makeSender({ settings, log, dryRun, retries = 3, backoffMs = 20000, timeoutMs = 180000 }) {
   let chain = Promise.resolve();
 
   function once(text) {
@@ -34,9 +36,19 @@ function makeSender({ settings, log, dryRun, retries = 3, backoffMs = 20000, tim
       return true;
     }
     for (let attempt = 1; attempt <= retries; attempt++) {
+      const started = Date.now();
       const { err, stderr } = await once(text);
-      if (!err) return true;
-      const why = (stderr.trim() || err.message).split('\n').pop();
+      const secs = Math.round((Date.now() - started) / 1000);
+      if (!err) {
+        log(`[signal] sent in ${secs}s: ${text.split('\n')[0]}`);
+        return true;
+      }
+      if (err.killed) {
+        // Never resend after a timeout: the message may already be on Anthony's phone.
+        log(`[signal] no answer after ${secs}s, stopped waiting (it may still have been delivered): ${text.split('\n')[0]}`);
+        return false;
+      }
+      const why = stderr.trim().split('\n').pop() || `exit ${err.code}`;
       if (LOCK_RE.test(stderr) && attempt < retries) {
         log(`[signal] busy, retrying in ${backoffMs / 1000}s: ${why}`);
         await new Promise((r) => setTimeout(r, backoffMs));
