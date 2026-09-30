@@ -14,10 +14,13 @@ Updated 2026-09-30.
 
 - **Signal replies:** the first two real replies (2026-09-30, 10:36 and 11:16) were lost because the companion's LaunchAgent ran as `ProcessType Background`, which throttled signal-cli until it hung. Proven with side-by-side launchd tests to an unregistered number (Standard 6 s, Background over 160 s). Now `Standard`; each send logs `[signal] sent in Ns`.
 
+- **Online Mission record (2026-09-30):** every item the autopilot finishes goes to `companion/data/online-mission.jsonl` (date, number, video/reading, title, link, Like result). Viewed on the extension page `pages/history.html` (panel button "Past videos and readings"), with an "I commented" tick kept in the companion's state; `memo videos [date]` answers in Signal with the links. Days before the recorder were backfilled from Chrome Profile 5's history with `companion/tools/backfill-chrome-history.js` (videos only).
+
 ## How My Memo behaves (learned)
 
 Online Mission (from the 2026-09-27 build, still true):
 - Items must be done in order; Refresh before an item is done swaps it for a new item.
+- Each Today's Content slide carries its link in `data-key` (My Memo's `normalizeUrl(CONTENT_URL)`); a video's thumbnail is `img.youtube.com/vi/<videoId>/mqdefault.jpg`. The page global `g_missionContents` holds the items. The Stage Map draws its stages a moment before they answer clicks, so the autopilot retries the stage click.
 - Reading: open item, wait the 1:00 timer (counts only while the page is visible), Close; it marks itself done, then Refresh.
 - Video: thumbnail opens YouTube; the extension opens it in a background tab, Likes (never Unlikes), closes it; then the Comment icon, Completed, Refresh.
 - "Mission N completed / Score x2" pop-ups need Ok. After item 10: Ok, Today's Content X (`.modal-header .modal-close-btn`), back arrow (`.btnBack`) to `/onlineMission_v2.wmc`, "Save to Online Mission Attendance" (`#btnOnlineAct`), then Ok.

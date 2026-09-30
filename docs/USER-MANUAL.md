@@ -23,6 +23,8 @@ Open Signal, go to **Note to Self**, and send a message that starts with `memo`:
 | `memo complete` | Presses Completed on today's memo |
 | `memo skip` | No memo today, and no reminder |
 | `memo status` | Tells you today's Online Mission and memo status |
+| `memo videos` | Sends today's Online Mission videos with their YouTube links, so you can tap one and comment |
+| `memo videos yesterday` | The same for another day |
 | `memo help` | Sends these examples |
 
 A few minutes later you get a Signal message starting with **[My Memo]** that lists exactly what My Memo kept. If something could not be saved, that message says why in plain words.
@@ -47,6 +49,14 @@ Between **10:30 PM and 6:30 AM** the helper keeps its own news (like "you're sig
 - It starts at 1:00 AM. The site only counts reading time while the My Memo window is **visible on screen**, so if the Mac is locked it waits and finishes after you unlock.
 - If My Memo has signed you out, you get a Signal message in the morning. Sign in to My Memo in Chrome, and the run starts by itself.
 - To run it yourself: click **My Memo** at the bottom right, then **Start Online Mission** (or **Run all items** on Today's Content).
+
+### Going back to the videos (to leave a real comment)
+
+Every item the Online Mission does is kept on your Mac: the date, whether it was a video or a reading, its title and its link.
+
+- **On your phone:** send `memo videos` (or `memo videos yesterday`) to Note to Self. The reply lists that day's videos with links. Tap one and comment in YouTube.
+- **On the computer:** click **My Memo**, then **Past videos and readings**. Each video has a **Comment on YouTube** button and an **I commented** tick box, so you can see which ones you have done. (`memo videos` shows "(commented ✓)" for those too.)
+- Days before September 30 were filled in from Chrome's own history, so only their videos are there, not their readings.
 
 ## The My Memo button and keys
 

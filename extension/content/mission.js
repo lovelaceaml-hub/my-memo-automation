@@ -73,6 +73,17 @@
   const allDone = () => /completed all today.s missions/i.test(document.body.innerText);
   const title = () => ((activeSlide() && $('.content-title', activeSlide())) || {}).textContent?.trim() || '';
   // The slider is on the Stage Map page all along, just hidden until today's stage is opened.
+  // What the current item is: My Memo keeps each item's link on its slide (data-key), and a
+  // video's thumbnail is YouTube's own image for that video ID.
+  function currentItem() {
+    const s = activeSlide();
+    const video = !!$('.video-thumb', s);
+    const img = video && $('.video-thumb img', s);
+    const id = img && (img.getAttribute('src') || '').match(/\/vi\/([\w-]+)\//);
+    let url = id ? `https://www.youtube.com/watch?v=${id[1]}` : (s.getAttribute('data-key') || '');
+    if (url && !/^https?:\/\//.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+    return { kind: video ? 'video' : 'reading', title: title(), url };
+  }
   const onTodaysContent = () => MMH.shown($('.mission-content-slider'));
 
   let running = false;
@@ -114,10 +125,12 @@
   }
 
   async function doVideo() {
+    let result = null;
     const ts = Date.now();
     await store.set('ytDone', null);
     await send({ type: 'video:expect', ts });
-    const onOpen = (e) => send({ type: 'video:open', url: e.detail });
+    let opened = null;
+    const onOpen = (e) => { opened = e.detail; send({ type: 'video:open', url: e.detail }); };
     document.addEventListener('mmh:open', onOpen);
     document.documentElement.dataset.mmhVideo = '1';
     try {
@@ -128,6 +141,7 @@
         return d && d.ts === ts ? d : null;
       }, 40000, 1000);
       ui.log('  YouTube: ' + (done ? done.result : 'no answer (check the YouTube tab)'));
+      result = { result: done ? done.result : 'no answer', url: opened };
     } finally {
       delete document.documentElement.dataset.mmhVideo;
       document.removeEventListener('mmh:open', onOpen);
@@ -138,6 +152,7 @@
     const b = completeBtn();
     if (b && !b.disabled) b.click();
     counts.videos++;
+    return result;
   }
 
   async function run() {
@@ -155,13 +170,16 @@
         dismissPopups();
         const n = currentNum();
         if (!isDone()) {
-          const isVideo = !!$('.video-thumb', activeSlide());
+          const item = currentItem();
+          const isVideo = item.kind === 'video';
           ui.status(`Working on item ${n} of 10…`);
-          ui.log(`${String(n).padStart(2, '0')}/10 ${isVideo ? '[video]' : '[reading]'} ${title().slice(0, 40)}`);
-          if (isVideo) await doVideo(); else await doReading();
+          ui.log(`${String(n).padStart(2, '0')}/10 ${isVideo ? '[video]' : '[reading]'} ${item.title.slice(0, 40)}`);
+          const v = isVideo ? await doVideo() : (await doReading(), null);
           const ok = await waitFor(() => isDone() || allDone(), 8000);
           if (!ok) { stoppedWhy = `item ${n} was not marked done`; break; }
           ui.log('  ✓ done');
+          // Kept on the Mac so Anthony can go back to the videos and leave a real comment.
+          send({ type: 'mission:item', item: { date: today(), n, ...item, url: (v && v.url) || item.url, result: v && v.result } });
           await store.set('missionRunning', Date.now());
         }
         await sleep(1000);

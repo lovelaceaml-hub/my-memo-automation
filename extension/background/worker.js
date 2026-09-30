@@ -208,6 +208,10 @@ async function handle(msg, sender) {
     case 'majors': tell({ type: 'majors', list: msg.list }); return {};
     case 'memoFilled': tell({ type: 'memoFilled', date: msg.date }); return {};
     case 'mission': tell({ type: 'mission', ...msg.event }); return {};
+    case 'mission:item': tell({ type: 'missionItem', item: msg.item }); return {};
+    case 'history:get': return api('GET', `/history?days=${+msg.days || 60}`);
+    case 'history:mark': await api('POST', '/events', { type: 'commented', url: msg.url, commented: !!msg.commented }); return { ok: true };
+    case 'open:history': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/history.html') }); return {};
     case 'signedOut':
       await loc.set('signedIn', false);
       tell({ type: 'signedOut', context: msg.context });

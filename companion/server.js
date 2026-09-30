@@ -16,6 +16,7 @@ const { execFile } = require('child_process');
 
 const { Store } = require('./lib/store.js');
 const { Helper } = require('./lib/core.js');
+const { History } = require('./lib/history.js');
 const { drain } = require('./lib/inbox.js');
 const { isMemoMessage } = require('./lib/parse.js');
 const { loadSignalSettings, makeSender } = require('./lib/signal.js');
@@ -59,7 +60,8 @@ function launchChrome() {
     'https://mm.watv.org/report_day.wmc'], (err) => { if (err) log('[chrome] open failed: ' + err.message); });
 }
 
-const helper = new Helper({ store, send, config: cfg, launchChrome, log });
+const history = new History(path.join(DATA, 'online-mission.jsonl'));
+const helper = new Helper({ store, send, config: cfg, history, launchChrome, log });
 
 // ---- HTTP API for the extension ---------------------------------------------
 
@@ -116,6 +118,9 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && url.pathname === '/status') {
       return reply(200, { ...helper.publicStatus(), extensionVersion: extensionVersion() });
+    }
+    if (req.method === 'GET' && url.pathname === '/history') {
+      return reply(200, { items: helper.historyList(Math.min(+url.searchParams.get('days') || 60, 400)) });
     }
     if (req.method === 'GET' && url.pathname === '/jobs/next') {
       return reply(200, { job: helper.claimNext() });

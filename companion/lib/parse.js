@@ -88,12 +88,18 @@ function parseMessage(text, opts) {
   if (!bare || bare === 'help') return { ...out, command: 'help' };
   if (/^(status|how am i doing)$/.test(bare)) return { ...out, command: 'status' };
   if (/^(cancel|stop|undo)$/.test(bare)) return { ...out, command: 'cancel' };
+  // "memo videos" / "memo videos yesterday": the day's Online Mission videos, to comment on.
+  if (/^(videos?|youtube)\b/.test(bare)) {
+    takeDate(rest.replace(/^\s*(videos?|youtube)\b[\s,:\-]*/i, ''), today, out);
+    return { ...out, command: 'videos' };
+  }
 
   rest = takeDate(rest, today, out).replace(/^[\s,:;\-]+/, '');
   if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
 
   const after = A.norm(rest);
   if (/^(skip|none|nothing|no memo|off)( today)?$/.test(after)) return { ...out, command: 'skip' };
+  if (/^(videos?|youtube)$/.test(after)) return { ...out, command: 'videos' };
   if (!after && out.dateGiven) return { ...out, command: 'help' };
 
   for (const line of rest.split(/\n|;/)) {
@@ -228,6 +234,7 @@ const HELP = [
   '• memo complete  (submit today to your leader)',
   '• memo skip  (no memo today, no reminder)',
   '• memo status',
+  '• memo videos  (today\'s Online Mission videos, to comment on)',
   'Put "service:", "note:" or "visited member ..." at the end.',
 ].join('\n');
 

@@ -17,8 +17,8 @@ const STUCK_AFTER = 15 * MIN;      // tell Anthony a memo is still waiting
 const ACTIVE = ['queued', 'working', 'waiting', 'saved', 'completed'];
 
 class Helper {
-  constructor({ store, send, config, now = () => new Date(), launchChrome = () => {}, log = () => {} }) {
-    Object.assign(this, { store, send, config, now, launchChrome, log });
+  constructor({ store, send, config, history = null, now = () => new Date(), launchChrome = () => {}, log = () => {} }) {
+    Object.assign(this, { store, send, config, history, now, launchChrome, log });
   }
 
   get d() { return this.store.data; }
@@ -43,6 +43,7 @@ class Helper {
     if (r.command === 'help') reply = HELP;
     else if (r.command === 'status') reply = this.statusText();
     else if (r.command === 'cancel') reply = this.cancel();
+    else if (r.command === 'videos') reply = this.videosText(r.dateGiven ? r.date : null);
     else if (r.command === 'skip') {
       this.d.skipped[r.date] = true;
       reply = `No memo for ${D.label(r.date)}. I won't remind you about it.`;
@@ -163,6 +164,11 @@ class Helper {
       await this.signedOut(e.context || 'memo');
     } else if (e.type === 'signedIn') {
       ext.signedIn = true;
+    } else if (e.type === 'missionItem' && this.history) {
+      if (this.history.add(e.item || {})) this.log(`[history] ${e.item.date} ${e.item.kind} ${e.item.title}`);
+    } else if (e.type === 'commented' && e.url) {
+      if (e.commented) this.d.commented[e.url] = this.iso();
+      else delete this.d.commented[e.url];
     } else if (e.type === 'memoFilled' && /^\d{4}-\d\d-\d\d$/.test(e.date)) {
       this.d.filled[e.date] = true; // filled on the site some other way, so no reminder
     }
@@ -234,6 +240,22 @@ class Helper {
     const memo = !job ? (this.d.skipped[today] ? 'skipped' : 'nothing sent yet') : job.status;
     const chrome = this.ms(this.d.ext.lastSeen) > EXT_ASLEEP ? 'not running' : this.d.ext.signedIn === false ? 'running, signed out' : 'running ✓';
     return `${D.label(today)}\nOnline Mission: ${mission}\nDaily Activity Memo: ${memo}\nChrome helper: ${chrome}`;
+  }
+
+  // Signal-friendly list of a day's videos with their links (tap one to comment from the phone).
+  videosText(date) {
+    if (!this.history) return 'No Online Mission record yet.';
+    const day = date || this.history.lastVideoDate(this.today());
+    const list = day ? this.history.videos(day) : [];
+    if (!list.length) return `No Online Mission videos recorded for ${D.label(date || this.today())}.`;
+    const lines = list.map((v, i) => `${i + 1}. ${v.title}${this.d.commented[v.url] ? ' (commented ✓)' : ''}\n${v.url}`);
+    return `Online Mission videos, ${D.label(day)}:\n${lines.join('\n')}`;
+  }
+
+  // Past Online Mission items for the history page, newest day first.
+  historyList(days = 60) {
+    if (!this.history) return [];
+    return this.history.recent(D.addDays(this.today(), -days)).map((r) => ({ ...r, commented: !!this.d.commented[r.url] }));
   }
 
   publicStatus() {

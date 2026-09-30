@@ -15,6 +15,7 @@ const EMPTY = () => ({
   notices: {},       // key -> when a one-off warning was sent (signed out, stopped run, ...)
   seen: [],          // Signal message timestamps already handled
   held: [],          // messages waiting for quiet hours to end
+  commented: {},     // Online Mission video link -> when Anthony ticked "I commented"
   ext: {},           // what the Chrome extension last told us (lastSeen, signedIn, version, majors)
   nextId: 1,
 });

@@ -63,6 +63,7 @@
         <p class="status">Checking…</p>
         <div class="buttons"></div>
         <ol class="log"></ol>
+        <p class="hint"><button class="act quiet past" type="button">Past videos and readings</button></p>
       </section>
       <section id="memo">
         <h3>Daily Activity Memo</h3>
@@ -86,6 +87,7 @@
   };
   launcher.addEventListener('click', () => setOpen(panel.hidden));
   root.querySelector('.close').addEventListener('click', () => setOpen(false));
+  root.querySelector('.past').addEventListener('click', () => MMH.send({ type: 'open:history' }));
 
   function section(id) {
     const s = root.getElementById(id);

@@ -1,0 +1,58 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #1a1d24;
+  --muted: #5b6270;
+  --line: #e2e5ea;
+  --accent: #1f5fd6;
+  --accent-ink: #ffffff;
+  --done: #1d7a3e;
+  --focus: #f59e0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161b;
+    --card: #1d2027;
+    --ink: #eceef2;
+    --muted: #a3aab8;
+    --line: #30343d;
+    --accent: #5b8def;
+    --accent-ink: #0b1020;
+    --done: #58c47d;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+header, main { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 28px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+.lead { margin: 0 0 14px; color: var(--muted); }
+.filter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.filter input, .item input { width: 22px; height: 22px; }
+h2 { font-size: 15px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); margin: 26px 0 8px; }
+.day { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.kind { flex: none; min-width: 70px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.title { flex: 1; min-width: 0; }
+.title a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.title a:hover { text-decoration: underline; }
+.title small { display: block; color: var(--muted); font-size: 13px; }
+.open {
+  flex: none; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center;
+  border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none;
+}
+.mark { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.mark.on { color: var(--done); font-weight: 700; }
+.note { color: var(--muted); padding: 20px 0; }
+a:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .item { flex-wrap: wrap; }
+  .kind { min-width: 0; }
+  .title { flex-basis: 100%; order: -1; }
+}
