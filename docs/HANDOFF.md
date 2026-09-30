@@ -12,6 +12,8 @@ Updated 2026-09-30.
 - **Chrome was signed out of My Memo at 1:00 AM on 2026-09-30** (Easy Keys history shows `login.wmc#autorun`), so that night's run did not happen. The extension now messages Anthony when this happens and starts the run after he signs in.
 - **Not built yet:** creating preaching contact records (Activity page, `write.wmc`). A memo with a preaching activity saves only when that day's contacts are already entered; otherwise My Memo's own refusal is passed back.
 
+- **Signal replies:** the first two real replies (2026-09-30, 10:36 and 11:16) were lost because the companion's LaunchAgent ran as `ProcessType Background`, which throttled signal-cli until it hung. Proven with side-by-side launchd tests to an unregistered number (Standard 6 s, Background over 160 s). Now `Standard`; each send logs `[signal] sent in Ns`.
+
 ## How My Memo behaves (learned)
 
 Online Mission (from the 2026-09-27 build, still true):

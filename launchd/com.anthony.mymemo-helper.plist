@@ -17,8 +17,10 @@
   <true/>
   <key>ThrottleInterval</key>
   <integer>30</integer>
+  <!-- Standard, never Background: macOS throttles Background jobs so hard that signal-cli
+       (Java) hung for minutes and Signal replies were lost (2026-09-30). -->
   <key>ProcessType</key>
-  <string>Background</string>
+  <string>Standard</string>
 
   <key>StandardOutPath</key>
   <string>/Users/anthony/Library/Logs/mymemo/helper.log</string>

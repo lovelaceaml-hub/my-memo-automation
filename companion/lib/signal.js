@@ -17,11 +17,11 @@ function loadSignalSettings(songIngestConfigPath) {
   return { bin: home(c.signalCliBin), javaHome: home(c.javaHome), account: String(c.signalAccount) };
 }
 
-// On 2026-09-30 the first real send sat silent for 60 seconds, was cut off, and never arrived,
-// while church-announcements' identical sends finish in 4-10 seconds. The difference was that
-// this sender left signal-cli's input open (execFile); church-announcements' spawnSync closes it.
-// So input is closed here too, the limit is 3 minutes, and signal-cli runs with -v so a stall
-// leaves its last lines in the log.
+// On 2026-09-30 the first two real sends hung silently and were lost. The cause was the
+// LaunchAgent's ProcessType Background: macOS throttled signal-cli (Java) until it never finished.
+// The LaunchAgent is Standard now (the same send finishes in about 6 seconds). Input stays closed
+// like church-announcements' sender, the limit is 3 minutes, and -v leaves signal-cli's last
+// lines in the log if a send ever stalls again.
 function makeSender({ settings, log, dryRun, retries = 3, backoffMs = 20000, timeoutMs = 180000 }) {
   let chain = Promise.resolve();
 

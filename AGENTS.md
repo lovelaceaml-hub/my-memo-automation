@@ -23,6 +23,7 @@ Active plan: `docs/PLAN-my-memo-helper.md`; its `## Build log` is at the end of 
 - **Test sends:** run the companion with `MMH_DRY_RUN=1` so Signal messages are only logged, and delete `companion/data/state.json` afterwards if the run was not real (a leftover job for today suppresses the 9 PM reminder).
 - **Data stays local:** `companion/data/` (token, jobs, inbox) and `extension/config.js` (the shared token) are Git-ignored. Cached My Memo pages hold personal identifiers: keep them in a scratchpad, never in the repo.
 - **Chrome path:** Profile 5 loads the extension from `~/Projects/my-memo-easy-keys`, a symlink to `extension/`. Do not delete or rename that link until the extension is loaded from `extension/` directly.
+- **Never give the companion's LaunchAgent `ProcessType Background`.** macOS throttles it until signal-cli (Java) hangs for minutes; two Signal replies were lost that way on 2026-09-30. It is `Standard`.
 - The companion's HTTP API is loopback only, needs the `x-mmh-token` header, and refuses any request with a web-page Origin.
 - Pressing **Completed** submits the day to Anthony's leader and locks it. The helper only does that when the message says `complete`/`done` or `memo complete`.
 - Anthony signs in to My Memo himself (WATV ID, password, common key). Never type those.
