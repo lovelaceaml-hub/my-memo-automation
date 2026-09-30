@@ -98,6 +98,15 @@ function parsePeople(n) {
   for (const w of rest.split(/\s+/).filter(Boolean)) {
     const d = w.match(/^(\d{2})s?$/);
     if (d) { g.age = decade(d[1]); meaningful = true; continue; }
+    // Age and gender run together, either order: "40m", "40sm", "m40", "f50s".
+    const ag = w.match(/^(\d{2})s?([mf])$/) || w.match(/^([mf])(\d{2})s?$/);
+    if (ag) {
+      const [age, gen] = /\d/.test(ag[1]) ? [ag[1], ag[2]] : [ag[2], ag[1]];
+      g.age = decade(age);
+      g.gender = GENDER[gen];
+      meaningful = true;
+      continue;
+    }
     if (/^teen(s|agers?)?$/.test(w)) { g.age = 'teen'; meaningful = true; continue; }
     if (GENDER[w]) { g.gender = GENDER[w]; meaningful = true; continue; }
     if (PEOPLE_FILLER.has(w)) { meaningful = true; continue; }

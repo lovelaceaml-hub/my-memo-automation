@@ -55,6 +55,10 @@ test('short forms, student groups, and missing genders or ages', () => {
   assert.deepEqual(recs('memo street, 2 women')[0].groups, [{ count: 2, gender: 'F', age: null }]);
   assert.deepEqual(recs('memo street, unconnected 4')[0].groups, [{ count: 4, gender: null, age: null }]);
   assert.equal(recs('memo street, 1 man 75')[0].groups[0].age, '70');
+  for (const text of ['1 40m', '1 m40', '1 40sm', '1 40 m', '1 40s man', '1m40']) {
+    assert.deepEqual(recs('memo acquaintance, ' + text)[0].groups, [{ count: 1, gender: 'M', age: '40' }], text);
+  }
+  assert.deepEqual(recs('memo street, 2 f50s')[0].groups, [{ count: 2, gender: 'F', age: '50' }]);
 });
 
 test('typed without commas', () => {
