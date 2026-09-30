@@ -72,7 +72,8 @@
   const isDone = () => { const b = completeBtn(); return b && b.disabled; };
   const allDone = () => /completed all today.s missions/i.test(document.body.innerText);
   const title = () => ((activeSlide() && $('.content-title', activeSlide())) || {}).textContent?.trim() || '';
-  const onTodaysContent = () => !!$('.mission-content-slider');
+  // The slider is on the Stage Map page all along, just hidden until today's stage is opened.
+  const onTodaysContent = () => MMH.shown($('.mission-content-slider'));
 
   let running = false;
   let stopRequested = false;
@@ -251,10 +252,15 @@
       // The site only counts reading time while the page is visible (screen unlocked, window not covered).
       await waitFor(() => document.visibilityState === 'visible', 24 * 60 * 60 * 1000, 2000);
       await sleep(2000);
-      const stage = await waitFor(() => visible('.stage-item.step-current'), 20000);
-      if (!stage) { ui.log("Auto-run: today's stage was not found."); return; }
-      stage.click();
-      const ready = await waitFor(() => activeSlide() || allDone(), 20000);
+      // The Stage Map draws its stages a moment before they answer clicks, so an early click can
+      // do nothing (2026-09-30, 2:09 PM). Click again, but only while Today's Content is still closed.
+      let ready = null;
+      for (let attempt = 1; attempt <= 4 && !ready; attempt++) {
+        const stage = await waitFor(() => visible('.stage-item.step-current'), 20000);
+        if (!stage) { ui.log("Auto-run: today's stage was not found."); report({ state: 'stopped', detail: "today's stage was not found on the Stage Map" }); return; }
+        if (!onTodaysContent()) stage.click();
+        ready = await waitFor(() => activeSlide() || allDone(), 8000);
+      }
       if (!ready) { ui.log("Auto-run: Today's Content did not open."); report({ state: 'stopped', detail: "Today's Content did not open" }); return; }
       if (allDone()) { ui.log("Auto-run: all of today's items were already done."); report({ state: 'done', counts: null }); return; }
       ui.log('Auto-run started.');
