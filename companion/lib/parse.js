@@ -20,7 +20,12 @@ const ONLINE_LABELS = {
 const pad = (n) => String(n).padStart(2, '0');
 
 function isMemoMessage(text) {
-  return /^\s*(?:my\s*)?memo\b/i.test(String(text || ''));
+  return /^\s*(?:my\s*)?memo\b/i.test(String(text || '')) || isReply(text);
+}
+
+// Replies to a reminder: "stop", "done", "done attendance" (with or without "memo" in front).
+function isReply(text) {
+  return /^\s*(stop|done)\b/i.test(String(text || ''));
 }
 
 function takeDate(rest, today, out) {
@@ -70,6 +75,7 @@ const TEXT_FIELDS = [
   { re: /^other\s+edu(?:cation)?\s*:\s*/i, put: (o, t) => { o.edu.other = t || true; } },
   { re: /^tools?\s*[:\-]\s*/i, put: (o, t) => { o.toolsText = t; } },
   { re: /^(?:place|where|location|listener)\s*[:\-]\s*/i, put: (o, t) => { setPlace(o, t); } },
+  { re: /^(?:with|team|partners?|team members?)\s*[:\-]?\s+/i, put: (o, t) => { o.partners = (o.partners || []).concat(t.split(/,|\s+and\s+|&/).map((x) => x.trim()).filter(Boolean)); } },
 ];
 
 // Where the preaching happened ("at UNLV"): goes in the record's Listener box, the way Anthony
@@ -165,7 +171,8 @@ function splitDays(text, today) {
 function parseMessage(text, opts) {
   const today = opts.today;
   const prefer = opts.prefer || [];
-  const raw = String(text || '');
+  let raw = String(text || '');
+  if (isReply(raw)) raw = 'memo ' + raw.trim();
   const head = raw.match(/^\s*(?:my\s*)?memo\b[\s:,\-]*/i);
   if (!head) return { isMemo: false };
 
@@ -179,7 +186,9 @@ function parseMessage(text, opts) {
   const bare = A.norm(rest);
   if (!bare || bare === 'help') return { ...out, command: 'help' };
   if (/^(status|how am i doing)$/.test(bare)) return { ...out, command: 'status' };
-  if (/^(cancel|stop|undo)$/.test(bare)) return { ...out, command: 'cancel' };
+  if (/^(cancel|undo)$/.test(bare)) return { ...out, command: 'cancel' };
+  let rm;
+  if ((rm = bare.match(/^(stop|done)\b\s*(.*)$/))) return { ...out, command: rm[1], about: rm[2] };
   // "memo videos" / "memo videos yesterday": the day's Online Mission videos, to comment on.
   if (/^(videos?|youtube)\b/.test(bare)) {
     takeDate(rest.replace(/^\s*(videos?|youtube)\b[\s,:\-]*/i, ''), today, out);
@@ -296,6 +305,18 @@ function finish(out) {
   const filled = out.activities.length || hasEdu || hasCounts || hasVisit || out.service || out.others;
   const anything = filled || out.complete;
 
+  // On a preaching message, a leftover name is a preaching team member ("street, 30 20m, skye").
+  if (out.preaching.records.length && out.unknown.length) {
+    const names = out.unknown.filter((u) => /^[a-z][a-z .'\-]{1,40}$/i.test(u));
+    out.partners = (out.partners || []).concat(names);
+    out.unknown = out.unknown.filter((u) => !names.includes(u));
+  }
+  if (out.partners && out.partners.length) {
+    if (!out.preaching.records.length) out.errors.push('Team members only go on a preaching record, and this message has no people preached to.');
+    if (out.partners.length > 2) out.errors.push(`My Memo has room for 2 more team members besides you, and this names ${out.partners.length}: ${out.partners.join(', ')}.`);
+    for (const r of out.preaching.records) r.partners = out.partners.slice(0, 2);
+  }
+  delete out.partners;
   if (out.unknown.length) out.errors.push(`I don't know "${out.unknown.join('", "')}".`);
   for (const a of out.ambiguous) out.errors.push(`"${a.text}" could be ${a.options.join(' or ')}. Say which.`);
   if (out.activities.length > 3) {
@@ -393,7 +414,7 @@ function describe(job) {
     const people = r.people ? Object.entries(r.people).map(([k, c]) => groupText(k, c)).join(', ')
       : r.groups.map((g) => `${g.count}${g.gender ? ' ' + g.gender : ''}${g.age ? ' ' + g.age : ''}`).join(', ');
     const tools = r.tools && r.tools.length ? ` · tools: ${r.tools.map((cd) => (A.TOOLS.find((t) => t.cd === cd) || {}).name).join(', ')}` : '';
-    const where = r.place ? ` at ${r.place}` : '';
+    const where = (r.place ? ` at ${r.place}` : '') + (r.partners && r.partners.length ? ` with ${r.partners.join(' and ')}` : '');
     lines.push(`Unconnected preaching, ${A.nameOf(r.type)}${where}: ${people}${r.spread ? ' (genders/ages not given were spread across 20s-40s)' : ''}${tools}`);
   }
   if (job.visit && job.visit.member) lines.push('Visited member: ' + job.visit.member);
@@ -413,14 +434,16 @@ const HELP = [
   '• memo door to door, online',
   '• memo street, 2 men 30s, 1 woman 50s  (unconnected preaching)',
   '• memo street 12 at UNLV  (the place goes in the Listener box)',
+  '• memo street, 30 20m, skye  (skye = preaching team member)',
   '• memo yesterday door to door, 3 people, tools: bible, brochure',
   '• Several days at once, one line each:  memo\n  9/1 street 12\n  9/2 acquaintance, 1 40m',
   '• memo online, service: set up chairs',
   '• memo complete  (submit today to your leader)',
   '• memo skip  (no memo today, no reminder)',
   '• memo status',
+  '• stop  (stop the reminders)   • done  (mark reminders done; or "done attendance")',
   '• memo videos  (today\'s Online Mission videos, to comment on)',
   'Put "service:", "note:" or "visited member ..." at the end.',
 ].join('\n');
 
-module.exports = { parseMessage, splitDays, describe, isMemoMessage, HELP, ONLINE_LABELS, groupText };
+module.exports = { parseMessage, splitDays, describe, isMemoMessage, isReply, HELP, ONLINE_LABELS, groupText };

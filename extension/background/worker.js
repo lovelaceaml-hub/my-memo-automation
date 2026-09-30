@@ -97,8 +97,16 @@ async function checkJob() {
   if (!job) return;
   const progress = job.progress || {}; // records already saved on an earlier try
   await ses.set('activeJob', { job, tabId: null, startedAt: Date.now(), progress });
-  const tab = await openBackgroundTab(START_URL);
+  const tab = await openBackgroundTab(urlFor(job));
   await ses.set('activeJob', { job, tabId: tab.id, startedAt: Date.now(), progress });
+}
+
+// Where each kind of job starts: memo work from the Daily Activity Memo list; the group record
+// straight on that day's Our Group Activity; the education report on its status page.
+function urlFor(job) {
+  if (job.kind === 'group-record') return `https://mm.watv.org/preach_write.wmc?YYYYMMDD=${job.date.replace(/-/g, '')}`;
+  if (job.kind === 'edu-status') return 'https://mm.watv.org/worship/saintEduStatus.wmc';
+  return START_URL;
 }
 
 // A quiet tab: never steals focus from what Anthony is doing.
@@ -230,6 +238,8 @@ async function handle(msg, sender) {
     case 'history:get': return api('GET', `/history?days=${+msg.days || 60}`);
     case 'history:mark': await api('POST', '/events', { type: 'commented', url: msg.url, commented: !!msg.commented }); return { ok: true };
     case 'open:history': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/history.html') }); return {};
+    case 'open:group': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/group.html') }); return {};
+    case 'group:get': return api('GET', '/group');
     case 'signedOut':
       await loc.set('signedIn', false);
       tell({ type: 'signedOut', context: msg.context });

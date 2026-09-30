@@ -1,0 +1,8 @@
+main { max-width: 100%; overflow-x: auto; }
+table { border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-top: 18px; font-size: 14px; }
+th, td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: center; white-space: nowrap; }
+thead th { position: sticky; top: 0; background: var(--card); font-size: 13px; color: var(--muted); }
+th.name, td.name { text-align: left; position: sticky; left: 0; background: var(--card); font-weight: 600; }
+td.zero { color: var(--muted); }
+td .c { color: var(--done); font-weight: 700; }
+tr.total td { font-weight: 700; border-top: 2px solid var(--line); }

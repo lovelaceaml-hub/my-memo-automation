@@ -28,6 +28,8 @@ function setup(at = '2026-09-30T17:00:00Z') {
 
     launchChrome: () => launched.push(clock.now),
   });
+  // Today's Online Mission already ran, so the 7 AM mission watch stays quiet in these tests.
+  h.d.missions['2026-09-30'] = { state: 'done', counts: null };
   const advance = (minutes) => { clock.now = new Date(clock.now.getTime() + minutes * 60000); };
   return { h, sent, launched, clock, advance, dir };
 }
@@ -181,6 +183,7 @@ test('inbox reads Note-to-Self envelopes and ignores everything else', () => {
 test('quiet hours: overnight warnings wait for morning, answers to Anthony do not', async () => {
   const { h, sent, clock } = setup('2026-09-30T08:00:00Z'); // 1:00 AM in Las Vegas
   h.config = { ...config, quietHours: '22:30-06:30' };
+  delete h.d.missions['2026-09-30'];
   await h.event({ type: 'signedOut', context: 'autorun' });
   assert.equal(sent.length, 0);
   await h.handleMessage('memo status', 'signal', 8); // he is awake and asking

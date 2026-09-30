@@ -101,6 +101,11 @@
     const mine = majors();
     send({ type: 'majors', list: mine.map(({ cd, name }) => ({ cd, name })) });
     const locked = $('#btnTemp') && $('#btnTemp').disabled;
+    // Nightly auto-complete of the day 3 days back: already final, nothing on it, or complete it.
+    if (job.auto) {
+      if (locked) return { ok: true, completed: true, state: 'already', lines: [] };
+      if (!mine.some((m) => m.box.checked)) return { ok: true, state: 'empty' };
+    }
     if (locked) {
       if (job.completeOnly) return { ok: true, completed: true, lines: ['(it was already completed)'] };
       return { ok: false, detail: `${day} is already completed, or its entry period has closed, so it can't be changed. Ask your group leader if it needs fixing.` };
@@ -177,7 +182,7 @@
       }
       completed = !!result;
     }
-    return { ok: true, completed, lines: job.keptLines || readBack() };
+    return { ok: true, completed, state: completed ? 'completed' : 'saved', lines: job.keptLines || readBack() };
   }
 
   // ---- Unconnected preaching records (Activity > Unconnected > Region of My Church) ----
@@ -202,6 +207,39 @@
   function setValue(el, value) {
     el.value = value;
     for (const t of ['input', 'change', 'keyup', 'blur']) el.dispatchEvent(new Event(t, { bubbles: true }));
+  }
+
+  // Team member 2 or 3: pick the name from "History, past 1 year" (#tabs-21 / #tabs-31), else
+  // search "Member of My Church" (#tabs-23 / #tabs-33). "skye" matches "Skye Lynn Lovelace".
+  async function pickPartner(slot, name) {
+    const want = A.norm(name);
+    const matching = (buttons) => {
+      const named = buttons.map((b) => ({ b, n: A.norm(b.getAttribute('name') || '') })).filter((x) => x.n);
+      const exact = named.filter((x) => x.n === want);
+      const hits = exact.length ? exact : named.filter((x) => x.n.split(' ').includes(want) || x.n.startsWith(want + ' '));
+      const byName = new Map();
+      for (const h of hits) if (!byName.has(h.n)) byName.set(h.n, h.b);
+      return [...byName.values()];
+    };
+    let hits = matching($$(`#tabs-${slot}1 button.btnNameSave`));
+    if (!hits.length) {
+      const tab = $(`#tabs-${slot}3`);
+      const input = tab && $('input.inputSrh', tab);
+      const go = tab && $('.btnSaintSearch', tab);
+      if (input && go) {
+        setValue(input, name);
+        go.click();
+        await waitFor(() => $$('button.btnNameSave', tab).length || lastAlert, 8000, 250);
+        hits = matching($$('button.btnNameSave', tab));
+      }
+    }
+    if (hits.length !== 1) {
+      return { ok: false, detail: hits.length ? `Team member "${name}" could be ${hits.map((b) => b.getAttribute('name')).join(' or ')}; send the full name`
+        : `I couldn't find a team member called "${name}"` };
+    }
+    hits[0].click();
+    const filled = await waitFor(() => ($(`#partnerNm${slot}`) || {}).value, 3000, 200);
+    return filled ? { ok: true } : { ok: false, detail: `Choosing "${name}" as team member ${slot} did not take` };
   }
 
   async function fillRecord(job, rec, i, count) {
@@ -236,6 +274,10 @@
       if (opt) opt.selected = true;
     }
     if (toolSel) toolSel.dispatchEvent(new Event('change', { bubbles: true }));
+    for (const [k, name] of (rec.partners || []).entries()) {
+      const picked = await pickPartner(k + 2, name);
+      if (!picked.ok) return { ok: false, detail: `${picked.detail} (${n} was not saved)` };
+    }
     await sleep(500);
 
     // Record that Save is about to be pressed before pressing it, so a page change can't cause a second save.
@@ -288,6 +330,7 @@
       return;
     }
 
+    if (!onLogin && job.kind && job.kind !== 'memo' && job.kind !== 'complete-check') return; // reports.js reads those pages
     document.documentElement.dataset.mmhJob = '1'; // bridge.js catches the page's alert() boxes while this is set
     let result;
     let memoStep = false;

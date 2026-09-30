@@ -36,6 +36,7 @@ function setup() {
     now: () => new Date('2026-09-30T22:30:00Z'),
     random: () => [0.2, 0.7, 0.4][i++ % 3],
   });
+  h.d.missions['2026-09-30'] = { state: 'done', counts: null }; // keep the 7 AM mission watch quiet
   return { h, sent };
 }
 

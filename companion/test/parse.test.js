@@ -171,3 +171,27 @@ test('the place goes with the preaching record', () => {
   const days = splitDays('memo\n9/2 street 33 at UNLV\n9/3 street 18 at CSN', '2026-09-30').map((t) => parseMessage(t, { today }));
   assert.deepEqual(days.map((d) => d.preaching.records[0].place), ['UNLV', 'CSN']);
 });
+
+test('preaching team members 2 and 3', () => {
+  const r = p('memo street, 30 20m, skye');
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.preaching.records[0].partners, ['skye']);
+  assert.deepEqual(r.preaching.records[0].groups, [{ count: 30, gender: 'M', age: '20' }]);
+  assert.deepEqual(recs('memo street 12, with Skye and Jalyn')[0].partners, ['Skye', 'Jalyn']);
+  assert.deepEqual(recs('memo street 12, team: skye, rodrigo')[0].partners, ['skye', 'rodrigo']);
+  assert.match(p('memo street 12, skye, jalyn, rodrigo').errors[0], /room for 2 more team members/);
+  assert.match(p('memo online, skye').errors[0], /I don't know "skye"/); // no preaching: not a team member
+  assert.match(describe({ activities: [], preaching: { records: [{ type: 102, people: { M20: 30 }, spread: false, tools: [10], place: null, partners: ['skye'] }] } })[0],
+    /Street Preaching with skye: 30 men 20s/);
+});
+
+test('stop and done replies, with or without "memo"', () => {
+  assert.equal(isMemoMessage('stop'), true);
+  assert.equal(isMemoMessage('Done attendance'), true);
+  assert.equal(p('stop').command, 'stop');
+  assert.equal(p('memo stop').command, 'stop');
+  const d = p('done attendance');
+  assert.equal(d.command, 'done');
+  assert.equal(d.about, 'attendance');
+  assert.equal(p('memo cancel').command, 'cancel');
+});

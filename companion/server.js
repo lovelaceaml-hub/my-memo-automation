@@ -61,7 +61,21 @@ function launchChrome() {
 }
 
 const history = new History(path.join(DATA, 'online-mission.jsonl'));
-const helper = new Helper({ store, send, config: cfg, history, launchChrome, log });
+
+// Each member's connected / unconnected count per day, recorded at 9 PM (Our Group Activity).
+const groupFile = path.join(DATA, 'group-activity.json');
+const groupStore = {
+  read() { try { return JSON.parse(fs.readFileSync(groupFile, 'utf8')); } catch (_) { return {}; } },
+  write(all) { fs.writeFileSync(groupFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(groupFile + '.tmp', groupFile); },
+};
+
+// The same launcher the 1:00 AM timer uses (opens the Stage Map with #mmh-autorun).
+function launchMission() {
+  execFile('/bin/launchctl', ['kickstart', `gui/${process.getuid()}/com.anthony.mymemo-online-mission`],
+    (err) => { if (err) log('[mission] relaunch failed: ' + err.message); });
+}
+
+const helper = new Helper({ store, send, config: cfg, history, groupStore, launchChrome, launchMission, log });
 
 // ---- HTTP API for the extension ---------------------------------------------
 
@@ -121,6 +135,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/history') {
       return reply(200, { items: helper.historyList(Math.min(+url.searchParams.get('days') || 60, 400)) });
+    }
+    if (req.method === 'GET' && url.pathname === '/group') {
+      return reply(200, { days: groupStore.read() });
     }
     if (req.method === 'GET' && url.pathname === '/jobs/next') {
       return reply(200, { job: helper.claimNext() });

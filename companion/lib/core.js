@@ -7,6 +7,7 @@
 const D = require('./dates.js');
 const A = require('../../extension/shared/activities.js');
 const { parseMessage, splitDays, describe, groupText, HELP } = require('./parse.js');
+const { installChores } = require('./chores.js');
 
 const P = '[My Memo]';
 const MIN = 60 * 1000;
@@ -15,11 +16,11 @@ const MAX_ATTEMPTS = 3;
 const EXT_ASLEEP = 3 * MIN;        // no word from the extension for this long means Chrome is closed
 const LAUNCH_AFTER = 1 * MIN;      // give a running Chrome a chance before opening one
 const STUCK_AFTER = 15 * MIN;      // tell Anthony a memo is still waiting
-const ACTIVE = ['queued', 'working', 'waiting', 'saved', 'completed'];
 
 class Helper {
-  constructor({ store, send, config, history = null, now = () => new Date(), random = Math.random, launchChrome = () => {}, log = () => {} }) {
-    Object.assign(this, { store, send, config, history, now, random, launchChrome, log });
+  constructor({ store, send, config, history = null, groupStore = null, now = () => new Date(), random = Math.random,
+    launchChrome = () => {}, launchMission = () => {}, log = () => {} }) {
+    Object.assign(this, { store, send, config, history, groupStore, now, random, launchChrome, launchMission, log });
   }
 
   get d() { return this.store.data; }
@@ -47,6 +48,8 @@ class Helper {
     else if (r.command === 'status') reply = this.statusText();
     else if (r.command === 'cancel') reply = this.cancel();
     else if (r.command === 'videos') reply = this.videosText(r.dateGiven ? r.date : null);
+    else if (r.command === 'stop') reply = this.stopChores();
+    else if (r.command === 'done') reply = this.doneChores(r.about);
     else if (r.command === 'skip') {
       this.d.skipped[r.date] = true;
       reply = `No memo for ${D.label(r.date)}. I won't remind you about it.`;
@@ -211,6 +214,16 @@ class Helper {
     job.result = res;
     const day = D.label(job.date);
 
+    if (job.chore) {
+      job.status = res.ok ? 'saved' : res.retry ? 'waiting' : 'failed';
+      if (res.retry && res.reason === 'signed-out') await this.signedOut('memo');
+      else await this.choreJobResult(job, res);
+      this.log(`[job ${job.id}] ${job.kind} ${job.status}${res.detail ? ': ' + res.detail : ''}`);
+      this.store.save();
+      return true;
+    }
+    if (res.ok) this.afterMemoSaved(job.date);
+
     if (job.batch) {
       job.status = res.ok ? (res.completed ? 'completed' : 'saved') : res.retry ? 'waiting' : 'failed';
       if (res.retry && res.reason === 'signed-out') await this.signedOut('memo');
@@ -252,7 +265,9 @@ class Helper {
     } else if (e.type === 'majors' && Array.isArray(e.list)) {
       ext.majors = e.list.filter((m) => Number.isInteger(m.cd)).map((m) => ({ cd: m.cd, name: String(m.name || '') }));
     } else if (e.type === 'mission' && /^\d{4}-\d\d-\d\d$/.test(e.date)) {
-      this.d.missions[e.date] = { state: e.state, counts: e.counts || null, detail: e.detail || null, at: this.iso() };
+      const prev = this.d.missions[e.date];
+      const keepDone = prev && prev.state === 'done' && (e.state === 'waiting' || e.state === 'started');
+      if (!keepDone) this.d.missions[e.date] = { state: e.state, counts: e.counts || null, detail: e.detail || null, at: this.iso() };
       if (e.state === 'stopped') {
         await this.once(`${e.date}:mission-stopped`,
           `${P} The Online Mission stopped: ${e.detail || 'something did not finish'}. Open My Memo and press "Run all items" to finish it.`);
@@ -317,7 +332,7 @@ class Helper {
         try { this.launchChrome(); } catch (e) { this.log('[chrome] could not open: ' + e.message); }
       }
       const firstOfBatch = !j.batch || d.jobs.find((x) => x.batch === j.batch && ['queued', 'waiting'].includes(x.status)) === j;
-      if (waiting && firstOfBatch && this.ms(j.createdAt) > STUCK_AFTER && !j.stuckNoticeAt && j.source === 'signal') {
+      if (waiting && firstOfBatch && this.ms(j.createdAt) > STUCK_AFTER && !j.stuckNoticeAt && j.source === 'signal' && !j.chore) {
         j.stuckNoticeAt = this.iso();
         const why = j.status === 'waiting' || d.ext.signedIn === false ? 'Chrome is signed out of My Memo'
           : extAsleep ? "Chrome with the My Memo Helper isn't running" : 'My Memo has not answered yet';
@@ -325,16 +340,7 @@ class Helper {
       }
     }
 
-    const today = this.today();
-    const [h, m] = this.config.reminderTime.split(':').map(Number);
-    const due = D.minutesIn(this.config.timezone, this.now()) >= h * 60 + m;
-    const hasMemo = d.jobs.some((j) => j.date === today && ACTIVE.includes(j.status));
-    if (due && !d.reminded[today] && !d.skipped[today] && !d.filled[today] && !hasMemo) {
-      d.reminded[today] = this.iso();
-      const mission = d.missions[today];
-      const om = mission && mission.state === 'done' ? 'Online Mission is done ✓.' : "Online Mission hasn't finished today.";
-      await this.notify(`${P} No Daily Activity Memo for ${D.label(today)} yet. ${om}\nReply like: memo door to door, online\n(or "memo skip" for no memo today)`);
-    }
+    await this.tickChores(); // the 9 PM memo reminder and every other scheduled chore
     this.store.save();
   }
 
@@ -348,7 +354,9 @@ class Helper {
     const job = [...this.d.jobs].reverse().find((j) => j.date === today && j.status !== 'cancelled');
     const memo = !job ? (this.d.skipped[today] ? 'skipped' : 'nothing sent yet') : job.status;
     const chrome = this.ms(this.d.ext.lastSeen) > EXT_ASLEEP ? 'not running' : this.d.ext.signedIn === false ? 'running, signed out' : 'running ✓';
-    return `${D.label(today)}\nOnline Mission: ${mission}\nDaily Activity Memo: ${memo}\nChrome helper: ${chrome}`;
+    const open = this.openLabels();
+    return `${D.label(today)}\nOnline Mission: ${mission}\nDaily Activity Memo: ${memo}\nChrome helper: ${chrome}` +
+      (open ? `\nWaiting on: ${open}` : '');
   }
 
   // Signal-friendly list of a day's videos with their links (tap one to comment from the phone).
@@ -369,13 +377,14 @@ class Helper {
 
   publicStatus() {
     const today = this.today();
-    const jobs = this.d.jobs.slice(-5).reverse().map((j) => ({
+    const jobs = this.d.jobs.filter((j) => !j.chore).slice(-5).reverse().map((j) => ({
       id: j.id, date: j.date, text: j.text, status: j.status, source: j.source,
       detail: j.result && (j.result.detail || j.result.reason) || null,
     }));
     return {
+      open: this.openLabels(),
       today, mission: this.d.missions[today] || null, skipped: !!this.d.skipped[today],
-      reminderTime: this.config.reminderTime, jobs, ext: this.d.ext,
+      reminderTime: '21:00', jobs, ext: this.d.ext,
     };
   }
 
@@ -417,5 +426,7 @@ class Helper {
     return this.ms(job.createdAt) < 15 * MIN ? this.say(text, false) : this.notify(text);
   }
 }
+
+installChores(Helper);
 
 module.exports = { Helper, PREFIX: P };

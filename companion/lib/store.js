@@ -16,6 +16,7 @@ const EMPTY = () => ({
   seen: [],          // Signal message timestamps already handled
   held: [],          // messages waiting for quiet hours to end
   commented: {},     // Online Mission video link -> when Anthony ticked "I commented"
+  chores: {},        // "date:chore" -> a scheduled reminder or check and where it stands (chores.js)
   ext: {},           // what the Chrome extension last told us (lastSeen, signedIn, version, majors)
   nextId: 1,
 });
@@ -36,6 +37,7 @@ class Store {
     if (d.jobs.length > 300) d.jobs = d.jobs.slice(-300);
     if (d.seen.length > 500) d.seen = d.seen.slice(-500);
     for (const key of ['missions', 'reminded', 'skipped', 'filled', 'notices']) prune(d[key], 60);
+    prune(d.chores, 600);
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = this.file + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(d, null, 1));

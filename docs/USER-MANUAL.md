@@ -21,6 +21,7 @@ Open Signal, go to **Note to Self**, and send a message that starts with `memo`:
 | `memo street, 2m30 1f50, tools: bible, brochure` | Short forms, and your own choice of tools (Bible is used when you name none) |
 | `memo street 12` | 12 people, genders and ages spread across 20s–40s |
 | `memo street 12 at UNLV` | Same, with the place in the record's Listener box (also `@ UNLV` or `place: UNLV`) |
+| `memo street, 30 20m, skye` | Adds a **preaching team member** (up to 2 besides you). A first name is enough when it matches one person in your past-year list (`skye` → Skye Lynn Lovelace); also `with Skye and Jalyn` |
 | `memo` then one line per day, like `9/1 street 12` / `9/2 acquaintance, 1 40m` | Several days at once. Lines with the same date are joined. You get one reply now and one summary when all are in |
 | `memo online, service: set up chairs` | Adds a Volunteer Service note |
 | `memo evangelist education, meeting: Sabbath education` | An education activity with its detail |
@@ -47,11 +48,26 @@ Good to know:
 - **Put free-text notes last**: anything after `service:`, `note:` or `visited member` is taken as the note.
 - My Memo only keeps some notes with some activities (an old rule of its own). If it drops one, the reply says so.
 
-## The evening reminder
+## Reminders and scheduled checks
 
-At **9:00 PM**, if nothing has been sent for today, you get a Signal reminder. Reply with your `memo …` message, or `memo skip`.
+| When | What |
+|---|---|
+| Every day, 9 PM | **Daily Activity Memo** reminder, if nothing was sent for today |
+| Every day, 9 PM | **Auto-complete** the memo from 3 days back (counting today: on 9/30 that's 9/28). If that day has nothing on it, you're asked to send it; it's completed right after you do |
+| Every day, 9 PM | **Group preaching record:** each member's connected and unconnected count for the last 3 days is saved. See it with **My Memo → Group preaching record** |
+| Tuesday, 9 PM | Enter **worship attendance** for the Third Day service |
+| Saturday, 9 PM | Enter **worship attendance**, **Sabbath School attendance**, and the **Church Activity Record** (last 7 days, everyone in your unit) |
+| Friday, 6 PM | **Education status** for all members, texted to you: both rates and everyone's course, stage and ● / ◐ / ✗ |
+| 5th of the month, 9 AM | Complete the **Monthly Report** |
+| Every day, 7 AM | If the 1 AM **Online Mission** hasn't finished, it's reopened and you're reminded every 6 hours until it's done |
 
-Between **10:30 PM and 6:30 AM** the helper keeps its own news (like "you're signed out") until morning. Answers to your messages always come straight away.
+Reminders repeat **every 30 minutes** until the thing is done. The last repeat of the night is at 11:30 PM; they pick up again at 6:30 AM. Things due at the same time come as one message.
+
+- Reply **`done`** when you've entered something (or `done attendance`, `done sabbath`, `done activity record`, `done report` for just that one).
+- Reply **`stop`** to stop all the reminders that are running.
+- If a scheduled check fails (a page doesn't load, you're signed out), you're told, and it's tried again every 30 minutes.
+
+Answers to your own messages always come straight away.
 
 ## The Online Mission
 

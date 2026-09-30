@@ -16,6 +16,11 @@ Updated 2026-09-30.
 
 - **Online Mission record (2026-09-30):** every item the autopilot finishes goes to `companion/data/online-mission.jsonl` (date, number, video/reading, title, link, Like result). Viewed on the extension page `pages/history.html` (panel button "Past videos and readings"), with an "I commented" tick kept in the companion's state; `memo videos [date]` answers in Signal with the links. Days before the recorder were backfilled from Chrome Profile 5's history with `companion/tools/backfill-chrome-history.js` (videos only).
 
+- **Scheduled chores (2026-09-30, `companion/lib/chores.js`):** memo reminder, auto-complete of the day 3 back (counting today), group preaching record (last 3 days, stored in `companion/data/group-activity.json`, page `pages/group.html`), Friday 6 PM education report, Tue/Sat attendance, Saturday Church Activity Record, monthly report (5th, 9 AM), 7 AM Online Mission watch (6-hourly, relaunches the 1 AM launcher when the run never started or stopped). Repeats every 30 minutes until done; quiet hours `23:31-06:30` (last repeat 11:30 PM, Anthony's choice). Replies `stop` / `done [what]`, with or without "memo"; church-announcements ignores bare stop/done.
+- **Team members 2-3:** the form's `#tabs-21`/`#tabs-31` hold the past-year list (`button.btnNameSave[name="Full Name"]`); `#tabs-23`/`#tabs-33` search "Member of My Church". Clicking a Save button runs the page's own `preachinMateSetting`. Checked offline: `PARTNER_2_NAME = Skye Lynn Lovelace`.
+- **Our Group Activity** (`preach_write.wmc?YYYYMMDD=`, last 3 days only): rows with read-only `#connect_<id>` / `#unconnect_<id>` inputs; only names and counts are kept. **Education status** (`worship/saintEduStatus.wmc`): rows `td.name`, `td.item` (course), `td.step`, then this/last month cells with `status-full*` / `status-half*` / `status-x-only`; "Waiting for Enrollment" and "Disenrolled" rows have one wide "-" cell. Both readers were run read-only on the live pages 2026-09-30.
+- Other pages found (reminders only for now): Attendance Record `/worship/worship.wmc`, Sabbath School Attendance `/worship/sabbathSchoolDate.wmc`, Church Activity Record `/worship/activity.wmc`, Monthly Report `/worship/monthlyReportDate.wmc`.
+
 ## How My Memo behaves (learned)
 
 Online Mission (from the 2026-09-27 build, still true):

@@ -1,0 +1,224 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { Helper } = require('../lib/core.js');
+const { Store } = require('../lib/store.js');
+
+// Las Vegas is UTC-7 in October 2026 (daylight time until Nov 1).
+const lv = (ymd, hhmm) => new Date(`${ymd}T${hhmm}:00-07:00`);
+
+function setup(at) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mmh-chores-'));
+  const sent = [];
+  const missions = [];
+  const group = {};
+  const clock = { now: at };
+  const h = new Helper({
+    store: new Store(path.join(dir, 'state.json')),
+    send: async (t) => { sent.push(t); return true; },
+    config: { timezone: 'America/Los_Angeles', quietHours: '23:31-06:30', defaultTools: ['Bible'] },
+    now: () => clock.now,
+    launchMission: () => missions.push(clock.now),
+    groupStore: { read: () => ({ ...group }), write: (all) => Object.assign(group, all) },
+  });
+  const at_ = (ymd, hhmm) => { clock.now = lv(ymd, hhmm); };
+  // Mark the Online Mission done for a day, so its 7 AM watch stays quiet unless a test wants it.
+  const missionDone = (ymd) => { h.d.missions[ymd] = { state: 'done', counts: null }; };
+  return { h, sent, missions, group, at: at_, missionDone };
+}
+
+// Oct 3, 2026 is a Saturday; Oct 6 a Tuesday; Oct 2 a Friday; Oct 5 a Monday.
+
+test('Saturday 9 PM: memo, worship, Sabbath School and Church Activity Record in one message', async () => {
+  const { h, sent, at, missionDone } = setup(lv('2026-10-03', '21:00'));
+  missionDone('2026-10-03');
+  await h.tick();
+  const msg = sent.find((t) => t.startsWith('[My Memo] Reminders:'));
+  assert.ok(msg, sent.join('\n---\n'));
+  assert.match(msg, /No Daily Activity Memo for Sat, Oct 3 yet/);
+  assert.match(msg, /worship attendance .* today's Sabbath services/);
+  assert.match(msg, /Sabbath School attendance/);
+  assert.match(msg, /Church Activity Record for the last 7 days/);
+  const count = sent.length;
+
+  at('2026-10-03', '21:15');
+  await h.tick();
+  assert.equal(sent.length, count); // not yet 30 minutes
+
+  at('2026-10-03', '21:31');
+  await h.tick();
+  assert.equal(sent.length, count + 1);
+  assert.match(sent.at(-1), /\(reminder\)/);
+
+  assert.match(await h.handleMessage('done attendance', 'panel'), /Marked done: Worship attendance/);
+  assert.match(await h.handleMessage('memo done sabbath', 'panel'), /Marked done: Sabbath School attendance/);
+  at('2026-10-03', '22:02');
+  await h.tick();
+  assert.doesNotMatch(sent.at(-1), /worship attendance|Sabbath School/);
+  assert.match(sent.at(-1), /Church Activity Record/);
+
+  assert.match(await h.handleMessage('stop', 'panel'), /^Stopped: /);
+  at('2026-10-03', '22:40');
+  await h.tick();
+  assert.equal(sent.filter((t) => t.includes('Church Activity Record')).length, 3); // nothing after stop
+});
+
+test('the last repeat is at 11:30 PM; repeats pick up again at 6:30 AM', async () => {
+  const { h, sent, at, missionDone } = setup(lv('2026-10-06', '21:00'));
+  missionDone('2026-10-06');
+  missionDone('2026-10-07');
+  await h.tick(); // Tuesday: memo + Third Day worship
+  assert.match(sent[0], /tonight's Third Day service/);
+  for (const t of ['21:30', '22:00', '22:30', '23:00', '23:30']) { at('2026-10-06', t); await h.tick(); }
+  const beforeNight = sent.length;
+  assert.equal(beforeNight, 6);
+  at('2026-10-06', '23:59'); await h.tick();
+  at('2026-10-07', '03:00'); await h.tick();
+  assert.equal(sent.length, beforeNight); // quiet
+  at('2026-10-07', '06:31'); await h.tick();
+  assert.equal(sent.length, beforeNight + 1);
+  assert.match(sent.at(-1), /Tue, Oct 6/);
+});
+
+test('sending the memo ends the memo reminder', async () => {
+  const { h, sent, at, missionDone } = setup(lv('2026-10-05', '21:00'));
+  missionDone('2026-10-05');
+  await h.tick();
+  assert.equal(sent.length, 1);
+  await h.handleMessage('memo street 12', 'signal', 1);
+  at('2026-10-05', '21:31');
+  await h.tick();
+  assert.equal(sent.filter((t) => /No Daily Activity Memo/.test(t)).length, 1);
+});
+
+test('monthly report on the 5th at 9 AM', async () => {
+  const { h, sent, at, missionDone } = setup(lv('2026-10-05', '08:59'));
+  missionDone('2026-10-05');
+  await h.tick();
+  assert.equal(sent.length, 0);
+  at('2026-10-05', '09:00');
+  await h.tick();
+  assert.match(sent[0], /Complete the Monthly Report/);
+  assert.match(await h.handleMessage('done report', 'panel'), /Marked done: Monthly Report/);
+});
+
+test('Online Mission not done by 7 AM: reopen it and remind every 6 hours until it completes', async () => {
+  const { h, sent, missions, at } = setup(lv('2026-10-07', '07:00'));
+  await h.tick();
+  assert.match(sent[0], /Today's Online Mission hasn't run\. I've opened it again/);
+  assert.equal(missions.length, 1);
+  at('2026-10-07', '12:59'); await h.tick();
+  assert.equal(sent.length, 1);
+  await h.event({ type: 'mission', date: '2026-10-07', state: 'waiting' });
+  at('2026-10-07', '13:00'); await h.tick();
+  assert.match(sent[1], /is waiting for the screen to be unlocked/);
+  assert.equal(missions.length, 1); // a run is already waiting: don't open a second one
+  await h.event({ type: 'mission', date: '2026-10-07', state: 'done', counts: { readings: 6, videos: 4 } });
+  at('2026-10-07', '19:00'); await h.tick();
+  assert.equal(sent.filter((t) => /Online Mission/.test(t) && !/No Daily Activity Memo/.test(t)).length, 2);
+});
+
+test('auto-complete: the day 3 days back (counting today) gets Completed', async () => {
+  const { h, sent, missionDone } = setup(lv('2026-09-30', '21:00'));
+  missionDone('2026-09-30');
+  await h.handleMessage('memo street 12', 'signal', 2); // today's memo, so no memo reminder
+  await h.tick();
+  const jobs = [];
+  let j;
+  while ((j = h.claimNext())) jobs.push(j);
+  const check = jobs.find((x) => x.kind === 'complete-check');
+  assert.equal(check.date, '2026-09-28');
+  assert.equal(check.completeOnly, true);
+  await h.jobResult(check.id, { ok: true, completed: true, state: 'completed', lines: ['Street Preaching'] });
+  assert.match(sent.at(-1), /Auto-completed Mon, Sep 28 \(final report for that day\):\n• Street Preaching/);
+});
+
+test('auto-complete finds an empty day: ask, and complete it once Anthony fills it in', async () => {
+  const { h, sent, at, missionDone } = setup(lv('2026-09-30', '21:00'));
+  missionDone('2026-09-30');
+  await h.handleMessage('memo street 12', 'signal', 3);
+  await h.tick();
+  let j;
+  const jobs = [];
+  while ((j = h.claimNext())) jobs.push(j);
+  const check = jobs.find((x) => x.kind === 'complete-check');
+  for (const x of jobs) if (x !== check) await h.jobResult(x.id, { ok: true, data: { members: [] } });
+  await h.jobResult(check.id, { ok: true, state: 'empty' });
+  assert.match(sent.at(-1), /nothing on the Daily Activity Memo for Mon, Sep 28 to complete\. Send what you did that day, like: memo 9\/28 street 12/);
+
+  at('2026-09-30', '21:31');
+  await h.tick();
+  assert.match(sent.at(-1), /Mon, Sep 28 to complete \(reminder\)/);
+
+  await h.handleMessage('memo 9/28 street 5', 'signal', 4);
+  const fill = h.claimNext();
+  assert.equal(fill.date, '2026-09-28');
+  await h.jobResult(fill.id, { ok: true, lines: ['Street Preaching'] });
+  const again = h.claimNext();
+  assert.equal(again.kind, 'complete-check');
+  assert.equal(again.date, '2026-09-28');
+});
+
+test("group preaching: the last 3 days are recorded each night", async () => {
+  const { h, group, missionDone } = setup(lv('2026-09-30', '21:00'));
+  missionDone('2026-09-30');
+  await h.handleMessage('memo skip', 'signal', 5);
+  await h.tick();
+  const jobs = [];
+  let j;
+  while ((j = h.claimNext())) jobs.push(j);
+  const rec = jobs.filter((x) => x.kind === 'group-record');
+  assert.deepEqual(rec.map((x) => x.date), ['2026-09-28', '2026-09-29', '2026-09-30']);
+  for (const r of rec) {
+    await h.jobResult(r.id, { ok: true, data: { members: [{ name: 'Jalyn Preston Dixon', connected: '1', unconnected: '73' }] } });
+  }
+  assert.deepEqual(group['2026-09-28'].members, [{ name: 'Jalyn Preston Dixon', connected: 1, unconnected: 73 }]);
+  assert.equal(Object.values(h.d.chores).find((c) => c.key === 'group').status, 'done');
+});
+
+test('Friday 6 PM education status report, in Anthony\'s layout', async () => {
+  const { h, sent, missionDone } = setup(lv('2026-10-02', '18:00'));
+  missionDone('2026-10-02');
+  await h.tick();
+  const job = h.claimNext();
+  assert.equal(job.kind, 'edu-status');
+  await h.jobResult(job.id, { ok: true, data: {
+    participation: { goal: '100%', thisMonth: '0.0% (0/8)', lastMonth: '87.5% (7/8)' },
+    completion: { goal: '80%', thisMonth: '0.0% (0/8)', lastMonth: '75.0% (6/8)' },
+    months: ['26.10', '26.09'],
+    members: [
+      { name: 'James Edward Dixon', course: 'Evangelist II', stage: '12', current: 'x', previous: 'full' },
+      { name: 'Enrique Barragan', course: 'Waiting for Enrollment', stage: '-', current: null, previous: null },
+    ],
+  } });
+  assert.equal(sent.at(-1), [
+    '[My Memo] Education status for all members (Fri, Oct 2)',
+    'Education participation rate: goal 100% · this month 0.0% (0/8) · last month 87.5% (7/8)',
+    'Course completion rate: goal 80% · this month 0.0% (0/8) · last month 75.0% (6/8)',
+    '',
+    'Name — Course, Stage — 26.10 / 26.09',
+    'James Edward Dixon — Evangelist II, 12 — ✗ / ●',
+    'Enrique Barragan — Waiting for Enrollment — – / –',
+    '',
+    '● completed · ◐ took part · ✗ did not take part',
+  ].join('\n'));
+});
+
+test('a scheduled job that fails is reported, then retried every 30 minutes', async () => {
+  const { h, sent, at, missionDone } = setup(lv('2026-10-02', '18:00'));
+  missionDone('2026-10-02');
+  await h.tick();
+  const job = h.claimNext();
+  await h.jobResult(job.id, { ok: false, detail: 'the page did not load' });
+  assert.match(sent.at(-1), /Education status for Fri, Oct 2 didn't work: the page did not load\. I'll try again in 30 minutes/);
+  at('2026-10-02', '18:31');
+  await h.tick();
+  assert.match(sent.at(-1), /Still trying: Education status/);
+  const retry = h.claimNext();
+  assert.equal(retry.kind, 'edu-status');
+  assert.notEqual(retry.id, job.id);
+});

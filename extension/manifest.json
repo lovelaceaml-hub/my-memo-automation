@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "My Memo Helper",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Runs the My Memo Online Mission, fills in the Daily Activity Memo from your messages, and adds single-key shortcuts.",
   "permissions": [
     "storage",
@@ -41,7 +41,8 @@
         "content/panel.js",
         "content/keys.js",
         "content/mission.js",
-        "content/memo.js"
+        "content/memo.js",
+        "content/reports.js"
       ],
       "css": [
         "content/keys.css"

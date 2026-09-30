@@ -273,9 +273,12 @@
     (async () => {
       MMH.panel.open();
       ui.status('Starting. Waiting for the screen to be visible…');
+      if (document.visibilityState !== 'visible') report({ state: 'waiting' });
       // The site only counts reading time while the page is visible (screen unlocked, window not covered).
       await waitFor(() => document.visibilityState === 'visible', 24 * 60 * 60 * 1000, 2000);
       await sleep(2000);
+      const other = await store.get('missionRunning', 0);
+      if (other && Date.now() - other < 3 * 60 * 1000) { ui.log('Another window is already running the Online Mission.'); return; }
       // The Stage Map draws its stages a moment before they answer clicks, so an early click can
       // do nothing (2026-09-30, 2:09 PM). Click again, but only while Today's Content is still closed.
       let ready = null;
