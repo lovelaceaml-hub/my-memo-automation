@@ -5,7 +5,7 @@
 // a timeout, and a retry when a concurrent `receive` briefly holds signal-cli's lock.
 // Sends are queued one at a time so two never race each other.
 
-const { execFile } = require('child_process');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 
@@ -17,16 +17,28 @@ function loadSignalSettings(songIngestConfigPath) {
   return { bin: home(c.signalCliBin), javaHome: home(c.javaHome), account: String(c.signalAccount) };
 }
 
-// signal-cli can take over a minute on a send (Java start-up, then the send itself). On
-// 2026-09-30 a 60-second limit cut one off after the message had already been delivered.
+// On 2026-09-30 the first real send sat silent for 60 seconds, was cut off, and never arrived,
+// while church-announcements' identical sends finish in 4-10 seconds. The difference was that
+// this sender left signal-cli's input open (execFile); church-announcements' spawnSync closes it.
+// So input is closed here too, the limit is 3 minutes, and signal-cli runs with -v so a stall
+// leaves its last lines in the log.
 function makeSender({ settings, log, dryRun, retries = 3, backoffMs = 20000, timeoutMs = 180000 }) {
   let chain = Promise.resolve();
 
   function once(text) {
     return new Promise((resolve) => {
       const env = { ...process.env, JAVA_HOME: settings.javaHome };
-      execFile(settings.bin, ['-a', settings.account, 'send', '--note-to-self', '-m', text],
-        { env, timeout: timeoutMs }, (err, _stdout, stderr) => resolve({ err, stderr: String(stderr || '') }));
+      const child = spawn(settings.bin, ['-v', '-a', settings.account, 'send', '--note-to-self', '-m', text],
+        { env, stdio: ['ignore', 'ignore', 'pipe'] });
+      let stderr = '';
+      child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
+      let killed = false;
+      const timer = setTimeout(() => { killed = true; child.kill(); }, timeoutMs);
+      child.on('error', (e) => { clearTimeout(timer); resolve({ err: { code: e.code, killed: false }, stderr: e.message }); });
+      child.on('close', (code) => {
+        clearTimeout(timer);
+        resolve({ err: code === 0 && !killed ? null : { code, killed }, stderr });
+      });
     });
   }
 
@@ -45,11 +57,14 @@ function makeSender({ settings, log, dryRun, retries = 3, backoffMs = 20000, tim
       }
       if (err.killed) {
         // Never resend after a timeout: the message may already be on Anthony's phone.
-        log(`[signal] no answer after ${secs}s, stopped waiting (it may still have been delivered): ${text.split('\n')[0]}`);
+        const tail = stderr.trim().split('\n').slice(-3).join(' | ');
+        log(`[signal] no answer after ${secs}s, stopped waiting (it may still have been delivered): ${text.split('\n')[0]}` +
+          (tail ? ` -- signal-cli last said: ${tail}` : ' -- signal-cli printed nothing'));
         return false;
       }
-      const why = stderr.trim().split('\n').pop() || `exit ${err.code}`;
-      if (LOCK_RE.test(stderr) && attempt < retries) {
+      const said = stderr.trim().split('\n').filter((l) => !/ (DEBUG|INFO|TRACE) /.test(l)); // -v chatter aside
+      const why = said.pop() || `exit ${err.code}`;
+      if (LOCK_RE.test(said.concat(why).join('\n')) && attempt < retries) {
         log(`[signal] busy, retrying in ${backoffMs / 1000}s: ${why}`);
         await new Promise((r) => setTimeout(r, backoffMs));
         continue;
