@@ -23,6 +23,7 @@ Online Mission (from the 2026-09-27 build, still true):
 - Each Today's Content slide carries its link in `data-key` (My Memo's `normalizeUrl(CONTENT_URL)`); a video's thumbnail is `img.youtube.com/vi/<videoId>/mqdefault.jpg`. The page global `g_missionContents` holds the items. The Stage Map draws its stages a moment before they answer clicks, so the autopilot retries the stage click.
 - Reading: open item, wait the 1:00 timer (counts only while the page is visible), Close; it marks itself done, then Refresh.
 - Video: thumbnail opens YouTube; the extension opens it in a background tab, Likes (never Unlikes), closes it; then the Comment icon, Completed, Refresh.
+- Video items have two My Memo icons: `.action-icon.heart` (data-type like → `postOnlineAttend(this, 'LIKE')`) and `.action-icon.reply` (→ 'REPLY'). Each click toggles; `.on` means set. They are what the Daily Activity Memo's "Did you click Like" / "Did you post a comment" boxes follow. Until v2.1.1 the autopilot pressed only the reply icon, so Like never showed on the memo.
 - "Mission N completed / Score x2" pop-ups need Ok. After item 10: Ok, Today's Content X (`.modal-header .modal-close-btn`), back arrow (`.btnBack`) to `/onlineMission_v2.wmc`, "Save to Online Mission Attendance" (`#btnOnlineAct`), then Ok.
 
 Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's cache):

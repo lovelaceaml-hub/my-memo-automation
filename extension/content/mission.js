@@ -147,7 +147,13 @@
       document.removeEventListener('mmh:open', onOpen);
       send({ type: 'video:clear' });
     }
-    const replyIcon = $('.action-icon.reply');
+    // My Memo's own record of the video: the heart is "Liked", the speech bubble "Commented".
+    // They feed the Daily Activity Memo's Online Mission boxes. Press the heart only when the
+    // YouTube Like really went through, and never when it is already on (a second press undoes it).
+    const liked = result && /liked|Like clicked/.test(result.result);
+    const heart = visible('.action-icon.heart');
+    if (liked && heart && !heart.classList.contains('on')) { heart.click(); await sleep(700); ui.log('  My Memo heart pressed'); }
+    const replyIcon = visible('.action-icon.reply');
     if (replyIcon && !replyIcon.classList.contains('on')) { replyIcon.click(); await sleep(700); }
     const b = completeBtn();
     if (b && !b.disabled) b.click();
