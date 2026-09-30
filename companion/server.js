@@ -136,6 +136,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/history') {
       return reply(200, { items: helper.historyList(Math.min(+url.searchParams.get('days') || 60, 400)) });
     }
+    if (req.method === 'GET' && url.pathname === '/settings') {
+      return reply(200, helper.publicSettings());
+    }
+    if (req.method === 'POST' && url.pathname === '/settings') {
+      const r = helper.saveSettings(await readBody(req));
+      return reply(r.ok ? 200 : 400, r);
+    }
     if (req.method === 'GET' && url.pathname === '/group') {
       return reply(200, { days: groupStore.read() });
     }

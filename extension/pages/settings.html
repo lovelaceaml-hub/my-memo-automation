@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Memo Helper Settings</title>
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header>
+    <nav class="links"><a href="guide.html">Guide</a> · <a href="history.html">Past videos</a> · <a href="group.html">Group preaching record</a></nav>
+    <h1>Settings</h1>
+    <p class="lead">Turn each reminder and automatic check on or off, change when it happens and how often it repeats, or add your own reminders. Changes take effect after <b>Save</b>.</p>
+  </header>
+  <main>
+    <section aria-labelledby="h-sched">
+      <div class="row-head">
+        <h2 id="h-sched">Reminders and automatic checks</h2>
+        <button type="button" id="add" class="btn">+ New reminder</button>
+      </div>
+      <div id="list"><p class="note">Loading…</p></div>
+    </section>
+
+    <section aria-labelledby="h-night">
+      <h2 id="h-night">Night-time</h2>
+      <div class="card">
+        <p class="small">Repeating reminders pause overnight. News the helper finds during the night waits until morning. Answers to your own messages always come right away.</p>
+        <div class="fields">
+          <label>Last reminder of the night <input type="time" id="qLast"></label>
+          <label>First reminder of the morning <input type="time" id="qFirst"></label>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-tools">
+      <h2 id="h-tools">Default preaching tools</h2>
+      <div class="card">
+        <p class="small">Ticked on every Unconnected preaching record unless your message says <code>tools: …</code>. My Memo takes 1 to 3.</p>
+        <div id="tools" class="tools"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-arch" id="archSection" hidden>
+      <h2 id="h-arch">Archived</h2>
+      <div id="archived"></div>
+    </section>
+  </main>
+
+  <div class="savebar" role="region" aria-label="Save">
+    <span id="status" aria-live="polite"></span>
+    <button type="button" id="save" class="btn primary" disabled>Save changes</button>
+  </div>
+  <script src="settings.js"></script>
+</body>
+</html>

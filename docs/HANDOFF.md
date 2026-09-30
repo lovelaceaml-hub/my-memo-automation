@@ -21,6 +21,8 @@ Updated 2026-09-30.
 - **Our Group Activity** (`preach_write.wmc?YYYYMMDD=`, last 3 days only): rows with read-only `#connect_<id>` / `#unconnect_<id>` inputs; only names and counts are kept. **Education status** (`worship/saintEduStatus.wmc`): rows `td.name`, `td.item` (course), `td.step`, then this/last month cells with `status-full*` / `status-half*` / `status-x-only`; "Waiting for Enrollment" and "Disenrolled" rows have one wide "-" cell. Both readers were run read-only on the live pages 2026-09-30.
 - Other pages found (reminders only for now): Attendance Record `/worship/worship.wmc`, Sabbath School Attendance `/worship/sabbathSchoolDate.wmc`, Church Activity Record `/worship/activity.wmc`, Monthly Report `/worship/monthlyReportDate.wmc`.
 
+- **Guide and Settings pages (2026-09-30, v2.6.0):** `extension/pages/guide.html` (everything the helper does and every message; the schedule table is read live from the companion) and `pages/settings.html` (on/off, days, time, repeat incl. once, reminder wording, archive/restore, new custom reminders, night-time last/first reminder, default tools). Opened from the panel's More row or the toolbar button. Companion: `GET/POST /settings`; `saveSettings` refuses anything invalid whole and stores only differences from the built-in defaults (`state.json` → `settings`).
+
 ## How My Memo behaves (learned)
 
 Online Mission (from the 2026-09-27 build, still true):

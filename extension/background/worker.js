@@ -135,8 +135,8 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   }
 });
 
-// The toolbar button opens My Memo.
-chrome.action.onClicked.addListener(() => chrome.tabs.create({ url: 'https://mm.watv.org/main.wmc' }));
+// The toolbar button opens the Guide (which links to Settings and the other pages).
+chrome.action.onClicked.addListener(() => chrome.tabs.create({ url: chrome.runtime.getURL('pages/guide.html') }));
 
 // ---- YouTube tabs for video items -------------------------------------------
 
@@ -239,6 +239,19 @@ async function handle(msg, sender) {
     case 'history:mark': await api('POST', '/events', { type: 'commented', url: msg.url, commented: !!msg.commented }); return { ok: true };
     case 'open:history': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/history.html') }); return {};
     case 'open:group': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/group.html') }); return {};
+    case 'open:page': {
+      if (!['guide', 'settings', 'history', 'group'].includes(msg.page)) return { ok: false };
+      await chrome.tabs.create({ url: chrome.runtime.getURL(`pages/${msg.page}.html`) });
+      return {};
+    }
+    case 'settings:get': return api('GET', '/settings');
+    case 'settings:save': {
+      // Answered even when the Mac refuses the changes, so the page can show why.
+      const res = await fetch(`http://127.0.0.1:${CFG.port}/settings`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-mmh-token': CFG.token }, body: JSON.stringify(msg.settings),
+      });
+      return res.json();
+    }
     case 'group:get': return api('GET', '/group');
     case 'signedOut':
       await loc.set('signedIn', false);

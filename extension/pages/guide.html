@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Memo Helper Guide</title>
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header>
+    <nav class="links"><a href="settings.html">Settings</a> · <a href="history.html">Past videos</a> · <a href="group.html">Group preaching record</a></nav>
+    <h1>My Memo Helper Guide</h1>
+    <p class="lead">Everything the helper does for you on My Memo, and everything you can ask it to do.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#auto">Done for you</a><a href="#send">Messages you can send</a><a href="#preach">Preaching records</a>
+      <a href="#replies">Reminders: done and stop</a><a href="#site">On the My Memo site</a><a href="#rules">Good to know</a><a href="#trouble">When something goes wrong</a>
+    </nav>
+  </header>
+  <main>
+    <section id="auto">
+      <h2>Done for you</h2>
+      <div class="card">
+        <table class="plain">
+          <thead><tr><th>What</th><th>When</th><th>Repeats until done</th></tr></thead>
+          <tbody id="sched"><tr><td colspan="3">Loading your schedule…</td></tr></tbody>
+        </table>
+        <p class="small">Change any of these in <a href="settings.html">Settings</a>. Things due at the same time come as one message.</p>
+      </div>
+      <div class="card">
+        <h3>Online Mission, every night at 1:00 AM</h3>
+        <p>Your Mac opens My Memo and the helper works through all 10 items of Today's Content: readings wait out the real 1-minute timer, videos open on YouTube, get a Like, and close. In My Memo it presses the heart and the comment icon for each video, then saves your Online Mission attendance.</p>
+        <p class="small">The reading timer only counts while the My Memo window is visible, so a locked Mac means it finishes after you unlock. Every item is kept: see <a href="history.html">Past videos</a> to go back and leave a real comment.</p>
+      </div>
+    </section>
+
+    <section id="send">
+      <h2>Messages you can send</h2>
+      <div class="card">
+        <p>Open Signal, go to <b>Note to Self</b>, and start with <code>memo</code>. A few minutes later a <b>[My Memo]</b> reply says exactly what My Memo kept. You can also type the same words (without <code>memo</code>) in the box on the My Memo panel: that starts at once.</p>
+        <table class="plain">
+          <thead><tr><th>You send</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td><code>memo door to door, online</code></td><td>Ticks Door-to-Door Preaching and Online Mission on today's Daily Activity Memo and saves it (temporary save)</td></tr>
+            <tr><td><code>memo yesterday street, online</code></td><td>The same for yesterday. Also <code>memo monday …</code>, <code>memo 9/28 …</code>, <code>memo sep 28 …</code></td></tr>
+            <tr><td><code>memo online, service: set up chairs</code></td><td>Adds a Volunteer Service note (put notes last: <code>service:</code>, <code>note:</code>, <code>visited member …</code>)</td></tr>
+            <tr><td><code>memo evangelist education, meeting: Sabbath education</code></td><td>An education activity with its detail (<code>meeting: …</code>, <code>sermon evaluation</code>, <code>lms</code>, <code>other edu: …</code>)</td></tr>
+            <tr><td><code>memo liked</code>, <code>memo watched, web</code></td><td>Ticks just those Online Mission boxes</td></tr>
+            <tr><td><code>memo door to door, online, done</code></td><td>Saves <b>and</b> presses Completed</td></tr>
+            <tr><td><code>memo complete</code></td><td>Presses <b>Completed</b> on today's memo: My Memo's final report for the day. After that the day is locked.</td></tr>
+            <tr><td><code>memo skip</code></td><td>No memo today, no reminder</td></tr>
+            <tr><td><code>memo status</code></td><td>Today's Online Mission, memo, and anything still waiting</td></tr>
+            <tr><td><code>memo videos</code> (or <code>memo videos yesterday</code>)</td><td>That day's Online Mission videos with their YouTube links, to comment from your phone</td></tr>
+            <tr><td><code>memo cancel</code></td><td>Cancels memos that haven't been filled in yet</td></tr>
+            <tr><td><code>memo help</code></td><td>Sends a short list of examples</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="preach">
+      <h2>Preaching records (Unconnected)</h2>
+      <div class="card">
+        <p>Name how you preached and who you preached to. The helper enters the record on My Memo's Activity page first, then ticks that preaching on the Daily Activity Memo.</p>
+        <table class="plain">
+          <tbody>
+            <tr><td><code>memo street, 2 men 30s, 1 woman 50s</code></td><td>Street Preaching, those people</td></tr>
+            <tr><td><code>memo street 12</code></td><td>12 people; genders and ages are spread across 20s–40s at random, and the reply says so</td></tr>
+            <tr><td><code>2m30</code> · <code>1f50</code> · <code>1 40m</code> · <code>1 college woman</code> · <code>2 high school boys</code> · <code>1 young adult man</code></td><td>Short ways to say who</td></tr>
+            <tr><td><code>… at UNLV</code> (or <code>@ UNLV</code>, <code>place: UNLV</code>)</td><td>The place goes in the record's Listener box</td></tr>
+            <tr><td><code>… , skye</code> or <code>with Skye and Jalyn</code></td><td>Preaching team members 2 and 3 (a first name is enough when it matches one person you've preached with this past year)</td></tr>
+            <tr><td><code>tools: bible, brochure</code></td><td>Up to 3 tools; otherwise your default tools (see Settings)</td></tr>
+            <tr><td>One line per day:<br><code>memo<br>9/1 street 12<br>9/2 acquaintance, 1 40m at UNLV</code></td><td>Several days at once. Lines with the same date are joined. You get one reply now and one summary when all are in.</td></tr>
+          </tbody>
+        </table>
+        <p class="small">Types: door to door, street, booth, event, acquaintance. Small typos are fine. Connected contacts (with details) are still entered by hand for now.</p>
+      </div>
+    </section>
+
+    <section id="replies">
+      <h2>Reminders: done and stop</h2>
+      <div class="card">
+        <p>Reminders repeat until the thing is done. Reply in Note to Self, with or without <code>memo</code>:</p>
+        <ul>
+          <li><code>done</code> marks everything that's waiting as done; <code>done attendance</code>, <code>done sabbath</code>, <code>done activity record</code>, <code>done report</code> (or a word from your own reminder's name) marks just that one.</li>
+          <li><code>stop</code> stops every reminder that is running.</li>
+          <li>The memo reminder also stops by itself as soon as you send that day's memo.</li>
+        </ul>
+        <p class="small" id="nightNote">Repeats pause overnight.</p>
+      </div>
+    </section>
+
+    <section id="site">
+      <h2>On the My Memo site</h2>
+      <div class="card">
+        <p>Click <b>My Memo</b> at the bottom right (or press <kbd>H</kbd>) to see today's Online Mission and memo, type a memo, and open these pages. Keys only work when you're not typing in a box.</p>
+        <table class="plain">
+          <tbody>
+            <tr><td><kbd>H</kbd></td><td>Open or close the My Memo Helper panel</td></tr>
+            <tr><td><kbd>F</kbd></td><td>A letter on every button; type the letter to click it</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Go to: pinned pages, recent pages, this screen's links</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Pin this page</td></tr>
+            <tr><td><kbd>B</kbd> / <kbd>N</kbd></td><td>Back / forward</td></tr>
+            <tr><td><kbd>D</kbd> / <kbd>U</kbd> · <kbd>T</kbd> / <kbd>E</kbd></td><td>Scroll down / up · top / end</td></tr>
+            <tr><td><kbd>?</kbd></td><td>All keys</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="rules">
+      <h2>Good to know</h2>
+      <div class="card">
+        <ul>
+          <li><b>3 activities a day</b> at most, and only your <b>Major Activities</b> can be ticked (change them with "Setting Major Activities" on the memo page).</li>
+          <li>An <b>education activity</b> needs one education detail with it.</li>
+          <li><b>Preaching activities</b> need that day's preaching records; the helper enters them from your message.</li>
+          <li>My Memo <b>closes older days' memos</b> after a while. Preaching records still go in up to 12 months back; the reply tells you when a memo couldn't be changed.</li>
+          <li>My Memo only keeps some notes with some activities (an old rule of its own); the reply names anything it dropped.</li>
+          <li>Everything the helper keeps (videos, group records, your settings) stays on your Mac.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="trouble">
+      <h2>When something goes wrong</h2>
+      <div class="card">
+        <ul>
+          <li><b>"Chrome is signed out of My Memo"</b>: sign in to My Memo in Chrome. Waiting memos and the Online Mission carry on by themselves.</li>
+          <li><b>No reply to a message</b>: your Mac checks Signal every 5 minutes, so allow about 6 minutes. <code>memo status</code> shows what's waiting.</li>
+          <li><b>"Nothing saved"</b>: the reply says which words it didn't understand; send it again corrected.</li>
+          <li><b>A scheduled check didn't work</b>: you're told, and it tries again every 30 minutes until it works or you say <code>stop</code>.</li>
+          <li><b>Chrome is closed</b>: the helper opens it when a memo is waiting.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <script src="guide.js"></script>
+</body>
+</html>

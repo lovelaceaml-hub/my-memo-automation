@@ -71,7 +71,7 @@ class Helper {
   // 2026-09-30), and the record says so. Tools default to config.defaultTools (Bible).
   preachingRecords(records) {
     const pick = (list) => list[Math.floor(this.random() * list.length) % list.length];
-    const defaults = (this.config.defaultTools || []).map((name) => A.tool(name)).filter(Boolean).map((t) => t.cd);
+    const defaults = this.defaultTools().map((name) => A.tool(name)).filter(Boolean).map((t) => t.cd);
     return (records || []).map((r) => {
       const people = {};
       let spread = false;
@@ -406,7 +406,7 @@ class Helper {
   // Quiet hours (config.quietHours, e.g. "22:30-06:30"): news the helper finds on its own waits
   // until morning. Answers to a message Anthony has just sent always go straight out.
   quiet() {
-    const q = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(this.config.quietHours || '');
+    const q = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(this.quietHours() || '');
     if (!q) return false;
     const now = D.minutesIn(this.config.timezone, this.now());
     const start = +q[1] * 60 + +q[2];

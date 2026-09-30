@@ -12,33 +12,51 @@
 // These methods are added to Helper (core.js); `this` is the Helper.
 
 const D = require('./dates.js');
+const A = require('../../extension/shared/activities.js');
 
 const MIN = 60 * 1000;
 const P = '[My Memo]';
 const REPLY = '(Reply "done" when it is entered, or "stop".)';
 
-const CHORES = [
-  { key: 'memo', every: 'day', at: '21:00', type: 'memo', label: 'Daily Activity Memo' },
-  { key: 'autocomplete', every: 'day', at: '21:00', type: 'job', job: 'complete-check', label: 'Auto-complete the memo from 3 days ago' },
-  { key: 'group', every: 'day', at: '21:00', type: 'job', job: 'group-record', label: "Record the group's preaching" },
-  { key: 'edu', every: [5], at: '18:00', type: 'job', job: 'edu-status', label: 'Education status' },
-  { key: 'worship', every: [2, 6], at: '21:00', type: 'remind', words: ['attendance', 'worship'], label: 'Worship attendance',
-    text: (day) => `Enter worship attendance (All > Attendance Record) for ${day === 2 ? "tonight's Third Day service" : "today's Sabbath services"}.` },
-  { key: 'sabbath-school', every: [6], at: '21:00', type: 'remind', words: ['sabbath', 'school'], label: 'Sabbath School attendance',
-    text: () => "Enter today's Sabbath School attendance (All > Sabbath School Attendance Record)." },
-  { key: 'activity-record', every: [6], at: '21:00', type: 'remind', words: ['activity', 'record', 'church'], label: 'Church Activity Record',
-    text: () => 'Enter the Church Activity Record for the last 7 days, for everyone in your unit including you (All > Church Activity Record).' },
-  { key: 'monthly', every: 'month:5', at: '09:00', type: 'remind', words: ['monthly', 'report'], label: 'Monthly Report',
-    text: () => 'Complete the Monthly Report (All > Monthly Report).' },
-  { key: 'mission', every: 'day', at: '07:00', type: 'mission', repeatMin: 360, label: 'Online Mission' },
+// The built-in schedule. Settings (the extension's Settings page) can switch each one on or off,
+// archive it, and change its days, time, repeat and (for reminders) wording; Anthony can also add
+// his own reminders. Stored overrides live in state.json under settings (see choreDefs below).
+// every: 'day' | [weekdays] | 'month:N'.  repeatMin: 0 = remind once, no repeats.
+const DEFAULTS = [
+  { key: 'memo', type: 'memo', label: 'Daily Activity Memo reminder', every: 'day', at: '21:00', repeatMin: 30,
+    about: "Reminds you when nothing has been sent for that day's Daily Activity Memo. Stops as soon as you send it." },
+  { key: 'autocomplete', type: 'job', job: 'complete-check', label: 'Auto-complete the memo from 3 days back', every: 'day', at: '21:00', repeatMin: 30,
+    about: 'Presses Completed on the memo from 3 days back, counting today (on the 30th: the 28th). If that day is empty, asks you to send it, then completes it.' },
+  { key: 'group', type: 'job', job: 'group-record', label: "Record the group's preaching", every: 'day', at: '21:00', repeatMin: 30,
+    about: "Saves every member's connected and unconnected count for the last 3 days from Our Group Activity (see Group preaching record)." },
+  { key: 'edu', type: 'job', job: 'edu-status', label: 'Education status report', every: [5], at: '18:00', repeatMin: 30,
+    about: "Texts you the Present Status of Education for All Members: both rates and everyone's course, stage and marks." },
+  { key: 'worship', type: 'remind', label: 'Worship attendance', every: [2, 6], at: '21:00', repeatMin: 30, words: ['attendance', 'worship'],
+    text: 'Enter worship attendance (All > Attendance Record) for {service}.' },
+  { key: 'sabbath-school', type: 'remind', label: 'Sabbath School attendance', every: [6], at: '21:00', repeatMin: 30, words: ['sabbath', 'school'],
+    text: "Enter today's Sabbath School attendance (All > Sabbath School Attendance Record)." },
+  { key: 'activity-record', type: 'remind', label: 'Church Activity Record', every: [6], at: '21:00', repeatMin: 30, words: ['activity', 'record', 'church'],
+    text: 'Enter the Church Activity Record for the last 7 days, for everyone in your unit including you (All > Church Activity Record).' },
+  { key: 'monthly', type: 'remind', label: 'Monthly Report', every: 'month:5', at: '09:00', repeatMin: 30, words: ['monthly', 'report'],
+    text: 'Complete the Monthly Report (All > Monthly Report).' },
+  { key: 'mission', type: 'mission', label: 'Online Mission watch', every: 'day', at: '07:00', repeatMin: 360,
+    about: "If the 1 AM Online Mission hasn't finished by this time, opens it again and reminds you until it's done." },
 ];
 
-const byKey = new Map(CHORES.map((c) => [c.key, c]));
+// {service} in a reminder: which service that day is.
+function fill(text, date) {
+  const day = D.weekday(date);
+  const service = day === 2 ? "tonight's Third Day service" : day === 6 ? "today's Sabbath services" : "today's service";
+  return String(text).replace(/\{service\}/g, service).replace(/\{date\}/g, D.label(date));
+}
+
+// Words that "done <words>" can match, from a reminder's name.
+const wordsOf = (label) => String(label).toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
 
 function dueOn(chore, ymd) {
   if (chore.every === 'day') return true;
   if (typeof chore.every === 'string' && chore.every.startsWith('month:')) return +ymd.slice(8, 10) === +chore.every.slice(6);
-  return chore.every.includes(D.weekday(ymd));
+  return Array.isArray(chore.every) && chore.every.includes(D.weekday(ymd));
 }
 
 const minutesOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
@@ -46,23 +64,101 @@ const minutesOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return
 const methods = {
   chores() { return this.d.chores; },
 
+  // ---- settings ----
+
+  settings() {
+    const st = this.d.settings || (this.d.settings = {});
+    st.chores = st.chores || {};
+    st.custom = st.custom || [];
+    return st;
+  },
+
+  // The schedule as it stands: built-ins with Anthony's changes, then his own reminders.
+  choreDefs() {
+    const st = this.settings();
+    const builtins = DEFAULTS.map((d) => ({ enabled: true, archived: false, ...d, ...(st.chores[d.key] || {}), builtin: true }));
+    const custom = st.custom.map((c) => ({ type: 'remind', enabled: true, archived: false, repeatMin: 30, ...c, words: wordsOf(c.label), builtin: false }));
+    return [...builtins, ...custom];
+  },
+
+  choreDef(key) { return this.choreDefs().find((c) => c.key === key) || null; },
+  labelOf(key) { return (this.choreDef(key) || { label: key }).label; },
+
+  quietHours() { return this.settings().quietHours || this.config.quietHours; },
+  defaultTools() { return this.settings().defaultTools || this.config.defaultTools || []; },
+
+  publicSettings() {
+    const q = /^(\d\d):(\d\d)-(\d\d:\d\d)$/.exec(this.quietHours() || '');
+    const last = q ? minutesToHHMM(minutesOf(`${q[1]}:${q[2]}`) - 1) : null;
+    return {
+      chores: this.choreDefs().map(({ words, ...c }) => c),
+      quiet: q ? { last, first: q[3] } : null,
+      defaultTools: this.defaultTools(),
+      tools: A.TOOLS.map((t) => t.name),
+    };
+  },
+
+  // Saves what the Settings page sends. Everything is checked; anything wrong is refused whole.
+  saveSettings(body) {
+    const st = this.settings();
+    const errors = [];
+    const next = { chores: {}, custom: [] };
+    const known = new Map(DEFAULTS.map((d) => [d.key, d]));
+    for (const c of Array.isArray(body.chores) ? body.chores : []) {
+      const bad = checkChore(c);
+      if (bad) { errors.push(`${c.label || c.key || 'A reminder'}: ${bad}`); continue; }
+      const common = { enabled: !!c.enabled, archived: !!c.archived, every: c.every, at: c.at, repeatMin: +c.repeatMin };
+      if (known.has(c.key)) {
+        // Only what differs from the built-in default is kept, so later default changes still arrive.
+        const d = known.get(c.key);
+        const base = { enabled: true, archived: false, every: d.every, at: d.at, repeatMin: d.repeatMin };
+        const o = {};
+        for (const [k, v] of Object.entries(common)) if (JSON.stringify(v) !== JSON.stringify(base[k])) o[k] = v;
+        if (d.type === 'remind' && c.text && String(c.text).trim() !== d.text) o.text = String(c.text).trim();
+        if (Object.keys(o).length) next.chores[c.key] = o;
+      } else {
+        const key = /^custom-\d+$/.test(c.key || '') ? c.key : `custom-${this.d.nextId++}`;
+        next.custom.push({ key, label: String(c.label).trim(), text: String(c.text).trim(), ...common });
+      }
+    }
+    let quietHours = st.quietHours;
+    if (body.quiet) {
+      const { last, first } = body.quiet;
+      if (!TIME.test(last || '') || !TIME.test(first || '')) errors.push('Night-time: give both times as HH:MM.');
+      else quietHours = `${minutesToHHMM(minutesOf(last) + 1)}-${first}`;
+    }
+    let defaultTools = st.defaultTools;
+    if (Array.isArray(body.defaultTools)) {
+      const names = body.defaultTools.filter((n) => A.tool(n));
+      if (names.length !== body.defaultTools.length) errors.push('Default tools: one of them is not a My Memo tool.');
+      else if (names.length > 3) errors.push('Default tools: My Memo takes at most 3.');
+      else defaultTools = names.map((n) => A.tool(n).name);
+    }
+    if (errors.length) return { ok: false, errors };
+    Object.assign(st, next, { quietHours, defaultTools });
+    this.store.save();
+    this.log('[settings] saved');
+    return { ok: true, settings: this.publicSettings() };
+  },
+
   // Called every minute from tick().
   async tickChores() {
     const today = this.today();
     const nowMin = D.minutesIn(this.config.timezone, this.now());
     const due = []; // reminders that come due together go out as one message
-    for (const c of CHORES) {
+    for (const c of this.choreDefs()) {
+      if (!c.enabled || c.archived) continue;
       const id = `${today}:${c.key}`;
       if (dueOn(c, today) && nowMin >= minutesOf(c.at) && !this.chores()[id]) await this.openChore(c, today, due);
     }
     for (const [id, inst] of Object.entries(this.chores())) {
       if (inst.status !== 'open' && inst.status !== 'running') continue;
-      const c = byKey.get(inst.key);
-      if (!c) continue;
+      const c = this.choreDef(inst.key);
+      if (!c || !c.enabled || c.archived) { inst.status = 'stopped'; inst.doneAt = this.iso(); continue; } // switched off in Settings
       if (this.choreFinished(c, inst)) { inst.status = 'done'; inst.doneAt = this.iso(); continue; }
       if (inst.status === 'running') continue; // its job reports back
-      const every = (c.repeatMin || 30) * MIN;
-      if (this.ms(inst.lastAt) >= every && !this.quiet()) await this.repeatChore(c, inst, id, due);
+      if (!c.repeatMin) continue; // "remind once"
+      if (this.ms(inst.lastAt) >= c.repeatMin * MIN && !this.quiet()) await this.repeatChore(c, inst, id, due);
     }
     if (due.length === 1) await this.notify(due[0]);
     else if (due.length) {
@@ -122,7 +218,7 @@ const methods = {
     } else if (c.type === 'job' && inst.waiting === 'memo') {
       text = `${P} There's nothing on the Daily Activity Memo for ${D.label(inst.subject)} to complete${again}. Send what you did that day, like: memo ${+inst.subject.slice(5, 7)}/${+inst.subject.slice(8)} street 12. It gets completed right after. (Or "memo ${+inst.subject.slice(5, 7)}/${+inst.subject.slice(8)} skip", or "stop".)`;
     } else {
-      text = `${P} ${c.text(D.weekday(inst.date))}${again} ${REPLY}`;
+      text = `${P} ${fill(c.text, inst.date)}${again} ${REPLY}`;
     }
     if (due) due.push(text);
     else await this.notify(text);
@@ -159,7 +255,7 @@ const methods = {
   async choreJobResult(job, res) {
     const inst = this.chores()[job.chore];
     if (!inst) return;
-    const c = byKey.get(inst.key);
+    const c = this.choreDef(inst.key) || { label: job.kind };
     if (!res.ok) {
       inst.status = 'open';
       inst.detail = res.detail || res.reason || 'no answer';
@@ -199,7 +295,7 @@ const methods = {
     for (const [id, inst] of Object.entries(this.chores())) {
       if (inst.key === 'autocomplete' && inst.waiting === 'memo' && inst.subject === date && inst.status === 'open') {
         delete inst.waiting;
-        this.startChoreJobs(byKey.get('autocomplete'), inst, id);
+        this.startChoreJobs(this.choreDef('autocomplete'), inst, id);
       }
     }
   },
@@ -209,20 +305,20 @@ const methods = {
   stopChores() {
     const open = Object.values(this.chores()).filter((i) => i.status === 'open' || i.status === 'running');
     open.forEach((i) => { i.status = 'stopped'; i.doneAt = this.iso(); });
-    return open.length ? `Stopped: ${[...new Set(open.map((i) => byKey.get(i.key).label))].join(', ')}.` : 'No reminders were running.';
+    return open.length ? `Stopped: ${[...new Set(open.map((i) => this.labelOf(i.key)))].join(', ')}.` : 'No reminders were running.';
   },
 
   doneChores(about) {
     const words = String(about || '').toLowerCase().split(/\s+/).filter(Boolean);
     const open = Object.values(this.chores()).filter((i) => i.status === 'open' && (!words.length ||
-      (byKey.get(i.key).words || [i.key]).some((w) => words.some((x) => w.startsWith(x) || x.startsWith(w)))));
+      ((this.choreDef(i.key) || {}).words || [i.key]).some((w) => words.some((x) => w.startsWith(x) || x.startsWith(w)))));
     open.forEach((i) => { i.status = 'done'; i.doneAt = this.iso(); });
-    return open.length ? `Marked done: ${[...new Set(open.map((i) => byKey.get(i.key).label))].join(', ')}. Thank you.`
+    return open.length ? `Marked done: ${[...new Set(open.map((i) => this.labelOf(i.key)))].join(', ')}. Thank you.`
       : words.length ? `Nothing open matches "${about}". Open now: ${this.openLabels() || 'nothing'}.` : 'Nothing was waiting.';
   },
 
   openLabels() {
-    return [...new Set(Object.values(this.chores()).filter((i) => i.status === 'open').map((i) => byKey.get(i.key).label))].join(', ');
+    return [...new Set(Object.values(this.chores()).filter((i) => i.status === 'open').map((i) => this.labelOf(i.key)))].join(', ');
   },
 
   // ---- group preaching record and education status ----
@@ -253,8 +349,28 @@ const methods = {
   },
 };
 
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const minutesToHHMM = (m) => { const x = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+
+function checkChore(c) {
+  if (!c || typeof c !== 'object') return 'not readable';
+  if (!TIME.test(c.at || '')) return 'the time must look like 21:00';
+  const every = c.every;
+  const okEvery = every === 'day' || (Array.isArray(every) && every.length && every.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)) ||
+    (typeof every === 'string' && /^month:([1-9]|[12]\d|3[01])$/.test(every));
+  if (!okEvery) return 'pick at least one day';
+  const r = +c.repeatMin;
+  if (!(r === 0 || (Number.isInteger(r) && r >= 15 && r <= 1440))) return 'repeat must be off, or every 15 minutes to 24 hours';
+  const isBuiltin = DEFAULTS.some((d) => d.key === c.key);
+  if (!isBuiltin) {
+    if (!String(c.label || '').trim() || String(c.label).length > 60) return 'give it a name (up to 60 letters)';
+    if (!String(c.text || '').trim() || String(c.text).length > 400) return 'write the reminder message (up to 400 letters)';
+  } else if (c.text != null && String(c.text).length > 400) return 'the message can be at most 400 letters';
+  return null;
+}
+
 function installChores(Helper) {
   Object.assign(Helper.prototype, methods);
 }
 
-module.exports = { installChores, CHORES };
+module.exports = { installChores, DEFAULTS, dueOn };

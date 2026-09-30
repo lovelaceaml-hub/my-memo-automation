@@ -1,5 +1,7 @@
 # My Memo Helper: how to use it
 
+> The same guide is built into the helper: click **My Memo** on the My Memo site, then **Guide** (or click the helper's button in Chrome's toolbar). **Settings** is next to it: turn each reminder or check on or off, change its days, time and repeat, edit reminder wording, archive and restore, add your own reminders, set the night-time cutoff, and pick default preaching tools.
+
 My Memo Helper does three things for My Memo (mm.watv.org):
 
 1. **Online Mission, every night by itself.** At 1:00 AM your Mac opens My Memo, and the helper works through all 10 items of Today's Content and saves your Online Mission attendance.
@@ -61,7 +63,7 @@ Good to know:
 | 5th of the month, 9 AM | Complete the **Monthly Report** |
 | Every day, 7 AM | If the 1 AM **Online Mission** hasn't finished, it's reopened and you're reminded every 6 hours until it's done |
 
-Reminders repeat **every 30 minutes** until the thing is done. The last repeat of the night is at 11:30 PM; they pick up again at 6:30 AM. Things due at the same time come as one message.
+All of these can be changed in **Settings**. Reminders repeat **every 30 minutes** (by default) until the thing is done. The last repeat of the night is at 11:30 PM; they pick up again at 6:30 AM. Things due at the same time come as one message.
 
 - Reply **`done`** when you've entered something (or `done attendance`, `done sabbath`, `done activity record`, `done report` for just that one).
 - Reply **`stop`** to stop all the reminders that are running.

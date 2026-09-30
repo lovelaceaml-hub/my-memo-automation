@@ -17,6 +17,7 @@ const EMPTY = () => ({
   held: [],          // messages waiting for quiet hours to end
   commented: {},     // Online Mission video link -> when Anthony ticked "I commented"
   chores: {},        // "date:chore" -> a scheduled reminder or check and where it stands (chores.js)
+  settings: {},      // Anthony's changes to the schedule, his own reminders, night-time, default tools
   ext: {},           // what the Chrome extension last told us (lastSeen, signedIn, version, majors)
   nextId: 1,
 });

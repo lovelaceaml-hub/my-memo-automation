@@ -214,11 +214,72 @@ test('a scheduled job that fails is reported, then retried every 30 minutes', as
   await h.tick();
   const job = h.claimNext();
   await h.jobResult(job.id, { ok: false, detail: 'the page did not load' });
-  assert.match(sent.at(-1), /Education status for Fri, Oct 2 didn't work: the page did not load\. I'll try again in 30 minutes/);
+  assert.match(sent.at(-1), /Education status report for Fri, Oct 2 didn't work: the page did not load\. I'll try again in 30 minutes/);
   at('2026-10-02', '18:31');
   await h.tick();
   assert.match(sent.at(-1), /Still trying: Education status/);
   const retry = h.claimNext();
   assert.equal(retry.kind, 'edu-status');
   assert.notEqual(retry.id, job.id);
+});
+
+test('Settings: switch off, move, archive, and add your own reminder', async () => {
+  const { h, sent, at, missionDone } = setup(lv('2026-10-03', '20:00'));
+  missionDone('2026-10-03');
+  const st = h.publicSettings();
+  assert.equal(st.quiet.last, '23:30');
+  assert.equal(st.quiet.first, '06:30');
+  assert.deepEqual(st.defaultTools, ['Bible']);
+  const chores = st.chores.map((c) => ({ ...c }));
+  const find = (k) => chores.find((c) => c.key === k);
+  find('activity-record').enabled = false;             // off
+  find('sabbath-school').at = '20:30';                  // earlier
+  find('worship').text = 'Worship attendance tonight, please.';
+  find('monthly').archived = true;                      // put away
+  chores.push({ key: '', label: 'Call Bro. Kim', text: 'Call Bro. Kim about Tuesday.', every: [6], at: '20:15', repeatMin: 0, enabled: true, archived: false });
+  const saved = h.saveSettings({ chores, quiet: { last: '22:00', first: '07:00' }, defaultTools: ['Bible', 'Preaching Brochure'] });
+  assert.equal(saved.ok, true, JSON.stringify(saved.errors));
+  assert.equal(h.quietHours(), '22:01-07:00');
+  assert.deepEqual(h.defaultTools(), ['Bible', 'Preaching Brochure']);
+
+  at('2026-10-03', '20:15'); await h.tick();
+  assert.equal(sent.at(-1), '[My Memo] Call Bro. Kim about Tuesday. (Reply "done" when it is entered, or "stop".)');
+  at('2026-10-03', '20:30'); await h.tick();
+  assert.match(sent.at(-1), /Sabbath School attendance/);
+  at('2026-10-03', '21:00'); await h.tick();
+  assert.match(sent.at(-1), /Worship attendance tonight, please\./);
+  assert.equal(sent.filter((t) => /Church Activity Record/.test(t)).length, 0);
+  at('2026-10-03', '21:30'); await h.tick();
+  assert.equal(sent.filter((t) => /Call Bro\. Kim/.test(t)).length, 1); // remind once: no repeats
+  assert.match(await h.handleMessage('done kim', 'panel'), /Marked done: Call Bro\. Kim/);
+});
+
+test('Settings refuses mistakes and changes nothing', () => {
+  const { h } = setup(lv('2026-10-03', '12:00'));
+  const chores = h.publicSettings().chores.map((c) => ({ ...c }));
+  chores.find((c) => c.key === 'memo').at = '9pm';
+  chores.push({ label: '', text: 'x', every: [], at: '21:00', repeatMin: 5, enabled: true });
+  const r = h.saveSettings({ chores, defaultTools: ['Bible', 'Magic'] });
+  assert.equal(r.ok, false);
+  assert.match(r.errors.join(' | '), /the time must look like 21:00/);
+  assert.match(r.errors.join(' | '), /pick at least one day/);
+  assert.match(r.errors.join(' | '), /not a My Memo tool/);
+  assert.equal(h.choreDef('memo').at, '21:00');
+});
+
+test('switching a reminder off in Settings stops its repeats', async () => {
+  const { h, sent, at, missionDone } = setup(lv('2026-10-03', '21:00'));
+  missionDone('2026-10-03');
+  await h.tick();
+  const chores = h.publicSettings().chores.map((c) => (c.key === 'sabbath-school' ? { ...c, enabled: false } : c));
+  assert.equal(h.saveSettings({ chores }).ok, true);
+  at('2026-10-03', '21:31'); await h.tick();
+  assert.doesNotMatch(sent.at(-1), /Sabbath School/);
+});
+
+test('saving Settings unchanged stores nothing', () => {
+  const { h } = setup(lv('2026-10-03', '12:00'));
+  assert.equal(h.saveSettings({ chores: h.publicSettings().chores }).ok, true);
+  assert.deepEqual(h.d.settings.chores, {});
+  assert.deepEqual(h.d.settings.custom, []);
 });

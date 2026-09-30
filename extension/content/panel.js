@@ -63,7 +63,6 @@
         <p class="status">Checking…</p>
         <div class="buttons"></div>
         <ol class="log"></ol>
-        <p class="hint"><button class="act quiet past" type="button">Past videos and readings</button> <button class="act quiet grp" type="button">Group preaching record</button></p>
       </section>
       <section id="memo">
         <h3>Daily Activity Memo</h3>
@@ -74,6 +73,15 @@
         </form>
         <p class="reply" aria-live="polite"></p>
         <p class="hint">Same words as your Signal Note to Self, without "memo".</p>
+      </section>
+      <section id="more">
+        <h3>More</h3>
+        <div class="buttons">
+          <button class="act quiet" type="button" data-page="guide">Guide</button>
+          <button class="act quiet" type="button" data-page="settings">Settings</button>
+          <button class="act quiet" type="button" data-page="history">Past videos</button>
+          <button class="act quiet" type="button" data-page="group">Group record</button>
+        </div>
       </section>
       <footer>Press <kbd>H</kbd> to open or close this, <kbd>?</kbd> for all keys.</footer>
     </div>`;
@@ -87,8 +95,7 @@
   };
   launcher.addEventListener('click', () => setOpen(panel.hidden));
   root.querySelector('.close').addEventListener('click', () => setOpen(false));
-  root.querySelector('.past').addEventListener('click', () => MMH.send({ type: 'open:history' }));
-  root.querySelector('.grp').addEventListener('click', () => MMH.send({ type: 'open:group' }));
+  for (const b of root.querySelectorAll('[data-page]')) b.addEventListener('click', () => MMH.send({ type: 'open:page', page: b.dataset.page }));
 
   function section(id) {
     const s = root.getElementById(id);
