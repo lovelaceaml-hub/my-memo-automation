@@ -1,0 +1,290 @@
+'use strict';
+
+// The companion's brain: turns messages into Daily Activity Memo jobs, hands them to the
+// Chrome extension, and tells Anthony in Signal what happened. No timers or network here;
+// server.js calls tick() on a timer and wires in the real sender, clock and Chrome launcher.
+
+const D = require('./dates.js');
+const { parseMessage, describe, HELP } = require('./parse.js');
+
+const P = '[My Memo]';
+const MIN = 60 * 1000;
+const CLAIM_TIMEOUT = 6 * MIN;     // a job the extension took but never answered
+const MAX_ATTEMPTS = 3;
+const EXT_ASLEEP = 3 * MIN;        // no word from the extension for this long means Chrome is closed
+const LAUNCH_AFTER = 1 * MIN;      // give a running Chrome a chance before opening one
+const STUCK_AFTER = 15 * MIN;      // tell Anthony a memo is still waiting
+const ACTIVE = ['queued', 'working', 'waiting', 'saved', 'completed'];
+
+class Helper {
+  constructor({ store, send, config, now = () => new Date(), launchChrome = () => {}, log = () => {} }) {
+    Object.assign(this, { store, send, config, now, launchChrome, log });
+  }
+
+  get d() { return this.store.data; }
+  today() { return D.ymdIn(this.config.timezone, this.now()); }
+  iso() { return this.now().toISOString(); }
+  ms(iso) { return iso ? this.now() - new Date(iso) : Infinity; }
+
+  // ---- messages ------------------------------------------------------------
+
+  // source is 'signal' (a Note-to-Self) or 'panel' (typed into the My Memo page).
+  // Returns the reply text (null when the message is not ours or was already handled).
+  async handleMessage(text, source = 'signal', ts = null) {
+    if (ts != null) {
+      if (this.d.seen.includes(ts)) return null;
+      this.d.seen.push(ts);
+    }
+    const r = parseMessage(text, { today: this.today(), prefer: (this.d.ext.majors || []).map((m) => m.cd) });
+    if (!r.isMemo) { this.store.save(); return null; }
+
+    let reply = null;
+    let tellNow = true;
+    if (r.command === 'help') reply = HELP;
+    else if (r.command === 'status') reply = this.statusText();
+    else if (r.command === 'cancel') reply = this.cancel();
+    else if (r.command === 'skip') {
+      this.d.skipped[r.date] = true;
+      reply = `No memo for ${D.label(r.date)}. I won't remind you about it.`;
+    } else if (r.errors.length) {
+      reply = `Nothing saved. ${r.errors.join(' ')}\nSend "memo help" for examples.`;
+    } else {
+      const job = this.addJob(r, source);
+      reply = `Got it. Filling in ${D.label(job.date)}:\n` + (describe(job).map((l) => '• ' + l).join('\n') || '• Completed button');
+      tellNow = false; // Signal hears once, after the save
+    }
+    this.store.save();
+    this.log(`[message] ${source}: ${text.replace(/\n/g, ' / ')} -> ${reply ? reply.split('\n')[0] : 'job'}`);
+    if (source === 'signal' && tellNow) await this.say(reply);
+    return reply;
+  }
+
+  addJob(r, source) {
+    const job = {
+      id: this.d.nextId++,
+      date: r.date,
+      text: r.text,
+      source,
+      activities: r.activities,
+      online: r.online,
+      visit: r.visit,
+      edu: r.edu,
+      service: r.service,
+      others: r.others,
+      preaching: r.preaching,
+      complete: r.complete,
+      completeOnly: r.command === 'complete',
+      warnings: r.warnings,
+      status: 'queued',
+      createdAt: this.iso(),
+      attempts: 0,
+    };
+    delete this.d.skipped[job.date];
+    this.d.jobs.push(job);
+    return job;
+  }
+
+  cancel() {
+    const open = this.d.jobs.filter((j) => j.status === 'queued' || j.status === 'waiting');
+    open.forEach((j) => { j.status = 'cancelled'; j.finishedAt = this.iso(); });
+    return open.length ? `Cancelled ${open.length} memo${open.length > 1 ? 's' : ''} that had not been filled in yet.`
+      : 'Nothing was waiting to be filled in.';
+  }
+
+  // ---- the Chrome extension ------------------------------------------------
+
+  // The extension asks for work. Returns a job (with Online Mission details resolved) or null.
+  claimNext() {
+    const job = this.d.jobs.find((j) => j.status === 'queued' || (j.status === 'waiting' && this.d.ext.signedIn));
+    if (!job) return null;
+    job.status = 'working';
+    job.claimedAt = this.iso();
+    job.attempts++;
+    this.store.save();
+    return { ...job, online: job.online ? this.resolveOnline(job) : null };
+  }
+
+  // "online" alone means: tick what the autopilot actually did that day.
+  resolveOnline(job) {
+    const o = { ...job.online };
+    if (o.auto) {
+      const m = this.d.missions[job.date];
+      const did = m && m.state === 'done' && m.counts;
+      if (did) Object.assign(o, { youtube: did.videos > 0, like: did.videos > 0, web: did.readings > 0 });
+      else Object.assign(o, { youtube: true, like: true, web: true });
+    }
+    delete o.auto;
+    return o;
+  }
+
+  async jobResult(id, res) {
+    const job = this.d.jobs.find((j) => j.id === +id);
+    if (!job) return false;
+    job.finishedAt = this.iso();
+    job.result = res;
+    const day = D.label(job.date);
+
+    if (res.ok) {
+      job.status = res.completed ? 'completed' : 'saved';
+      const lines = (res.lines && res.lines.length ? res.lines : describe(job)).map((l) => '• ' + l);
+      const how = res.completed ? 'saved and completed (sent to your leader)' : 'saved (temporary save)';
+      const text = [`${P} ${day} ${how}:`, ...lines];
+      if (!res.completed) text.push('Reply "memo complete" to submit it, or send corrections the same way.');
+      if (job.warnings && job.warnings.length) text.push('Note: ' + job.warnings.join(' '));
+      if (job.source === 'signal') await this.answer(job, text.join('\n'));
+    } else if (res.retry) {
+      job.status = 'waiting';
+      if (res.reason === 'signed-out') await this.signedOut('memo');
+    } else {
+      job.status = 'failed';
+      if (job.source === 'signal') await this.answer(job, `${P} I couldn't save ${day}. ${res.detail || res.reason || 'Something went wrong.'}`);
+    }
+    this.log(`[job ${job.id}] ${job.status}${res.detail ? ': ' + res.detail : ''}`);
+    this.store.save();
+    return true;
+  }
+
+  async event(e) {
+    const ext = this.d.ext;
+    if (e.type === 'heartbeat') {
+      ext.lastSeen = this.iso();
+      if (typeof e.signedIn === 'boolean') ext.signedIn = e.signedIn;
+      if (e.version) ext.version = e.version;
+    } else if (e.type === 'majors' && Array.isArray(e.list)) {
+      ext.majors = e.list.filter((m) => Number.isInteger(m.cd)).map((m) => ({ cd: m.cd, name: String(m.name || '') }));
+    } else if (e.type === 'mission' && /^\d{4}-\d\d-\d\d$/.test(e.date)) {
+      this.d.missions[e.date] = { state: e.state, counts: e.counts || null, detail: e.detail || null, at: this.iso() };
+      if (e.state === 'stopped') {
+        await this.once(`${e.date}:mission-stopped`,
+          `${P} The Online Mission stopped: ${e.detail || 'something did not finish'}. Open My Memo and press "Run all items" to finish it.`);
+      }
+    } else if (e.type === 'signedOut') {
+      ext.signedIn = false;
+      await this.signedOut(e.context || 'memo');
+    } else if (e.type === 'signedIn') {
+      ext.signedIn = true;
+    } else if (e.type === 'memoFilled' && /^\d{4}-\d\d-\d\d$/.test(e.date)) {
+      this.d.filled[e.date] = true; // filled on the site some other way, so no reminder
+    }
+    this.store.save();
+  }
+
+  async signedOut(context) {
+    const what = context === 'autorun' ? "start today's Online Mission" : 'fill in your memo';
+    await this.once(`${this.today()}:signed-out`,
+      `${P} Chrome is signed out of My Memo, so I can't ${what}. Sign in to My Memo in Chrome and I'll carry on by myself.`);
+  }
+
+  // ---- timer ---------------------------------------------------------------
+
+  async tick() {
+    const d = this.d;
+    const extAsleep = this.ms(d.ext.lastSeen) > EXT_ASLEEP;
+
+    // Morning: send whatever was held back overnight, as one message.
+    if (d.held.length && !this.quiet()) {
+      const held = d.held.splice(0);
+      this.store.save();
+      await this.say(held.map((h) => h.text).join('\n\n'), false);
+    }
+
+    for (const j of d.jobs) {
+      if (j.status === 'working' && this.ms(j.claimedAt) > CLAIM_TIMEOUT) {
+        if (j.attempts >= MAX_ATTEMPTS) {
+          j.status = 'failed';
+          j.finishedAt = this.iso();
+          if (j.source === 'signal') await this.notify(`${P} I tried ${MAX_ATTEMPTS} times and couldn't save ${D.label(j.date)}. Please check My Memo.`);
+        } else j.status = 'queued';
+      }
+      const waiting = j.status === 'queued' || j.status === 'waiting';
+      if (waiting && extAsleep && this.ms(j.createdAt) > LAUNCH_AFTER && !j.launchedAt) {
+        j.launchedAt = this.iso();
+        this.log(`[job ${j.id}] Chrome looks closed; opening it`);
+        try { this.launchChrome(); } catch (e) { this.log('[chrome] could not open: ' + e.message); }
+      }
+      if (waiting && this.ms(j.createdAt) > STUCK_AFTER && !j.stuckNoticeAt && j.source === 'signal') {
+        j.stuckNoticeAt = this.iso();
+        const why = j.status === 'waiting' || d.ext.signedIn === false ? 'Chrome is signed out of My Memo'
+          : extAsleep ? "Chrome with the My Memo Helper isn't running" : 'My Memo has not answered yet';
+        await this.notify(`${P} Your memo for ${D.label(j.date)} is still waiting: ${why}. It will go through by itself once that's fixed.`);
+      }
+    }
+
+    const today = this.today();
+    const [h, m] = this.config.reminderTime.split(':').map(Number);
+    const due = D.minutesIn(this.config.timezone, this.now()) >= h * 60 + m;
+    const hasMemo = d.jobs.some((j) => j.date === today && ACTIVE.includes(j.status));
+    if (due && !d.reminded[today] && !d.skipped[today] && !d.filled[today] && !hasMemo) {
+      d.reminded[today] = this.iso();
+      const mission = d.missions[today];
+      const om = mission && mission.state === 'done' ? 'Online Mission is done ✓.' : "Online Mission hasn't finished today.";
+      await this.notify(`${P} No Daily Activity Memo for ${D.label(today)} yet. ${om}\nReply like: memo door to door, online\n(or "memo skip" for no memo today)`);
+    }
+    this.store.save();
+  }
+
+  // ---- status --------------------------------------------------------------
+
+  statusText() {
+    const today = this.today();
+    const m = this.d.missions[today];
+    const mission = !m ? 'not run yet' : m.state === 'done'
+      ? `done ✓ (${m.counts ? `${m.counts.readings} readings, ${m.counts.videos} videos` : 'all items'})` : `${m.state}${m.detail ? ': ' + m.detail : ''}`;
+    const job = [...this.d.jobs].reverse().find((j) => j.date === today && j.status !== 'cancelled');
+    const memo = !job ? (this.d.skipped[today] ? 'skipped' : 'nothing sent yet') : job.status;
+    const chrome = this.ms(this.d.ext.lastSeen) > EXT_ASLEEP ? 'not running' : this.d.ext.signedIn === false ? 'running, signed out' : 'running ✓';
+    return `${D.label(today)}\nOnline Mission: ${mission}\nDaily Activity Memo: ${memo}\nChrome helper: ${chrome}`;
+  }
+
+  publicStatus() {
+    const today = this.today();
+    const jobs = this.d.jobs.slice(-5).reverse().map((j) => ({
+      id: j.id, date: j.date, text: j.text, status: j.status, source: j.source,
+      detail: j.result && (j.result.detail || j.result.reason) || null,
+    }));
+    return {
+      today, mission: this.d.missions[today] || null, skipped: !!this.d.skipped[today],
+      reminderTime: this.config.reminderTime, jobs, ext: this.d.ext,
+    };
+  }
+
+  // ---- sending -------------------------------------------------------------
+
+  async say(text, prefix = true) {
+    const body = prefix && !text.startsWith(P) ? `${P} ${text}` : text;
+    return this.send(body);
+  }
+
+  async once(key, text) {
+    if (this.d.notices[key]) return false;
+    this.d.notices[key] = this.iso();
+    this.store.save();
+    await this.notify(text);
+    return true;
+  }
+
+  // Quiet hours (config.quietHours, e.g. "22:30-06:30"): news the helper finds on its own waits
+  // until morning. Answers to a message Anthony has just sent always go straight out.
+  quiet() {
+    const q = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(this.config.quietHours || '');
+    if (!q) return false;
+    const now = D.minutesIn(this.config.timezone, this.now());
+    const start = +q[1] * 60 + +q[2];
+    const end = +q[3] * 60 + +q[4];
+    return start <= end ? now >= start && now < end : now >= start || now < end;
+  }
+
+  async notify(text) {
+    if (!this.quiet()) return this.say(text, false);
+    this.d.held.push({ text, at: this.iso() });
+    this.store.save();
+    this.log('[quiet hours] holding: ' + text.split('\n')[0]);
+    return true;
+  }
+
+  async answer(job, text) {
+    return this.ms(job.createdAt) < 15 * MIN ? this.say(text, false) : this.notify(text);
+  }
+}
+
+module.exports = { Helper, PREFIX: P };

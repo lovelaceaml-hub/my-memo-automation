@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+'use strict';
+
+// My Memo Helper companion. Runs on Anthony's Mac under launchd (com.anthony.mymemo-helper).
+//  - Reads "memo ..." Note-to-Self messages that song-ingest tees into data/inbox/.
+//  - Serves jobs to the My Memo Helper Chrome extension on 127.0.0.1 (loopback only,
+//    shared token required, web pages refused).
+//  - Sends Signal confirmations, the evening reminder and "signed out" warnings.
+
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
+
+const { Store } = require('./lib/store.js');
+const { Helper } = require('./lib/core.js');
+const { drain } = require('./lib/inbox.js');
+const { isMemoMessage } = require('./lib/parse.js');
+const { loadSignalSettings, makeSender } = require('./lib/signal.js');
+
+const ROOT = path.resolve(__dirname, '..');
+const DATA = path.join(__dirname, 'data');
+const home = (p) => String(p).replace(/^~(?=\/|$)/, os.homedir());
+const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
+const dryRun = process.env.MMH_DRY_RUN === '1';
+
+function log(msg) {
+  console.log(`${new Date().toISOString()} ${msg}`);
+}
+
+// ---- shared token, also written into the extension so it can call us -------
+
+function ensureToken() {
+  const file = path.join(DATA, 'token');
+  fs.mkdirSync(DATA, { recursive: true, mode: 0o700 });
+  let token = '';
+  try { token = fs.readFileSync(file, 'utf8').trim(); } catch (_) { /* first run */ }
+  if (!/^[a-f0-9]{48}$/.test(token)) {
+    token = crypto.randomBytes(24).toString('hex');
+    fs.writeFileSync(file, token + '\n', { mode: 0o600 });
+  }
+  const extCfg = path.join(ROOT, 'extension', 'config.js');
+  const body = `// Written by companion/server.js. Not in Git.\nself.MMH_CONFIG = { port: ${cfg.port}, token: '${token}' };\n`;
+  let old = '';
+  try { old = fs.readFileSync(extCfg, 'utf8'); } catch (_) { /* first run */ }
+  if (old !== body) fs.writeFileSync(extCfg, body, { mode: 0o600 });
+  return token;
+}
+
+const token = ensureToken();
+const signal = loadSignalSettings(cfg.songIngestConfig);
+const send = makeSender({ settings: signal, log, dryRun });
+const store = new Store(path.join(DATA, 'state.json'));
+
+function launchChrome() {
+  execFile('/usr/bin/open', ['-na', 'Google Chrome', '--args', `--profile-directory=${cfg.chromeProfile}`,
+    'https://mm.watv.org/report_day.wmc'], (err) => { if (err) log('[chrome] open failed: ' + err.message); });
+}
+
+const helper = new Helper({ store, send, config: cfg, launchChrome, log });
+
+// ---- HTTP API for the extension ---------------------------------------------
+
+function extensionVersion() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(ROOT, 'extension', 'manifest.json'), 'utf8')).version;
+  } catch (_) {
+    return null;
+  }
+}
+
+function sameToken(given) {
+  const a = Buffer.from(String(given || ''));
+  const b = Buffer.from(token);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > 65536) { reject(new Error('too large')); req.destroy(); } else chunks.push(c);
+    });
+    req.on('end', () => {
+      try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch (e) { reject(e); }
+    });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin || '';
+  const reply = (code, obj) => {
+    const headers = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+    if (origin.startsWith('chrome-extension://')) {
+      Object.assign(headers, {
+        'access-control-allow-origin': origin,
+        'access-control-allow-headers': 'content-type, x-mmh-token',
+        'access-control-allow-methods': 'GET, POST',
+      });
+    }
+    res.writeHead(code, headers);
+    res.end(obj === undefined ? '' : JSON.stringify(obj));
+  };
+
+  // Web pages always send their Origin; only our extension (or no browser at all) gets in.
+  if (origin && !origin.startsWith('chrome-extension://')) return reply(403, { error: 'forbidden' });
+  if (req.method === 'OPTIONS') return reply(204);
+  const url = new URL(req.url, 'http://127.0.0.1');
+  if (url.pathname === '/health') return reply(200, { ok: true });
+  if (!sameToken(req.headers['x-mmh-token'])) return reply(401, { error: 'bad token' });
+
+  try {
+    if (req.method === 'GET' && url.pathname === '/status') {
+      return reply(200, { ...helper.publicStatus(), extensionVersion: extensionVersion() });
+    }
+    if (req.method === 'GET' && url.pathname === '/jobs/next') {
+      return reply(200, { job: helper.claimNext() });
+    }
+    let m;
+    if (req.method === 'POST' && (m = url.pathname.match(/^\/jobs\/(\d+)\/result$/))) {
+      const ok = await helper.jobResult(m[1], await readBody(req));
+      return reply(ok ? 200 : 404, { ok });
+    }
+    if (req.method === 'POST' && url.pathname === '/events') {
+      await helper.event(await readBody(req));
+      return reply(200, { ok: true });
+    }
+    if (req.method === 'POST' && url.pathname === '/messages') {
+      const body = await readBody(req);
+      const text = String(body.text || '').trim();
+      const withPrefix = isMemoMessage(text) ? text : 'memo ' + text;
+      return reply(200, { reply: await helper.handleMessage(withPrefix, 'panel') });
+    }
+    return reply(404, { error: 'not found' });
+  } catch (e) {
+    log('[http] ' + req.method + ' ' + url.pathname + ' failed: ' + e.stack);
+    return reply(500, { error: e.message });
+  }
+});
+
+// ---- timers -------------------------------------------------------------------
+
+async function checkInbox() {
+  try {
+    for (const msg of drain(path.join(DATA, 'inbox'), signal.account)) {
+      if (isMemoMessage(msg.body)) await helper.handleMessage(msg.body, 'signal', msg.ts);
+    }
+  } catch (e) {
+    log('[inbox] ' + e.stack);
+  }
+}
+
+function heartbeat(detail) {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  const ts = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const line = JSON.stringify({ job: 'mymemo-helper', ts, ok: true, detail }).replace(/":/g, '": ').replace(/,"/g, ', "');
+  try { fs.appendFileSync(home(cfg.heartbeatsFile), line + '\n'); } catch (e) { log('[heartbeat] ' + e.message); }
+}
+
+let ticking = false;
+async function tick() {
+  if (ticking) return;
+  ticking = true;
+  try { await helper.tick(); } catch (e) { log('[tick] ' + e.stack); } finally { ticking = false; }
+}
+
+server.on('error', (e) => {
+  log('[http] ' + e.message);
+  process.exit(1);
+});
+
+server.listen(cfg.port, '127.0.0.1', () => {
+  log(`My Memo Helper companion listening on 127.0.0.1:${cfg.port}${dryRun ? ' (dry run: Signal messages are only logged)' : ''}`);
+  heartbeat('started');
+  checkInbox();
+  setInterval(checkInbox, 15 * 1000);
+  setInterval(tick, 60 * 1000);
+  setInterval(() => heartbeat('running'), 30 * 60 * 1000);
+});

@@ -1,0 +1,66 @@
+# My Memo Helper: how to use it
+
+My Memo Helper does three things for My Memo (mm.watv.org):
+
+1. **Online Mission, every night by itself.** At 1:00 AM your Mac opens My Memo, and the helper works through all 10 items of Today's Content and saves your Online Mission attendance.
+2. **Your Daily Activity Memo, from a text.** Send yourself a Signal message starting with `memo`, and the helper fills in and saves that day's memo, then texts you back what was saved.
+3. **Fewer clicks.** Single keys move you around My Memo, and one "My Memo" button shows everything.
+
+## Sending your memo
+
+Open Signal, go to **Note to Self**, and send a message that starts with `memo`:
+
+| You send | What happens |
+|---|---|
+| `memo door to door, online` | Ticks Door-to-Door Preaching and Online Mission for today |
+| `memo yesterday street, online` | Same, for yesterday |
+| `memo monday work mission` | For the most recent Monday |
+| `memo 9/28 online` | For September 28 |
+| `memo online, service: set up chairs` | Adds a Volunteer Service note |
+| `memo evangelist education, meeting: Sabbath education` | An education activity with its detail |
+| `memo member care, other edu: visited Bro. Kim` | Member Management with its detail |
+| `memo door to door, online, done` | Saves **and** presses Completed (sends it to your leader) |
+| `memo complete` | Presses Completed on today's memo |
+| `memo skip` | No memo today, and no reminder |
+| `memo status` | Tells you today's Online Mission and memo status |
+| `memo help` | Sends these examples |
+
+A few minutes later you get a Signal message starting with **[My Memo]** that lists exactly what My Memo kept. If something could not be saved, that message says why in plain words.
+
+Good to know:
+
+- **Up to 3 activities a day.** That is My Memo's own limit.
+- **Only your Major Activities can be ticked.** If you name one that isn't on your list, the reply lists yours. To change the list, use "Setting Major Activities" on the memo page.
+- **Education activities need one detail**: `meeting: …`, `sermon evaluation`, `lms`, or `other edu: …`.
+- **Preaching activities need your contacts entered first** in My Memo's Activity menu (Connected / Unconnected). The helper cannot do that part yet; it is the next thing being built.
+- **Put free-text notes last**: anything after `service:`, `note:` or `visited member` is taken as the note.
+- My Memo only keeps some notes with some activities (an old rule of its own). If it drops one, the reply says so.
+
+## The evening reminder
+
+At **9:00 PM**, if nothing has been sent for today, you get a Signal reminder. Reply with your `memo …` message, or `memo skip`.
+
+Between **10:30 PM and 6:30 AM** the helper keeps its own news (like "you're signed out") until morning. Answers to your messages always come straight away.
+
+## The Online Mission
+
+- It starts at 1:00 AM. The site only counts reading time while the My Memo window is **visible on screen**, so if the Mac is locked it waits and finishes after you unlock.
+- If My Memo has signed you out, you get a Signal message in the morning. Sign in to My Memo in Chrome, and the run starts by itself.
+- To run it yourself: click **My Memo** at the bottom right, then **Start Online Mission** (or **Run all items** on Today's Content).
+
+## The My Memo button and keys
+
+Click **My Memo** at the bottom right (or press **H**) to see today's Online Mission and memo status, and to type a memo right there (same words, without `memo`).
+
+| Key | What it does |
+|---|---|
+| H | Open or close the My Memo Helper panel |
+| F | Put a letter on every button; type the letter to click it |
+| G | Go to: pinned pages, recent pages, and this screen's links |
+| P | Pin this page |
+| B / N | Back / forward |
+| D / U | Scroll down / up |
+| T / E | Top / end of the page |
+| ? | Show all keys |
+
+Keys never fire while you are typing in a box.

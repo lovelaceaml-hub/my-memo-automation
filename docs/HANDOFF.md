@@ -1,0 +1,40 @@
+# Handoff: My Memo Helper
+
+Updated 2026-09-30.
+
+## Where things stand
+
+- **One app now.** The Tampermonkey Online Mission script and the My Memo Easy Keys extension are merged into one Chrome extension (`extension/`), with a Mac companion (`companion/`) that reads `memo …` Signal Notes to Self. Plan and Build log: [PLAN-my-memo-helper.md](PLAN-my-memo-helper.md).
+- **Companion is live**: LaunchAgent `com.anthony.mymemo-helper`, 127.0.0.1:8797, log `~/Library/Logs/mymemo/helper.log`, heartbeat job `mymemo-helper`.
+- **Extension is on disk, not yet running in Chrome.** Chrome Profile 5 loads the old Easy Keys path `~/Projects/my-memo-easy-keys`, which is now a link to `extension/`. It starts after a Chrome restart (or Reload on chrome://extensions). After that first load it reloads itself whenever `extension/manifest.json` has a new version.
+- **1:00 AM Online Mission** (LaunchAgent `com.anthony.mymemo-online-mission`) now opens `onlineMissionStageMap.wmc#mmh-autorun`. The old Tampermonkey script only reacted to `#autorun`, so it no longer auto-runs; its panel is hidden by the extension. It should still be switched off in Tampermonkey.
+- **Chrome was signed out of My Memo at 1:00 AM on 2026-09-30** (Easy Keys history shows `login.wmc#autorun`), so that night's run did not happen. The extension now messages Anthony when this happens and starts the run after he signs in.
+- **Not built yet:** creating preaching contact records (Activity page, `write.wmc`). A memo with a preaching activity saves only when that day's contacts are already entered; otherwise My Memo's own refusal is passed back.
+
+## How My Memo behaves (learned)
+
+Online Mission (from the 2026-09-27 build, still true):
+- Items must be done in order; Refresh before an item is done swaps it for a new item.
+- Reading: open item, wait the 1:00 timer (counts only while the page is visible), Close; it marks itself done, then Refresh.
+- Video: thumbnail opens YouTube; the extension opens it in a background tab, Likes (never Unlikes), closes it; then the Comment icon, Completed, Refresh.
+- "Mission N completed / Score x2" pop-ups need Ok. After item 10: Ok, Today's Content X (`.modal-header .modal-close-btn`), back arrow (`.btnBack`) to `/onlineMission_v2.wmc`, "Save to Online Mission Attendance" (`#btnOnlineAct`), then Ok.
+
+Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's cache):
+- Opened with a POST: `commonNewWindow('/report_day_write_v2.wmc', 'self', {YYYYMMDD, REPORT_YN})` (exists on every page via common.js). The date is fixed by the server.
+- The activity row shows the person's **Major Activities** (up to 16, from `attendance.GetPreacherActBookmark`); checkboxes `input[name=attendCk]` with value = activity code. Codes: 101–118 preaching types, 120–126 evangelism support, **127 Online Mission**, 201–213 education/management, 301–306 worship, 401–409 administration, 501–502 construction (full list in `extension/shared/activities.js`).
+- At most 3 activities. Preaching codes (100–119) need that day's contacts (`#connectCnt` / `#no_connectCnt`, loaded when a preaching box is ticked) or the page refuses. Online Mission needs a sub-item (`#chkOnlineYoutubeYn` 10, `#chkOnlineReplyYn` 11, `#chkOnlineGoodYn` 12, `#chkOnlineViewYn` 20, `#chkOnlineOtherYn` 30). Education codes (200s) need one of meeting (with text), member study, sermon evaluation, LMS, other (with text).
+- **Legacy quirk in My Memo's save code:** Service text is only sent if the ticked codes string contains "7", Others if it contains "8", Visiting if it contains "5". The helper re-reads the day after saving and reports anything dropped.
+- Temporary Save = `#btnTemp` → `attendance.PostPreacherActV2` → alert "Saved". Completed = `#btnReport` → `.reportPrcLayer` → `button.btnFinish[onclick*=putPreacherActReport]` → `#reportCompleteLayer`. After Completed or once the entry period ends, `#btnTemp` is disabled.
+- Preaching contacts are entered on `write.wmc?CONNECTION=Y|N` from the Activity page (`activity.wmc`). Not cached; needs a live look.
+
+## How to check it
+
+- `node --test companion/test/*.test.js` (26 tests).
+- Offline harness (not in Git; it holds cached personal pages): rebuild `report_day_write_v2.wmc` and its scripts from Chrome Profile 5's cache, serve them with a fake `doServlet.soa`, and inject the content scripts with a stand-in `chrome.runtime`. Used on 2026-09-30; results in the plan's Build log.
+- Live: send `memo status` as a Note to Self; the reply should arrive within about a minute (song-ingest reads Signal every 5 minutes, so allow up to 5).
+
+## Next
+
+1. Anthony: restart Chrome (or Reload the extension), sign in to My Memo in Chrome Profile 5, switch off the Tampermonkey script.
+2. First live memo end to end; first 1:00 AM run through the extension.
+3. Section 3: map `write.wmc` live and let messages create preaching contacts.

@@ -1,0 +1,6 @@
+# Runtime data: the shared token, memo jobs, Signal inbox. Personal, stays on this Mac.
+companion/data/
+# Written by the companion with the shared token.
+extension/config.js
+.DS_Store
+node_modules/

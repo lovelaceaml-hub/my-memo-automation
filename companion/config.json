@@ -1,0 +1,9 @@
+{
+  "port": 8797,
+  "timezone": "America/Los_Angeles",
+  "reminderTime": "21:00",
+  "songIngestConfig": "~/tools/song-ingest/config.json",
+  "chromeProfile": "Profile 5",
+  "heartbeatsFile": "~/Automation/heartbeats.jsonl",
+  "quietHours": "22:30-06:30"
+}

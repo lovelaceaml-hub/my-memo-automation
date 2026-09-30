@@ -1,0 +1,36 @@
+# Plan: My Memo Helper (one app for My Memo)
+
+Started 2026-09-30. Goal, in Anthony's words: "one cohesive app that can complete online mission and can fill in my preaching numbers and my activity records automatically or by me sending a message."
+
+Decisions (Anthony, 2026-09-30):
+- Messages come in through **Signal Note to Self**, starting with the word `memo`.
+- On days with no message, **nothing is filled in automatically**: a Signal reminder asks at 9:00 PM.
+- When the helper fills in a memo it **presses Temporary Save, then sends a Signal confirmation** listing what My Memo actually kept. Completed (submit to the leader) only when the message says `complete`/`done`, or by replying `memo complete`.
+
+## Section 1: Merge everything into one extension plus a Mac companion
+
+- One Chrome extension, `extension/`: Online Mission autopilot (ported from the Tampermonkey script v1.3), Easy Keys (from the My Memo Easy Keys extension), the Daily Activity Memo filler, and one panel.
+- One Mac companion, `companion/` (Node, no dependencies, LaunchAgent `com.anthony.mymemo-helper`, 127.0.0.1:8797): reads `memo …` Notes to Self from song-ingest's tee, queues jobs, sends confirmations, reminders and warnings, quiet hours 10:30 PM–6:30 AM.
+- song-ingest gets a second tee (`my-memo`); church-announcements leaves `memo …` and `[My Memo]` notes alone.
+- Verification: `node --test companion/test/*.test.js`; offline harness run of the memo filler against the cached real page (see Build log).
+
+## Section 2: Switch-over and first live runs
+
+- Chrome Profile 5 loads the new extension (the old Easy Keys folder now points at `extension/`, so a Chrome restart or one Reload is enough).
+- Anthony signs in to My Memo in Profile 5 and turns off the Tampermonkey script.
+- First live checks: one `memo …` message end to end; the 1:00 AM Online Mission run through the extension.
+
+## Section 3: Preaching contacts on the Activity page
+
+- Preaching counts (New Contact / New Unconnected Person) are entered per person on `write.wmc` (Activity menu, Connected / Unconnected). The memo page only shows them, and refuses to save a preaching activity without them.
+- Map `write.wmc` live (it was never cached), then let `3 unconnected, 1 connected` in a message create those records before the memo is saved.
+
+## Section 4: Tidy up
+
+- Remove the Tampermonkey script and the `my-memo-script-server` preview entry.
+- Optionally load the extension from `my-memo-automation/extension` directly and delete the `my-memo-easy-keys` link.
+
+## Build log
+
+- 2026-09-30, Section 1 done. Mapped the Daily Activity Memo from Chrome's cache (activity codes, save/complete calls, the page's own checks). Built the extension and companion; 26 companion tests pass. Offline harness (cached `report_day_write_v2.wmc` plus a fake server) confirmed: the save payload is exactly right (`CHURCH_ACTIVITY_RECORD_GB_LIST=127,212`, `ONLINE_CD_LIST=10,12,20`, education and service text); Completed goes through; My Memo's own refusals come back word for word (no preaching details, education detail missing); an activity outside the Major Activities list is named with the person's list; preaching counts load when a preaching box is ticked. Found and handled My Memo's legacy rule that drops Service / Others / Visiting text unless a ticked code contains 7 / 8 / 5 (the confirmation names anything dropped). Companion installed and running; church-announcements `d164770` and song-ingest `c830d48` pushed.
+- 2026-09-30, Section 2 started. `~/Projects/my-memo-easy-keys` is now a link to `extension/` (old code archived at `~/Projects/Archive/my-memo-easy-keys-v1`). The 1:00 AM launcher now opens `#mmh-autorun`, which the old Tampermonkey script ignores. Waiting on Anthony: restart Chrome, sign in to My Memo in Profile 5.
