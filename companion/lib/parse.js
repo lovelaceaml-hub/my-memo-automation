@@ -68,7 +68,51 @@ const TEXT_FIELDS = [
   { re: /^(?:notes?|others?|etc)\s*:\s*|^notes?\s+/i, put: (o, t) => { o.others = t; } },
   { re: /^(?:edu(?:cation)?\s+)?meeting\b\s*[:\-]?\s*/i, put: (o, t) => { o.edu.meeting = t || true; } },
   { re: /^other\s+edu(?:cation)?\s*:\s*/i, put: (o, t) => { o.edu.other = t || true; } },
+  { re: /^tools?\s*[:\-]\s*/i, put: (o, t) => { o.toolsText = t; } },
 ];
+
+// People preached to, for an Unconnected preaching record: "2 men 30s", "1 woman", "2m30",
+// "1 college woman", "3 unconnected". Genders or ages left out are filled in later (core.js).
+const GENDER = {
+  m: 'M', man: 'M', men: 'M', male: 'M', males: 'M', guy: 'M', guys: 'M', boy: 'M', boys: 'M', brother: 'M', brothers: 'M', gentleman: 'M', gentlemen: 'M',
+  f: 'F', woman: 'F', women: 'F', female: 'F', females: 'F', lady: 'F', ladies: 'F', girl: 'F', girls: 'F', sister: 'F', sisters: 'F',
+};
+const GROUP_PHRASES = [
+  [/\b(high school|highschool|hs)\b/, 'HS'],
+  [/\b(middle school|junior high|ms)\b/, 'MS'],
+  [/\b(college|university|uni|uy)\b/, 'UY'],
+  [/\b(young adults?|workers?|working|wy)\b/, 'WY'],
+];
+const PEOPLE_FILLER = new Set(['unconnected', 'un', 'people', 'person', 'persons', 'preached', 'listener', 'listeners', 'to',
+  'student', 'students', 'adult', 'adults', 'in', 'their', 'years', 'old', 'yo', 'age', 'aged', 'new']);
+
+function parsePeople(n) {
+  let m = n.match(/^(\d+)\s*([mf])\s*(\d{2})s?$/);
+  if (m) return { count: +m[1], gender: GENDER[m[2]], age: decade(m[3]) };
+  m = n.match(/^(\d+)\s+(.+)$/);
+  if (!m) return null;
+  const g = { count: +m[1], gender: null, age: null };
+  let rest = m[2];
+  for (const [re, grp] of GROUP_PHRASES) if (re.test(rest)) { g.age = grp; rest = rest.replace(re, ' '); }
+  let meaningful = !!g.age;
+  for (const w of rest.split(/\s+/).filter(Boolean)) {
+    const d = w.match(/^(\d{2})s?$/);
+    if (d) { g.age = decade(d[1]); meaningful = true; continue; }
+    if (/^teen(s|agers?)?$/.test(w)) { g.age = 'teen'; meaningful = true; continue; }
+    if (GENDER[w]) { g.gender = GENDER[w]; meaningful = true; continue; }
+    if (PEOPLE_FILLER.has(w)) { meaningful = true; continue; }
+    return null; // some other word: not a people segment
+  }
+  return meaningful ? g : null;
+}
+
+// 34 -> "30", 75 -> "70" (the form's last row is 70s+), 15 -> "teen" (must be high or middle school).
+function decade(d) {
+  const n = Math.floor(+d / 10) * 10;
+  if (n >= 70) return '70';
+  if (n < 20) return 'teen';
+  return String(n);
+}
 
 function parseMessage(text, opts) {
   const today = opts.today;
@@ -80,7 +124,7 @@ function parseMessage(text, opts) {
   const out = {
     isMemo: true, command: null, text: raw.trim(), date: today, dateGiven: false,
     activities: [], online: null, visit: {}, edu: {}, service: null, others: null,
-    complete: false, preaching: {}, unknown: [], ambiguous: [], errors: [], warnings: [],
+    complete: false, preaching: { groups: [], connected: 0 }, unknown: [], ambiguous: [], errors: [], warnings: [],
   };
 
   let rest = raw.slice(head[0].length);
@@ -128,16 +172,18 @@ function classify(seg, out, prefer) {
 
   if (/^(complete|completed|submit|submitted|report|done|finish|finished)$/.test(n)) { out.complete = true; return; }
 
-  if ((m = n.match(/^(\d+)\s*(?:new\s+)?(un ?connected|not connected|unconnect\w*|no contacts?)(?:\s+(?:people|persons?))?$/)) ||
-      (m = n.match(/^(un ?connected|not connected)\s*(\d+)$/))) {
-    const count = +(m[1].match(/\d/) ? m[1] : m[2]);
-    out.preaching.unconnected = (out.preaching.unconnected || 0) + count;
-    return;
-  }
   if ((m = n.match(/^(\d+)\s*(?:new\s+)?(connected|contacts?|connections?)(?:\s+(?:people|persons?))?$/)) ||
       (m = n.match(/^(connected|contacts?)\s*(\d+)$/))) {
-    const count = +(m[1].match(/\d/) ? m[1] : m[2]);
-    out.preaching.connected = (out.preaching.connected || 0) + count;
+    out.preaching.connected += +(m[1].match(/\d/) ? m[1] : m[2]);
+    return;
+  }
+  if ((m = n.match(/^(un ?connected|not connected)\s*(\d+)$/))) {
+    out.preaching.groups.push({ count: +m[2], gender: null, age: null, type: out.lastType || null });
+    return;
+  }
+  const people = parsePeople(n);
+  if (people) {
+    out.preaching.groups.push({ ...people, type: out.lastType || null });
     return;
   }
 
@@ -161,8 +207,24 @@ function classify(seg, out, prefer) {
   if (/^((sermon|preaching) )?(evaluation|eval)$/.test(n) && n !== 'eval') { out.edu.sermonEval = true; return; }
   if (n === 'lms') { out.edu.lms = true; return; }
 
+  // "street 2 men 30s 1 woman 50s" typed without commas: a preaching type, then people groups.
+  const COUNT_START = /\s+(?=\d+\s+[a-z]|\d+[mf]\d)/i;
+  const lead = seg.match(/^(\D+?)\s+(\d.*)$/);
+  if (lead && A.match(lead[1], prefer).hit) {
+    classify(lead[1], out, prefer);
+    for (const part of lead[2].split(COUNT_START)) classify(part, out, prefer);
+    return;
+  }
+  if (/^\d/.test(n) && COUNT_START.test(seg)) {
+    for (const part of seg.split(COUNT_START)) classify(part, out, prefer);
+    return;
+  }
+
   const r = A.match(seg, prefer);
-  if (r.hit) out.activities.push(r.hit.cd);
+  if (r.hit) {
+    out.activities.push(r.hit.cd);
+    if (A.PREACH_TYPES.includes(r.hit.cd)) out.lastType = r.hit.cd; // people named after this go with it
+  }
   else if (r.candidates) out.ambiguous.push({ text: seg, options: r.candidates.map((c) => c.name) });
   else out.unknown.push(seg);
 }
@@ -172,7 +234,9 @@ function finish(out) {
   out.activities = [...new Set(out.activities)];
 
   const hasEdu = Object.keys(out.edu).length > 0;
-  const hasCounts = Object.keys(out.preaching).length > 0;
+  buildRecords(out);
+  delete out.lastType;
+  const hasCounts = out.preaching.records.length > 0;
   const hasVisit = Object.keys(out.visit).length > 0;
   const filled = out.activities.length || hasEdu || hasCounts || hasVisit || out.service || out.others;
   const anything = filled || out.complete;
@@ -199,6 +263,61 @@ function finish(out) {
   if (out.complete && !filled) out.command = 'complete';
 }
 
+// Turns the people groups into Unconnected preaching records, one per preaching type.
+function buildRecords(out) {
+  const p = out.preaching;
+  p.records = [];
+  if (p.connected) {
+    out.errors.push('Connected contacts need a nickname and details, so please enter those in My Memo for now. ' +
+      'The helper can record unconnected preaching (for example "street, 2 men 30s").');
+  }
+  let tools = null;
+  if (out.toolsText != null) {
+    tools = [];
+    for (const name of out.toolsText.split(/,|\s+and\s+|&/).map((t) => t.trim()).filter(Boolean)) {
+      const t = A.tool(name);
+      if (t) tools.push(t.cd);
+      else out.errors.push(`I don't know the preaching tool "${name}". Tools: ${A.TOOLS.map((x) => x.name).join(', ')}.`);
+    }
+    delete out.toolsText;
+    if (tools.length > 3) out.errors.push(`My Memo takes at most 3 preaching tools, and this names ${tools.length}.`);
+  }
+  if (!p.groups.length) {
+    if (tools) out.warnings.push('Tools only go on preaching records, and this message has no people preached to.');
+    delete p.groups;
+    return;
+  }
+  const types = out.activities.filter((cd) => A.PREACH_TYPES.includes(cd));
+  if (!types.length) {
+    out.errors.push('Say how you preached (door to door, street, booth, event or acquaintance) so the preaching record has a type, ' +
+      'like "memo street, 2 men 30s".');
+  }
+  for (const g of p.groups) {
+    if (g.age === 'teen') out.errors.push('For people in their 10s, say "high school" or "middle school".');
+    const type = g.type || types[0];
+    if (!type) continue;
+    let rec = p.records.find((r) => r.type === type);
+    if (!rec) p.records.push((rec = { type, groups: [], tools }));
+    rec.groups.push({ count: g.count, gender: g.gender, age: g.age });
+  }
+  for (const r of p.records) {
+    const total = r.groups.reduce((n, g) => n + g.count, 0);
+    if (total > 100) out.errors.push(`My Memo takes at most 100 people in one record, and this has ${total}.`);
+  }
+  delete p.groups;
+}
+
+const AGE_WORDS = { WY: 'young adult worker', UY: 'university student', HS: 'high school student', MS: 'middle school student' };
+
+// "2 men 30s", "1 woman 50s", "1 young adult worker (man)".
+function groupText(key, count) {
+  const g = key[0];
+  const age = key.slice(1);
+  if (AGE_WORDS[age]) return `${count} ${AGE_WORDS[age]}${count === 1 ? '' : 's'} (${g === 'M' ? 'male' : 'female'})`;
+  const who = g === 'M' ? (count === 1 ? 'man' : 'men') : (count === 1 ? 'woman' : 'women');
+  return `${count} ${who} ${age === '70' ? '70s+' : age + 's'}`;
+}
+
 // Plain lines describing a parsed job, for confirmations.
 function describe(job) {
   const lines = [];
@@ -208,11 +327,11 @@ function describe(job) {
       lines.push('Online Mission' + (subs.length ? ` (${subs.map((k) => ONLINE_LABELS[k]).join(', ')})` : ''));
     } else lines.push(A.nameOf(cd));
   }
-  if (job.preaching && (job.preaching.connected || job.preaching.unconnected)) {
-    const bits = [];
-    if (job.preaching.unconnected) bits.push(`${job.preaching.unconnected} unconnected`);
-    if (job.preaching.connected) bits.push(`${job.preaching.connected} connected`);
-    lines.push('Preaching: ' + bits.join(', '));
+  for (const r of (job.preaching && job.preaching.records) || []) {
+    const people = r.people ? Object.entries(r.people).map(([k, c]) => groupText(k, c)).join(', ')
+      : r.groups.map((g) => `${g.count}${g.gender ? ' ' + g.gender : ''}${g.age ? ' ' + g.age : ''}`).join(', ');
+    const tools = r.tools && r.tools.length ? ` · tools: ${r.tools.map((cd) => (A.TOOLS.find((t) => t.cd === cd) || {}).name).join(', ')}` : '';
+    lines.push(`Unconnected preaching, ${A.nameOf(r.type)}: ${people}${r.spread ? ' (genders/ages not given were spread across 20s-40s)' : ''}${tools}`);
   }
   if (job.visit && job.visit.member) lines.push('Visited member: ' + job.visit.member);
   if (job.visit && job.visit.nonmember) lines.push('Visited nonmember: ' + job.visit.nonmember);
@@ -229,7 +348,8 @@ function describe(job) {
 const HELP = [
   'How to send your Daily Activity Memo (Note to Self):',
   '• memo door to door, online',
-  '• memo yesterday street, 3 unconnected, 1 connected',
+  '• memo street, 2 men 30s, 1 woman 50s  (unconnected preaching)',
+  '• memo yesterday door to door, 3 people, tools: bible, brochure',
   '• memo online, service: set up chairs',
   '• memo complete  (submit today to your leader)',
   '• memo skip  (no memo today, no reminder)',
@@ -238,4 +358,4 @@ const HELP = [
   'Put "service:", "note:" or "visited member ..." at the end.',
 ].join('\n');
 
-module.exports = { parseMessage, describe, isMemoMessage, HELP, ONLINE_LABELS };
+module.exports = { parseMessage, describe, isMemoMessage, HELP, ONLINE_LABELS, groupText };

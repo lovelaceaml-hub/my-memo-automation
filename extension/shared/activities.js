@@ -67,6 +67,33 @@
 
   const byCode = new Map(CODES.map((a) => [a.cd, a]));
 
+  // Preaching tools on My Memo's Unconnected form (write_new.wmc), codes read 2026-09-30.
+  const TOOLS = [
+    { cd: 10, name: 'Bible', aliases: ['bible', 'bibles'] },
+    { cd: 150, name: 'Preaching Brochure', aliases: ['brochure', 'brochures', 'pamphlet', 'pamphlets', 'flyer', 'flyers'] },
+    { cd: 898, name: 'Card News Giving Hope', aliases: ['card news'] },
+    { cd: 50, name: 'Preaching File', aliases: ['preaching file', 'file'] },
+    { cd: 891, name: 'Hope Postcard', aliases: ['postcard', 'postcards', 'hope postcard'] },
+    { cd: 895, name: 'Mission card', aliases: ['mission card', 'mission cards'] },
+    { cd: 200, name: 'Preaching Video', aliases: ['preaching video', 'video'] },
+    { cd: 896, name: 'YOUTUBE', aliases: ['youtube'] },
+    { cd: 892, name: 'Somang Letter', aliases: ['somang letter', 'letter'] },
+    { cd: 350, name: 'Church Intro Video', aliases: ['intro video', 'church video', 'church intro video'] },
+    { cd: 400, name: 'Media Coverage', aliases: ['media', 'media coverage', 'news'] },
+    { cd: 450, name: 'Awards Received', aliases: ['awards'] },
+    { cd: 897, name: 'Seminar(Webinar)', aliases: ['seminar', 'webinar'] },
+    { cd: 893, name: 'Exhibition', aliases: ['exhibition'] },
+    { cd: 170, name: 'WATV Website', aliases: ['website', 'watv website', 'watv'] },
+    { cd: 900, name: 'Other', aliases: ['other'] },
+  ];
+  function tool(text) {
+    const n = norm(text);
+    return TOOLS.find((t) => norm(t.name) === n || t.aliases.includes(n)) || null;
+  }
+
+  // Unconnected preaching types: the form only offers these five.
+  const PREACH_TYPES = [101, 102, 103, 104, 105];
+
   // Words that carry no meaning on their own when matching.
   const FILLER = new Set(['the', 'a', 'an', 'of', 'for', 'to', 'and', 'did', 'i', 'my', 'some', 'went']);
 
@@ -125,5 +152,5 @@
     return a ? a.name : 'Activity ' + cd;
   }
 
-  return { CODES, match, nameOf, norm, isPreach, isEdu };
+  return { CODES, match, nameOf, norm, isPreach, isEdu, TOOLS, tool, PREACH_TYPES };
 });

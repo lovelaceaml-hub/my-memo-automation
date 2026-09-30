@@ -8,8 +8,9 @@ const path = require('path');
 const { Helper } = require('../lib/core.js');
 const { Store } = require('../lib/store.js');
 const { noteToSelf, drain } = require('../lib/inbox.js');
+const { describe } = require('../lib/parse.js');
 
-const config = { timezone: 'America/Los_Angeles', reminderTime: '21:00' };
+const config = { timezone: 'America/Los_Angeles', reminderTime: '21:00', defaultTools: ['Bible'] };
 
 // 2026-09-30 10:00 in Las Vegas is 17:00 UTC.
 function setup(at = '2026-09-30T17:00:00Z') {
@@ -17,11 +18,14 @@ function setup(at = '2026-09-30T17:00:00Z') {
   const sent = [];
   const launched = [];
   const clock = { now: new Date(at) };
+  let seed = 0;
   const h = new Helper({
     store: new Store(path.join(dir, 'state.json')),
     send: async (t) => { sent.push(t); return true; },
     config,
     now: () => clock.now,
+    random: () => [0.1, 0.9, 0.5, 0.3][seed++ % 4], // fixed "random" picks, so tests repeat
+
     launchChrome: () => launched.push(clock.now),
   });
   const advance = (minutes) => { clock.now = new Date(clock.now.getTime() + minutes * 60000); };
@@ -188,4 +192,22 @@ test('quiet hours: overnight warnings wait for morning, answers to Anthony do no
   assert.match(sent[1], /signed out of My Memo, so I can't start today's Online Mission/);
   await h.tick();
   assert.equal(sent.length, 2);
+});
+
+test('preaching records get exact boxes; missing genders/ages are spread, and Bible is the default tool', async () => {
+  const { h } = setup();
+  await h.handleMessage('memo street, 2 men 30s, 2 people', 'signal', 20);
+  const job = h.claimNext();
+  const rec = job.preaching.records[0];
+  assert.equal(rec.type, 102);
+  assert.deepEqual(rec.tools, [10]);
+  assert.equal(rec.spread, true);
+  assert.equal(Object.values(rec.people).reduce((a, b) => a + b, 0), 4);
+  assert.equal(rec.people.M30 >= 2, true);
+  for (const key of Object.keys(rec.people)) assert.match(key, /^[MF](20|30|40)$/);
+
+  await h.handleMessage('memo door to door, 1 woman 50s, tools: brochure', 'signal', 21);
+  const two = h.claimNext().preaching.records[0];
+  assert.deepEqual(two, { type: 101, people: { F50: 1 }, spread: false, tools: [150] });
+  assert.match(describe(two ? { activities: [], preaching: { records: [two] } } : {}).join(), /Unconnected preaching, Door-to-Door Preaching: 1 woman 50s · tools: Preaching Brochure/);
 });

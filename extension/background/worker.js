@@ -11,7 +11,7 @@ try {
 
 const CFG = self.MMH_CONFIG || null;
 const START_URL = 'https://mm.watv.org/report_day.wmc';
-const JOB_TIMEOUT = 5 * 60 * 1000;
+const JOB_TIMEOUT = 10 * 60 * 1000; // preaching records plus the memo can take a few minutes
 const YT = /^https:\/\/((www|m)\.)?youtube\.com\/|^https:\/\/youtu\.be\//;
 
 const ses = {
@@ -196,13 +196,24 @@ async function handle(msg, sender) {
       }
       let active = await ses.get('activeJob');
       for (let i = 0; active && active.tabId == null && i < 10; i++) { await sleep(300); active = await ses.get('activeJob'); }
-      return { job: active && active.tabId === tabId ? active.job : null };
+      const mine = active && active.tabId === tabId;
+      return { job: mine ? active.job : null, progress: mine ? active.progress || {} : {} };
     }
     case 'job:result': {
       const active = await ses.get('activeJob');
       if (!active || active.tabId !== tabId) return { ok: false };
       await finishJob(active, msg.result);
       checkJob();
+      return { ok: true };
+    }
+    case 'job:progress': {
+      // Which preaching records are saved, or had Save pressed. Kept here so a page change can't lose it.
+      const active = await ses.get('activeJob');
+      if (!active || active.tabId !== tabId) return { ok: false };
+      active.progress = active.progress || {};
+      if (msg.state) active.progress[msg.record] = msg.state;
+      else delete active.progress[msg.record];
+      await ses.set('activeJob', active);
       return { ok: true };
     }
     case 'majors': tell({ type: 'majors', list: msg.list }); return {};

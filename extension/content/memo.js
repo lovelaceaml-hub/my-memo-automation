@@ -8,7 +8,7 @@
 
 (() => {
   if (window.top !== window || !window.MMH) return;
-  const { $, $$, sleep, waitFor, shown, send, bridge, dialogText, closeDialog, today, label } = MMH;
+  const { $, $$, sleep, waitFor, shown, send, bridge, dialogText, closeDialog, confirmDialog, today, label } = MMH;
   const A = window.MMH_ACTIVITIES;
   const path = location.pathname;
   const WRITE = '/report_day_write_v2.wmc';
@@ -180,6 +180,84 @@
     return { ok: true, completed, lines: job.keptLines || readBack() };
   }
 
+  // ---- Unconnected preaching records (Activity > Unconnected > Region of My Church) ----
+  //
+  // One record per preaching type: date, people counted by gender and age, type, tools.
+  // Save asks "You cannot register a real name... continue?"; after OK, My Memo only opens
+  // another page when the save worked. Progress lives in the background worker, and Save is
+  // never pressed twice for the same record: if the outcome is unclear, the job stops and says so.
+
+  const PREACH_URL = '/write_new.wmc?CONNECTION=N&OTHER_AREA=N&FESTIVAL_YN=&PREV=ACT';
+  const PREACH_PAGE = '/write_new.wmc';
+  // Box names on the form (checked 2026-09-30): each age row has Adults(M) then Adults(F).
+  const AGE_INPUT = {
+    M70: 'nage19', F70: 'nage20', M60: 'nage1', F60: 'nage6', M50: 'nage2', F50: 'nage7',
+    M40: 'nage3', F40: 'nage8', M30: 'nage4', F30: 'nage9', M20: 'nage5', F20: 'nage10',
+    MWY: 'nage11', FWY: 'nage12', MUY: 'nage13', FUY: 'nage14', MHS: 'nage15', FHS: 'nage16', MMS: 'nage17', FMS: 'nage18',
+  };
+
+  let lastAlert = '';
+  document.addEventListener('mmh:alert', (e) => { lastAlert = e.detail; });
+
+  function setValue(el, value) {
+    el.value = value;
+    for (const t of ['input', 'change', 'keyup', 'blur']) el.dispatchEvent(new Event(t, { bubbles: true }));
+  }
+
+  async function fillRecord(job, rec, i, count) {
+    const n = `preaching record ${i + 1} of ${count}`;
+    const ok = await waitFor(() => $('#preachDate') && $('#btnSave') && $$('input[name^=nage]').length >= 20, 20000);
+    if (!ok) return { ok: false, detail: `The Unconnected preaching form didn't load (${n}).` };
+    await sleep(1500); // the page fills in the region and team member 1 after it loads
+    if (!/Las Vegas|Region of My Church/i.test(document.body.innerText)) {
+      return { ok: false, detail: 'The Unconnected form did not open on "Region of My Church", so nothing was entered.' };
+    }
+
+    setValue($('#preachDate'), job.date);
+    // "Listener" must be 4-100 characters and never a real name; unconnected listeners have none,
+    // so the preaching type goes there ("Street Preaching").
+    if ($('#nickName') && !$('#nickName').value.trim()) setValue($('#nickName'), A.nameOf(rec.type));
+    for (const [key, c] of Object.entries(rec.people)) {
+      const box = $(`input[name="${AGE_INPUT[key]}"]`);
+      if (!box) return { ok: false, detail: `The form has no box for ${key} (${n}).` };
+      setValue(box, String(c));
+    }
+    const typeSel = $$('select').find((sel) => sel.querySelector('option[value="101"]'));
+    if (!typeSel || !typeSel.querySelector(`option[value="${rec.type}"]`)) {
+      return { ok: false, detail: `The form doesn't offer ${A.nameOf(rec.type)} as a preaching type.` };
+    }
+    setValue(typeSel, String(rec.type));
+    const toolSel = $('#multiCombo') || $('select[multiple]');
+    for (const cd of rec.tools || []) {
+      const opt = toolSel && toolSel.querySelector(`option[value="${cd}"]`);
+      if (opt) opt.selected = true;
+    }
+    if (toolSel) toolSel.dispatchEvent(new Event('change', { bubbles: true }));
+    await sleep(500);
+
+    // Record that Save is about to be pressed before pressing it, so a page change can't cause a second save.
+    const marked = await send({ type: 'job:progress', record: i, state: 'saving' });
+    if (!marked || !marked.ok) return { ok: false, detail: `Couldn't keep track of ${n}, so it was not saved.` };
+    lastAlert = '';
+    while (dialogText()) { closeDialog(); await sleep(300); }
+    $('#btnSave').click();
+
+    // Either My Memo's "real name" confirmation, or a mistake message.
+    const asked = await waitFor(() => lastAlert || (/real name|continue registering/i.test(dialogText()) && 'confirm') || dialogText(), 10000, 250);
+    if (asked !== 'confirm') {
+      const why = lastAlert || dialogText() || 'nothing happened';
+      closeDialog();
+      await send({ type: 'job:progress', record: i, state: null }); // not saved, safe to try again later
+      return { ok: false, detail: `My Memo didn't save ${n}: "${why}"` };
+    }
+    confirmDialog();
+    // On success My Memo opens another page, and this script ends there. Still here after 25 s means trouble.
+    const failed = await waitFor(() => lastAlert || (dialogText() && !/real name|continue registering/i.test(dialogText()) && dialogText()), 25000, 250);
+    const why = failed || 'no answer';
+    closeDialog();
+    return { ok: false, detail: `I pressed Save on ${n} but couldn't tell whether My Memo kept it (${why}). Please check Activity > History before sending it again.` };
+  }
+
   // ---- open the memo page for a date, from any My Memo page ----
 
   async function openDay(job) {
@@ -195,6 +273,7 @@
   (async () => {
     const r = await send({ type: 'page', signedIn: !onLogin, path });
     const job = r && r.job;
+    const progress = (r && r.progress) || {};
 
     if (!job) {
       // Anthony opened today's memo himself and it already has something in it: no reminder needed.
@@ -206,10 +285,24 @@
       return;
     }
 
+    document.documentElement.dataset.mmhJob = '1'; // bridge.js catches the page's alert() boxes while this is set
     let result;
     try {
+      const records = (job.preaching && job.preaching.records) || [];
+      const saving = records.findIndex((_, i) => progress[i] === 'saving');
+      if (saving >= 0 && !onLogin && path !== PREACH_PAGE) {
+        // Save was pressed and My Memo moved on to another page: that record is in.
+        await send({ type: 'job:progress', record: saving, state: 'saved' });
+        progress[saving] = 'saved';
+      }
+      const next = records.findIndex((_, i) => progress[i] !== 'saved');
       if (onLogin) result = { ok: false, retry: true, reason: 'signed-out', detail: 'Chrome is signed out of My Memo.' };
-      else if (path !== WRITE) result = await openDay(job);
+      else if (saving >= 0 && progress[saving] === 'saving') {
+        result = { ok: false, detail: `I pressed Save on preaching record ${saving + 1} but My Memo came back to the same form, so I stopped. Please check Activity > History before sending it again.` };
+      } else if (next >= 0) {
+        if (path !== PREACH_PAGE) location.href = PREACH_URL;
+        else result = await fillRecord(job, records[next], next, records.length);
+      } else if (path !== WRITE) result = await openDay(job);
       else result = await fill(job);
     } catch (e) {
       result = { ok: false, detail: 'The helper hit a problem: ' + e.message };

@@ -5,5 +5,8 @@
   "songIngestConfig": "~/tools/song-ingest/config.json",
   "chromeProfile": "Profile 5",
   "heartbeatsFile": "~/Automation/heartbeats.jsonl",
-  "quietHours": "22:30-06:30"
+  "quietHours": "22:30-06:30",
+  "defaultTools": [
+    "Bible"
+  ]
 }

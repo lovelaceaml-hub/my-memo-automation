@@ -36,11 +36,47 @@ test('dates: yesterday, weekday, M/D, month name, ISO', () => {
   assert.deepEqual(p('memo friends').activities, [105]);
 });
 
-test('preaching counts', () => {
-  const r = p('memo street, 3 unconnected, 1 connected');
-  assert.deepEqual(r.preaching, { unconnected: 3, connected: 1 });
+const recs = (text) => p(text).preaching.records;
+
+test('unconnected preaching: people groups become one record per preaching type', () => {
+  const r = p('memo street, 2 men 30s, 1 woman 50s');
+  assert.deepEqual(r.errors, []);
   assert.deepEqual(r.activities, [102]);
-  assert.deepEqual(p('memo unconnected 4').preaching, { unconnected: 4 });
+  assert.deepEqual(r.preaching.records, [{ type: 102, tools: null, groups: [
+    { count: 2, gender: 'M', age: '30' }, { count: 1, gender: 'F', age: '50' }] }]);
+});
+
+test('short forms, student groups, and missing genders or ages', () => {
+  assert.deepEqual(recs('memo door to door, 2m30, 1f50s')[0].groups, [
+    { count: 2, gender: 'M', age: '30' }, { count: 1, gender: 'F', age: '50' }]);
+  assert.deepEqual(recs('memo street, 1 college woman, 2 high school boys, 1 young adult man')[0].groups, [
+    { count: 1, gender: 'F', age: 'UY' }, { count: 2, gender: 'M', age: 'HS' }, { count: 1, gender: 'M', age: 'WY' }]);
+  assert.deepEqual(recs('memo street, 3 unconnected')[0].groups, [{ count: 3, gender: null, age: null }]);
+  assert.deepEqual(recs('memo street, 2 women')[0].groups, [{ count: 2, gender: 'F', age: null }]);
+  assert.deepEqual(recs('memo street, unconnected 4')[0].groups, [{ count: 4, gender: null, age: null }]);
+  assert.equal(recs('memo street, 1 man 75')[0].groups[0].age, '70');
+});
+
+test('typed without commas', () => {
+  const r = p('memo street 2 men 30s 1 woman 50s');
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.preaching.records[0].groups, [{ count: 2, gender: 'M', age: '30' }, { count: 1, gender: 'F', age: '50' }]);
+});
+
+test('people go with the preaching type named before them', () => {
+  const r = recs('memo door to door, 2 men 30s, street, 1 woman 40s');
+  assert.deepEqual(r.map((x) => x.type), [101, 102]);
+  assert.equal(r[1].groups[0].gender, 'F');
+  assert.deepEqual(recs('memo 3 people, street').map((x) => x.type), [102]); // people first, type later
+});
+
+test('tools, and the preaching mistakes that get a plain answer', () => {
+  assert.deepEqual(recs('memo street, 2 men 30s, tools: bible, brochure')[0].tools, [10, 150]);
+  assert.match(p('memo 2 men 30s').errors[0], /Say how you preached/);
+  assert.match(p('memo street, 1 connected').errors[0], /Connected contacts need a nickname/);
+  assert.match(p('memo street, 2 teens 10s').errors.join(' '), /high school" or "middle school/);
+  assert.match(p('memo street, 101 people').errors[0], /at most 100 people/);
+  assert.match(p('memo street, 2 men, tools: magic').errors[0], /preaching tool "magic"/);
 });
 
 test('online sub-items tick Online Mission', () => {

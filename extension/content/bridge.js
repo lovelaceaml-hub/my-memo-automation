@@ -20,6 +20,17 @@
     return nativeOpen.apply(this, arguments);
   };
 
+  // While the helper works a job in this tab, the page's own alert() boxes (My Memo's entry form
+  // uses them for mistakes) would freeze a background tab. Catch them and pass the words on.
+  const nativeAlert = window.alert;
+  window.alert = function (msg) {
+    if (document.documentElement.dataset.mmhJob === '1') {
+      document.dispatchEvent(new CustomEvent('mmh:alert', { detail: String(msg) }));
+      return undefined;
+    }
+    return nativeAlert.apply(this, arguments);
+  };
+
   // Only these page functions may be called, and only with plain data.
   const CALLABLE = new Set(['commonNewWindow', 'getPreacherAct']);
 

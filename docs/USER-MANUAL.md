@@ -16,6 +16,9 @@ Open Signal, go to **Note to Self**, and send a message that starts with `memo`:
 | `memo yesterday street, online` | Same, for yesterday |
 | `memo monday work mission` | For the most recent Monday |
 | `memo 9/28 online` | For September 28 |
+| `memo street, 2 men 30s, 1 woman 50s` | Enters an **unconnected preaching** record (Street Preaching, those people), then ticks Street Preaching on the memo |
+| `memo door to door, 3 people` | Same, with genders and ages left out: they're spread across 20s–40s at random, and the reply says so |
+| `memo street, 2m30 1f50, tools: bible, brochure` | Short forms, and your own choice of tools (Bible is used when you name none) |
 | `memo online, service: set up chairs` | Adds a Volunteer Service note |
 | `memo evangelist education, meeting: Sabbath education` | An education activity with its detail |
 | `memo member care, other edu: visited Bro. Kim` | Member Management with its detail |
@@ -34,7 +37,8 @@ Good to know:
 - **Up to 3 activities a day.** That is My Memo's own limit.
 - **Only your Major Activities can be ticked.** If you name one that isn't on your list, the reply lists yours. To change the list, use "Setting Major Activities" on the memo page.
 - **Education activities need one detail**: `meeting: …`, `sermon evaluation`, `lms`, or `other edu: …`.
-- **Preaching activities need your contacts entered first** in My Memo's Activity menu (Connected / Unconnected). The helper cannot do that part yet; it is the next thing being built.
+- **Unconnected preaching** is entered for you when the message names the people: say how you preached (door to door, street, booth, event or acquaintance) and who, like `2 men 30s`, `1 woman 50s`, `1 college woman`, `2 high school boys`, `1 young adult man`, or short forms `2m30`, `1f50`. Leave out genders or ages and they're spread at random across 20s–40s. The Listener box gets the preaching type (never a real name), team member 1 is you, the region is your church's, and tools are Bible unless you say `tools: …` (up to 3).
+- **Connected contacts** (people who gave you their details) still need to be entered in My Memo yourself for now.
 - **Put free-text notes last**: anything after `service:`, `note:` or `visited member` is taken as the note.
 - My Memo only keeps some notes with some activities (an old rule of its own). If it drops one, the reply says so.
 

@@ -5,6 +5,7 @@
 // server.js calls tick() on a timer and wires in the real sender, clock and Chrome launcher.
 
 const D = require('./dates.js');
+const A = require('../../extension/shared/activities.js');
 const { parseMessage, describe, HELP } = require('./parse.js');
 
 const P = '[My Memo]';
@@ -17,8 +18,8 @@ const STUCK_AFTER = 15 * MIN;      // tell Anthony a memo is still waiting
 const ACTIVE = ['queued', 'working', 'waiting', 'saved', 'completed'];
 
 class Helper {
-  constructor({ store, send, config, history = null, now = () => new Date(), launchChrome = () => {}, log = () => {} }) {
-    Object.assign(this, { store, send, config, history, now, launchChrome, log });
+  constructor({ store, send, config, history = null, now = () => new Date(), random = Math.random, launchChrome = () => {}, log = () => {} }) {
+    Object.assign(this, { store, send, config, history, now, random, launchChrome, log });
   }
 
   get d() { return this.store.data; }
@@ -60,6 +61,26 @@ class Helper {
     return reply;
   }
 
+  // Each Unconnected record gets exact boxes: {"M30": 2, "F50": 1}. Where Anthony left out a
+  // gender or an age, each person goes to a random gender and a random 20s/30s/40s (his choice,
+  // 2026-09-30), and the record says so. Tools default to config.defaultTools (Bible).
+  preachingRecords(records) {
+    const pick = (list) => list[Math.floor(this.random() * list.length) % list.length];
+    const defaults = (this.config.defaultTools || []).map((name) => A.tool(name)).filter(Boolean).map((t) => t.cd);
+    return (records || []).map((r) => {
+      const people = {};
+      let spread = false;
+      for (const g of r.groups) {
+        for (let i = 0; i < g.count; i++) {
+          if (!g.gender || !g.age) spread = true;
+          const key = (g.gender || pick(['M', 'F'])) + (g.age || pick(['20', '30', '40']));
+          people[key] = (people[key] || 0) + 1;
+        }
+      }
+      return { type: r.type, people, spread, tools: r.tools || defaults };
+    });
+  }
+
   addJob(r, source) {
     const job = {
       id: this.d.nextId++,
@@ -72,7 +93,7 @@ class Helper {
       edu: r.edu,
       service: r.service,
       others: r.others,
-      preaching: r.preaching,
+      preaching: { records: this.preachingRecords(r.preaching.records) },
       complete: r.complete,
       completeOnly: r.command === 'complete',
       warnings: r.warnings,
@@ -127,7 +148,10 @@ class Helper {
 
     if (res.ok) {
       job.status = res.completed ? 'completed' : 'saved';
-      const lines = (res.lines && res.lines.length ? res.lines : describe(job)).map((l) => '• ' + l);
+      // Preaching records first (what was entered on the Activity page), then the memo as My Memo kept it.
+      const records = describe({ activities: [], preaching: job.preaching });
+      const memo = res.lines && res.lines.length ? res.lines : describe({ ...job, preaching: null });
+      const lines = [...records, ...memo].map((l) => '• ' + l);
       const how = res.completed ? 'saved and completed (sent to your leader)' : 'saved (temporary save)';
       const text = [`${P} ${day} ${how}:`, ...lines];
       if (!res.completed) text.push('Reply "memo complete" to submit it, or send corrections the same way.');

@@ -73,6 +73,16 @@
     return !!b;
   }
 
+  // The OK/Confirm button of a UIkit confirm dialog (never its Cancel).
+  function confirmDialog() {
+    const d = openDialog();
+    if (!d) return false;
+    const b = $('.js-modal-confirm', d) || $$('.uk-modal-footer button, .uk-modal-footer .uk-button', d)
+      .find((x) => !/cancel|no\b/i.test(x.textContent) && !x.classList.contains('js-modal-confirm-cancel'));
+    if (b) b.click();
+    return !!b;
+  }
+
   // Local calendar date (the Mac is on church time).
   const today = () => new Date().toLocaleDateString('en-CA');
 
@@ -88,5 +98,5 @@
     setTimeout(() => t.remove(), 2200);
   }
 
-  window.MMH = { sleep, waitFor, $, $$, shown, visible, send, bridge, openDialog, dialogText, closeDialog, today, label, toast };
+  window.MMH = { sleep, waitFor, $, $$, shown, visible, send, bridge, openDialog, dialogText, closeDialog, confirmDialog, today, label, toast };
 })();
