@@ -131,7 +131,33 @@
       const all = typed.every((t) => [...pool].some((p) => p.startsWith(t) || (t.length > 4 && t.startsWith(p))));
       if (all) scored.push(a);
     }
-    return scored.length ? decide(scored, prefer) : {};
+    if (scored.length) return decide(scored, prefer);
+
+    // Small typos ("steet", "acquiantance"): closest name or alias within 1-2 letters.
+    const allowed = n.length >= 8 ? 2 : n.length >= 4 ? 1 : 0;
+    if (!allowed) return {};
+    let best = Infinity;
+    let near = [];
+    for (const a of CODES) {
+      const d = Math.min(...[a.name, ...a.aliases].map((x) => typoDistance(n, norm(x))));
+      if (d < best) { best = d; near = [a]; } else if (d === best) near.push(a);
+    }
+    return best <= allowed ? decide(near, prefer) : {};
+  }
+
+  // Letters added, dropped, changed, or two swapped each count as one (Damerau-Levenshtein).
+  function typoDistance(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 99;
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
   }
 
   function decide(list, prefer) {

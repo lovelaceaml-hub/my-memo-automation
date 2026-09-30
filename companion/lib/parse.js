@@ -87,6 +87,8 @@ const PEOPLE_FILLER = new Set(['unconnected', 'un', 'people', 'person', 'persons
   'student', 'students', 'adult', 'adults', 'in', 'their', 'years', 'old', 'yo', 'age', 'aged', 'new']);
 
 function parsePeople(n) {
+  // A plain number is a head count ("street 12"), unless it is an activity code like 101.
+  if (/^\d+$/.test(n) && !(+n > 100 && A.match(n).hit)) return { count: +n, gender: null, age: null };
   let m = n.match(/^(\d+)\s*([mf])\s*(\d{2})s?$/);
   if (m) return { count: +m[1], gender: GENDER[m[2]], age: decade(m[3]) };
   m = n.match(/^(\d+)\s+(.+)$/);
@@ -121,6 +123,33 @@ function decade(d) {
   if (n >= 70) return '70';
   if (n < 20) return 'teen';
   return String(n);
+}
+
+// A list of days in one message: every line that starts with a date begins a new day; lines
+// without a date belong to the day above them; lines with the same date are joined.
+// Returns one "memo ..." text per day, or null when the message is about a single day.
+function splitDays(text, today) {
+  const head = String(text || '').match(/^\s*(?:my\s*)?memo\b[\s:,\-]*/i);
+  if (!head) return null;
+  const lines = String(text).slice(head[0].length).split('\n').map((l) => l.trim()).filter(Boolean);
+  const dateOf = (line) => {
+    const probe = { dateGiven: false };
+    const rest = takeDate(line, today, probe);
+    return probe.dateGiven ? { date: probe.date, rest: rest.replace(/^[\s,:;\-]+/, '') } : null;
+  };
+  if (lines.filter(dateOf).length < 2) return null;
+  const days = new Map();
+  let current = null;
+  for (const line of lines) {
+    const d = dateOf(line);
+    if (d) {
+      current = d.date;
+      if (!days.has(current)) days.set(current, []);
+      if (d.rest) days.get(current).push(d.rest);
+    } else if (current) days.get(current).push(line);
+    else return null; // text before the first date: treat the message as one day
+  }
+  return [...days].map(([date, parts]) => `memo ${date} ${parts.join('\n')}`);
 }
 
 function parseMessage(text, opts) {
@@ -359,6 +388,7 @@ const HELP = [
   '• memo door to door, online',
   '• memo street, 2 men 30s, 1 woman 50s  (unconnected preaching)',
   '• memo yesterday door to door, 3 people, tools: bible, brochure',
+  '• Several days at once, one line each:  memo\n  9/1 street 12\n  9/2 acquaintance, 1 40m',
   '• memo online, service: set up chairs',
   '• memo complete  (submit today to your leader)',
   '• memo skip  (no memo today, no reminder)',
@@ -367,4 +397,4 @@ const HELP = [
   'Put "service:", "note:" or "visited member ..." at the end.',
 ].join('\n');
 
-module.exports = { parseMessage, describe, isMemoMessage, HELP, ONLINE_LABELS, groupText };
+module.exports = { parseMessage, splitDays, describe, isMemoMessage, HELP, ONLINE_LABELS, groupText };

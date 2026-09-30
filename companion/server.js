@@ -130,6 +130,11 @@ const server = http.createServer(async (req, res) => {
       const ok = await helper.jobResult(m[1], await readBody(req));
       return reply(ok ? 200 : 404, { ok });
     }
+    if (req.method === 'POST' && (m = url.pathname.match(/^\/jobs\/(\d+)\/progress$/))) {
+      const b = await readBody(req);
+      const ok = helper.jobProgress(m[1], b.record, b.state || null);
+      return reply(ok ? 200 : 404, { ok });
+    }
     if (req.method === 'POST' && url.pathname === '/events') {
       await helper.event(await readBody(req));
       return reply(200, { ok: true });

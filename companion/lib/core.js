@@ -6,7 +6,7 @@
 
 const D = require('./dates.js');
 const A = require('../../extension/shared/activities.js');
-const { parseMessage, describe, HELP } = require('./parse.js');
+const { parseMessage, splitDays, describe, groupText, HELP } = require('./parse.js');
 
 const P = '[My Memo]';
 const MIN = 60 * 1000;
@@ -36,6 +36,8 @@ class Helper {
       if (this.d.seen.includes(ts)) return null;
       this.d.seen.push(ts);
     }
+    const days = splitDays(text, this.today());
+    if (days) return this.handleDays(days, text, source);
     const r = parseMessage(text, { today: this.today(), prefer: (this.d.ext.majors || []).map((m) => m.cd) });
     if (!r.isMemo) { this.store.save(); return null; }
 
@@ -79,6 +81,57 @@ class Helper {
       }
       return { type: r.type, people, spread, tools: r.tools || defaults };
     });
+  }
+
+  // Several days in one message: one job per day, one reply now, one summary when all are done.
+  async handleDays(days, text, source) {
+    const prefer = (this.d.ext.majors || []).map((m) => m.cd);
+    const batch = `b${this.d.nextId}`;
+    const started = [];
+    const refused = [];
+    for (const t of days) {
+      const r = parseMessage(t, { today: this.today(), prefer });
+      const why = r.command ? 'that line is not a memo entry' : r.errors.join(' ');
+      if (why) refused.push(`${D.label(r.date)}: ${why}`);
+      else {
+        const job = this.addJob(r, source);
+        job.batch = batch;
+        started.push(job);
+      }
+    }
+    this.store.save();
+    const parts = [];
+    if (started.length) {
+      parts.push(`Got it: ${started.length} day${started.length > 1 ? 's' : ''} (${started.map((j) => D.label(j.date)).join('; ')}). ` +
+        `I'll text you once they're all entered, in about ${Math.max(1, Math.ceil(started.length * 0.6))} minute${started.length > 1 ? 's' : ''}.`);
+    }
+    if (refused.length) {
+      parts.push(`${started.length ? 'Not started' : 'Nothing saved'} for these; please send them again corrected:\n` + refused.map((x) => '• ' + x).join('\n'));
+    }
+    const reply = parts.join('\n\n');
+    this.log(`[message] ${source}: ${days.length} days -> ${started.length} started, ${refused.length} refused`);
+    if (source === 'signal') await this.say(reply);
+    return reply;
+  }
+
+  // When the last job of a multi-day message finishes: one summary line per day.
+  async finishBatch(job) {
+    const jobs = this.d.jobs.filter((j) => j.batch === job.batch);
+    if (jobs.some((j) => ['queued', 'working', 'waiting'].includes(j.status)) || job.source !== 'signal') return;
+    const lines = jobs.map((j) => {
+      const res = j.result || {};
+      const recs = ((j.preaching && j.preaching.records) || []).map((r) => {
+        const total = Object.values(r.people).reduce((a, b) => a + b, 0);
+        const who = !r.spread && Object.keys(r.people).length <= 2 ? Object.entries(r.people).map(([k, c]) => groupText(k, c)).join(', ') : `${total} people`;
+        return `${A.nameOf(r.type).replace(/ Preaching$/, '')} ${who}`;
+      }).join('; ');
+      const what = recs || (j.activities || []).map(A.nameOf).join(', ');
+      if (j.status === 'failed' || j.status === 'cancelled') return `✗ ${D.label(j.date)}: ${what}. ${res.detail || 'not saved'}`;
+      const memo = res.partial ? `preaching entered; memo not changed (${res.memoProblem})` : res.completed ? 'memo Completed' : 'memo saved';
+      return `✓ ${D.label(j.date)}: ${what}. ${memo}`;
+    });
+    const ok = jobs.filter((j) => j.status === 'saved' || j.status === 'completed').length;
+    await this.answer(jobs[jobs.length - 1], `${P} ${ok} of ${jobs.length} days entered:\n${lines.join('\n')}`);
   }
 
   addJob(r, source) {
@@ -139,6 +192,18 @@ class Helper {
     return o;
   }
 
+  // Which preaching records of a job are saved, or had Save pressed. Kept here so a retry
+  // never enters a record twice.
+  jobProgress(id, record, state) {
+    const job = this.d.jobs.find((j) => j.id === +id);
+    if (!job || !Number.isInteger(record)) return false;
+    job.progress = job.progress || {};
+    if (state) job.progress[record] = state;
+    else delete job.progress[record];
+    this.store.save();
+    return true;
+  }
+
   async jobResult(id, res) {
     const job = this.d.jobs.find((j) => j.id === +id);
     if (!job) return false;
@@ -146,15 +211,24 @@ class Helper {
     job.result = res;
     const day = D.label(job.date);
 
+    if (job.batch) {
+      job.status = res.ok ? (res.completed ? 'completed' : 'saved') : res.retry ? 'waiting' : 'failed';
+      if (res.retry && res.reason === 'signed-out') await this.signedOut('memo');
+      this.log(`[job ${job.id}] ${job.status}${res.detail ? ': ' + res.detail : ''}`);
+      this.store.save();
+      await this.finishBatch(job);
+      return true;
+    }
     if (res.ok) {
       job.status = res.completed ? 'completed' : 'saved';
       // Preaching records first (what was entered on the Activity page), then the memo as My Memo kept it.
       const records = describe({ activities: [], preaching: job.preaching });
       const memo = res.lines && res.lines.length ? res.lines : describe({ ...job, preaching: null });
       const lines = [...records, ...memo].map((l) => '• ' + l);
-      const how = res.completed ? 'saved and completed (sent to your leader)' : 'saved (temporary save)';
+      const how = res.partial ? `preaching entered, but the memo was not changed: ${res.memoProblem}`
+        : res.completed ? 'saved and marked Completed (the final report for that day; it is now locked)' : 'saved (temporary save)';
       const text = [`${P} ${day} ${how}:`, ...lines];
-      if (!res.completed) text.push('Reply "memo complete" to submit it, or send corrections the same way.');
+      if (!res.completed && !res.partial) text.push('Reply "memo complete" to mark it Completed (final and locked), or send corrections the same way.');
       if (job.warnings && job.warnings.length) text.push('Note: ' + job.warnings.join(' '));
       if (job.source === 'signal') await this.answer(job, text.join('\n'));
     } else if (res.retry) {
@@ -220,10 +294,20 @@ class Helper {
 
     for (const j of d.jobs) {
       if (j.status === 'working' && this.ms(j.claimedAt) > CLAIM_TIMEOUT) {
-        if (j.attempts >= MAX_ATTEMPTS) {
+        const unsure = Object.values(j.progress || {}).includes('saving');
+        if (unsure) {
+          // Save was pressed on a preaching record and nobody heard back: never try again blindly.
           j.status = 'failed';
           j.finishedAt = this.iso();
-          if (j.source === 'signal') await this.notify(`${P} I tried ${MAX_ATTEMPTS} times and couldn't save ${D.label(j.date)}. Please check My Memo.`);
+          j.result = { ok: false, detail: 'Save was pressed on a preaching record but My Memo never answered, so I stopped. Please check Activity > History before sending it again.' };
+          if (j.batch) await this.finishBatch(j);
+          else if (j.source === 'signal') await this.notify(`${P} ${D.label(j.date)}: ${j.result.detail}`);
+        } else if (j.attempts >= MAX_ATTEMPTS) {
+          j.status = 'failed';
+          j.finishedAt = this.iso();
+          j.result = { ok: false, detail: `tried ${MAX_ATTEMPTS} times without an answer from My Memo` };
+          if (j.batch) await this.finishBatch(j);
+          else if (j.source === 'signal') await this.notify(`${P} I tried ${MAX_ATTEMPTS} times and couldn't save ${D.label(j.date)}. Please check My Memo.`);
         } else j.status = 'queued';
       }
       const waiting = j.status === 'queued' || j.status === 'waiting';
@@ -232,7 +316,8 @@ class Helper {
         this.log(`[job ${j.id}] Chrome looks closed; opening it`);
         try { this.launchChrome(); } catch (e) { this.log('[chrome] could not open: ' + e.message); }
       }
-      if (waiting && this.ms(j.createdAt) > STUCK_AFTER && !j.stuckNoticeAt && j.source === 'signal') {
+      const firstOfBatch = !j.batch || d.jobs.find((x) => x.batch === j.batch && ['queued', 'waiting'].includes(x.status)) === j;
+      if (waiting && firstOfBatch && this.ms(j.createdAt) > STUCK_AFTER && !j.stuckNoticeAt && j.source === 'signal') {
         j.stuckNoticeAt = this.iso();
         const why = j.status === 'waiting' || d.ext.signedIn === false ? 'Chrome is signed out of My Memo'
           : extAsleep ? "Chrome with the My Memo Helper isn't running" : 'My Memo has not answered yet';

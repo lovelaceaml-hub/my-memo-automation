@@ -287,6 +287,7 @@
 
     document.documentElement.dataset.mmhJob = '1'; // bridge.js catches the page's alert() boxes while this is set
     let result;
+    let memoStep = false;
     try {
       const records = (job.preaching && job.preaching.records) || [];
       const saving = records.findIndex((_, i) => progress[i] === 'saving');
@@ -302,8 +303,14 @@
       } else if (next >= 0) {
         if (path !== PREACH_PAGE) location.href = PREACH_URL;
         else result = await fillRecord(job, records[next], next, records.length);
-      } else if (path !== WRITE) result = await openDay(job);
-      else result = await fill(job);
+      } else {
+        memoStep = true; // every preaching record is saved; now the memo itself
+        result = path !== WRITE ? await openDay(job) : await fill(job);
+      }
+      // The preaching records are in even if that day's memo can't be changed (older days close).
+      if (memoStep && records.length && result && !result.ok && !result.retry) {
+        result = { ok: true, partial: true, memoProblem: result.detail, lines: [] };
+      }
     } catch (e) {
       result = { ok: false, detail: 'The helper hit a problem: ' + e.message };
     }

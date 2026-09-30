@@ -95,9 +95,10 @@ async function checkJob() {
     return;
   }
   if (!job) return;
-  await ses.set('activeJob', { job, tabId: null, startedAt: Date.now() });
+  const progress = job.progress || {}; // records already saved on an earlier try
+  await ses.set('activeJob', { job, tabId: null, startedAt: Date.now(), progress });
   const tab = await openBackgroundTab(START_URL);
-  await ses.set('activeJob', { job, tabId: tab.id, startedAt: Date.now() });
+  await ses.set('activeJob', { job, tabId: tab.id, startedAt: Date.now(), progress });
 }
 
 // A quiet tab: never steals focus from what Anthony is doing.
@@ -210,6 +211,12 @@ async function handle(msg, sender) {
       // Which preaching records are saved, or had Save pressed. Kept here so a page change can't lose it.
       const active = await ses.get('activeJob');
       if (!active || active.tabId !== tabId) return { ok: false };
+      // Saved on the Mac first: if the Mac can't be told, Save must not be pressed.
+      try {
+        await api('POST', `/jobs/${active.job.id}/progress`, { record: msg.record, state: msg.state || null });
+      } catch (_) {
+        return { ok: false };
+      }
       active.progress = active.progress || {};
       if (msg.state) active.progress[msg.record] = msg.state;
       else delete active.progress[msg.record];
