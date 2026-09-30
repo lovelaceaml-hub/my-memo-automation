@@ -6,7 +6,8 @@ Updated 2026-09-30.
 
 - **One app now.** The Tampermonkey Online Mission script and the My Memo Easy Keys extension are merged into one Chrome extension (`extension/`), with a Mac companion (`companion/`) that reads `memo …` Signal Notes to Self. Plan and Build log: [PLAN-my-memo-helper.md](PLAN-my-memo-helper.md).
 - **Companion is live**: LaunchAgent `com.anthony.mymemo-helper`, 127.0.0.1:8797, log `~/Library/Logs/mymemo/helper.log`, heartbeat job `mymemo-helper`.
-- **Extension is on disk, not yet running in Chrome.** Chrome Profile 5 loads the old Easy Keys path `~/Projects/my-memo-easy-keys`, which is now a link to `extension/`. It starts after a Chrome restart (or Reload on chrome://extensions). After that first load it reloads itself whenever `extension/manifest.json` has a new version.
+- **Extension is running in Chrome Profile 5** (v2.0.0 reporting to the companion and signed in to My Memo since 2026-09-30 10:35). Profile 5 loads it through the old Easy Keys path `~/Projects/my-memo-easy-keys`, now a link to `extension/`. It reloads itself whenever `extension/manifest.json` has a new version.
+- **Signal delay is a choice:** song-ingest checks Signal every 5 minutes, so a `memo …` text takes up to about 6 minutes end to end. Anthony chose on 2026-09-30 to keep 5 minutes rather than check every minute. The My Memo panel's type-in box skips Signal and starts within seconds.
 - **1:00 AM Online Mission** (LaunchAgent `com.anthony.mymemo-online-mission`) now opens `onlineMissionStageMap.wmc#mmh-autorun`. The old Tampermonkey script only reacted to `#autorun`, so it no longer auto-runs; its panel is hidden by the extension. It should still be switched off in Tampermonkey.
 - **Chrome was signed out of My Memo at 1:00 AM on 2026-09-30** (Easy Keys history shows `login.wmc#autorun`), so that night's run did not happen. The extension now messages Anthony when this happens and starts the run after he signs in.
 - **Not built yet:** creating preaching contact records (Activity page, `write.wmc`). A memo with a preaching activity saves only when that day's contacts are already entered; otherwise My Memo's own refusal is passed back.
@@ -35,6 +36,6 @@ Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's 
 
 ## Next
 
-1. Anthony: restart Chrome (or Reload the extension), sign in to My Memo in Chrome Profile 5, switch off the Tampermonkey script.
+1. Anthony: switch off the Tampermonkey script (Chrome restart and My Memo sign-in are done).
 2. First live memo end to end; first 1:00 AM run through the extension.
 3. Section 3: map `write.wmc` live and let messages create preaching contacts.

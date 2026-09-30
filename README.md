@@ -3,7 +3,7 @@
 ## Quick links
 
 - **Website:** none of its own. It works inside WATV My Memo (https://mm.watv.org) in Chrome, plus a small helper on this Mac.
-- **Status:** In progress. The Mac helper is live; the Chrome extension is waiting for its first load (see the Handoff).
+- **Status:** In progress. The Mac helper and the Chrome extension are live; first real memo and first 1:00 AM run through the extension are next (see the Handoff).
 - **Docs:**
   - [User Manual](docs/USER-MANUAL.md), how to send your memo by Signal and what each key does
   - [Handoff](docs/HANDOFF.md), current state, how My Memo behaves, and next work
