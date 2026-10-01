@@ -2,7 +2,8 @@
 'use strict';
 
 // My Memo Helper companion. Runs on Anthony's Mac under launchd (com.anthony.mymemo-helper).
-//  - Reads "memo ..." Note-to-Self messages that song-ingest tees into data/inbox/.
+//  - Reads "memo ..." Note-to-Self messages, and anything typed in the "My Memo" Signal chat,
+//    that song-ingest tees into data/inbox/.
 //  - Serves jobs to the My Memo Helper Chrome extension on 127.0.0.1 (loopback only,
 //    shared token required, web pages refused).
 //  - Sends Signal confirmations, the evening reminder and "signed out" warnings.
@@ -17,7 +18,7 @@ const { execFile } = require('child_process');
 const { Store } = require('./lib/store.js');
 const { Helper } = require('./lib/core.js');
 const { History } = require('./lib/history.js');
-const { drain } = require('./lib/inbox.js');
+const { drain, memoText } = require('./lib/inbox.js');
 const { isMemoMessage } = require('./lib/parse.js');
 const { loadSignalSettings, makeSender } = require('./lib/signal.js');
 
@@ -52,7 +53,7 @@ function ensureToken() {
 
 const token = ensureToken();
 const signal = loadSignalSettings(cfg.songIngestConfig);
-const send = makeSender({ settings: signal, log, dryRun });
+const send = makeSender({ settings: signal, log, dryRun, groupId: cfg.memoGroupId || null });
 const store = new Store(path.join(DATA, 'state.json'));
 
 function launchChrome() {
@@ -180,8 +181,9 @@ const server = http.createServer(async (req, res) => {
 
 async function checkInbox() {
   try {
-    for (const msg of drain(path.join(DATA, 'inbox'), signal.account)) {
-      if (isMemoMessage(msg.body)) await helper.handleMessage(msg.body, 'signal', msg.ts);
+    for (const msg of drain(path.join(DATA, 'inbox'), signal.account, Date.now(), cfg.memoGroupId || null)) {
+      const text = memoText(msg);
+      if (text) await helper.handleMessage(text, 'signal', msg.ts);
     }
   } catch (e) {
     log('[inbox] ' + e.stack);

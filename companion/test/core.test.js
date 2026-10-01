@@ -7,7 +7,8 @@ const os = require('os');
 const path = require('path');
 const { Helper } = require('../lib/core.js');
 const { Store } = require('../lib/store.js');
-const { noteToSelf, drain } = require('../lib/inbox.js');
+const { noteToSelf, memoChat, memoText, drain } = require('../lib/inbox.js');
+const { sendArgs } = require('../lib/signal.js');
 const { describe } = require('../lib/parse.js');
 
 const config = { timezone: 'America/Los_Angeles', reminderTime: '21:00', defaultTools: ['Bible'] };
@@ -178,6 +179,39 @@ test('inbox reads Note-to-Self envelopes and ignores everything else', () => {
   const got = drain(dir, account);
   assert.deepEqual(got.map((m) => m.body), ['memo street']);
   assert.deepEqual(fs.readdirSync(dir).sort(), ['c.json']); // half-written file waits for the next pass
+});
+
+test('inbox reads the My Memo chat; "memo" is optional there and our own replies are skipped', () => {
+  const account = '+17025550100';
+  const MEMO = 'fake-my-memo-group=';
+  const inGroup = (message, gid = MEMO) => ({ envelope: { source: account, timestamp: 7,
+    syncMessage: { sentMessage: { message, groupInfo: { groupId: gid } } } } });
+  const fromOther = { envelope: { source: '+1999', timestamp: 8, dataMessage: { message: 'status', groupInfo: { groupId: MEMO } } } };
+  assert.deepEqual(memoChat(inGroup('status'), account, MEMO), { body: 'status', ts: 7, inGroup: true });
+  assert.equal(memoChat(inGroup('status', 'fake-church-organizer-group='), account, MEMO), null);
+  assert.equal(memoChat(inGroup('status'), account, null), null); // no id: Note to Self only (rollback)
+  assert.equal(memoChat(fromOther, account, MEMO), null);
+
+  assert.equal(memoText({ body: 'status', inGroup: true }), 'memo status');
+  assert.equal(memoText({ body: 'memo status', inGroup: true }), 'memo status');
+  assert.equal(memoText({ body: 'done attendance', inGroup: true }), 'done attendance');
+  assert.equal(memoText({ body: '[My Memo] Wed, Sep 30 saved', inGroup: true }), null);
+  assert.equal(memoText({ body: 'status' }), null); // Note to Self still needs "memo"
+  assert.equal(memoText({ body: 'memo status' }), 'memo status');
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mmh-inbox-'));
+  fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify(inGroup('status')));
+  fs.writeFileSync(path.join(dir, 'b.json'), JSON.stringify(inGroup('list', 'fake-church-organizer-group=')));
+  const got = drain(dir, account, Date.now(), MEMO);
+  assert.deepEqual(got.map((m) => memoText(m)), ['memo status']);
+  assert.deepEqual(fs.readdirSync(dir), []);
+});
+
+test('signal sender writes to the My Memo group when set, else Note to Self', () => {
+  const settings = { account: '+17025550100' };
+  assert.deepEqual(sendArgs(settings, 'fake-my-memo-group=', 'hi'),
+    ['-v', '-a', '+17025550100', 'send', '-g', 'fake-my-memo-group=', '-m', 'hi']);
+  assert.deepEqual(sendArgs(settings, null, 'hi'), ['-v', '-a', '+17025550100', 'send', '--note-to-self', '-m', 'hi']);
 });
 
 test('quiet hours: overnight warnings wait for morning, answers to Anthony do not', async () => {

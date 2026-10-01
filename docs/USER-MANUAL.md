@@ -5,12 +5,16 @@
 My Memo Helper does three things for My Memo (mm.watv.org):
 
 1. **Online Mission, every night by itself.** At 1:00 AM your Mac opens My Memo, and the helper works through all 10 items of Today's Content and saves your Online Mission attendance.
-2. **Your Daily Activity Memo, from a text.** Send yourself a Signal message starting with `memo`, and the helper fills in and saves that day's memo, then texts you back what was saved.
+2. **Your Daily Activity Memo, from a text.** Send a message in your Signal **My Memo** chat (or a Note to Self starting with `memo`), and the helper fills in and saves that day's memo, then texts you back what was saved.
 3. **Fewer clicks.** Single keys move you around My Memo, and one "My Memo" button shows everything.
 
 ## Sending your memo
 
-Open Signal, go to **Note to Self**, and send a message that starts with `memo`:
+Open Signal, go to the **My Memo** chat (a group with only you in it), and send your memo. In My Memo the word `memo` at the start is optional: `status` works the same as `memo status`, and the helper answers in that chat.
+
+**Note to Self** still works as a backup, but there the message must start with `memo` (other programs read Note to Self too).
+
+Examples:
 
 | You send | What happens |
 |---|---|
@@ -81,7 +85,7 @@ Answers to your own messages always come straight away.
 
 Every item the Online Mission does is kept on your Mac: the date, whether it was a video or a reading, its title and its link.
 
-- **On your phone:** send `memo videos` (or `memo videos yesterday`) to Note to Self. The reply lists that day's videos with links. Tap one and comment in YouTube.
+- **On your phone:** send `memo videos` (or `memo videos yesterday`) in the My Memo chat. The reply lists that day's videos with links. Tap one and comment in YouTube.
 - **On the computer:** click **My Memo**, then **Past videos and readings**. Each video has a **Comment on YouTube** button and an **I commented** tick box, so you can see which ones you have done. (`memo videos` shows "(commented ✓)" for those too.)
 - Days before September 30 were filled in from Chrome's own history, so only their videos are there, not their readings.
 

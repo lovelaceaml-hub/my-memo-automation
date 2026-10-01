@@ -12,6 +12,8 @@ Updated 2026-09-30.
 - **Chrome was signed out of My Memo at 1:00 AM on 2026-09-30** (Easy Keys history shows `login.wmc#autorun`), so that night's run did not happen. The extension now messages Anthony when this happens and starts the run after he signs in.
 - **Unconnected preaching records are live (v2.2.0).** First real run 2026-09-30 3:21 PM: `memo acquaintance, 1 40m` created the Acquaintance Preaching record (1 man 40s, Bible), the memo saved in about 25 seconds, and the Signal confirmation went out. My Memo fills the memo's Online Mission row by itself from the day's Online Mission (watched / commented / viewed web). Connected contacts are not built.
 
+- **My Memo chat (2026-09-30):** Anthony's one-member Signal group "My Memo" (`companion/config.json` `memoGroupId`) is now where the helper reads and answers; `memo` is optional there, `[My Memo]` texts are never answered. Note to Self (`memo …`) still works as a fallback, and replies go to the My Memo chat. Removing `memoGroupId` restores Note to Self only. Plan: `~/tools/church-announcements/docs/PLAN-signal-chats-and-forwarding.md`.
+
 - **Signal replies:** the first two real replies (2026-09-30, 10:36 and 11:16) were lost because the companion's LaunchAgent ran as `ProcessType Background`, which throttled signal-cli until it hung. Proven with side-by-side launchd tests to an unregistered number (Standard 6 s, Background over 160 s). Now `Standard`; each send logs `[signal] sent in Ns`.
 
 - **Online Mission record (2026-09-30):** every item the autopilot finishes goes to `companion/data/online-mission.jsonl` (date, number, video/reading, title, link, Like result). Viewed on the extension page `pages/history.html` (panel button "Past videos and readings"), with an "I commented" tick kept in the companion's state; `memo videos [date]` answers in Signal with the links. Days before the recorder were backfilled from Chrome Profile 5's history with `companion/tools/backfill-chrome-history.js` (videos only).
@@ -44,9 +46,9 @@ Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's 
 
 ## How to check it
 
-- `node --test companion/test/*.test.js` (26 tests).
+- `node --test companion/test/*.test.js` (61 tests).
 - Offline harness (not in Git; it holds cached personal pages): rebuild `report_day_write_v2.wmc` and its scripts from Chrome Profile 5's cache, serve them with a fake `doServlet.soa`, and inject the content scripts with a stand-in `chrome.runtime`. Used on 2026-09-30; results in the plan's Build log.
-- Live: send `memo status` as a Note to Self; the reply should arrive within about a minute (song-ingest reads Signal every 5 minutes, so allow up to 5).
+- Live: send `status` in the My Memo chat (or `memo status` as a Note to Self); the reply arrives in My Memo within about 6 minutes (song-ingest reads Signal every 5 minutes).
 
 ## Next
 

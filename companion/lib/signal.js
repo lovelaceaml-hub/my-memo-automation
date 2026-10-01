@@ -1,6 +1,7 @@
 'use strict';
 
-// Sends Signal Note-to-Self messages through the signal-cli that song-ingest already
+// Sends Signal messages, to the "My Memo" group when config.memoGroupId is set, else as a
+// Note-to-Self (the fallback: removing the id restores it), through the signal-cli that song-ingest already
 // links to Anthony's account. Same discipline as church-announcements' signal-send.js:
 // a timeout, and a retry when a concurrent `receive` briefly holds signal-cli's lock.
 // Sends are queued one at a time so two never race each other.
@@ -22,13 +23,18 @@ function loadSignalSettings(songIngestConfigPath) {
 // The LaunchAgent is Standard now (the same send finishes in about 6 seconds). Input stays closed
 // like church-announcements' sender, the limit is 3 minutes, and -v leaves signal-cli's last
 // lines in the log if a send ever stalls again.
-function makeSender({ settings, log, dryRun, retries = 3, backoffMs = 20000, timeoutMs = 180000 }) {
+function sendArgs(settings, groupId, text) {
+  const to = groupId ? ['-g', String(groupId)] : ['--note-to-self'];
+  return ['-v', '-a', settings.account, 'send', ...to, '-m', text];
+}
+
+function makeSender({ settings, log, dryRun, groupId = null, retries = 3, backoffMs = 20000, timeoutMs = 180000 }) {
   let chain = Promise.resolve();
 
   function once(text) {
     return new Promise((resolve) => {
       const env = { ...process.env, JAVA_HOME: settings.javaHome };
-      const child = spawn(settings.bin, ['-v', '-a', settings.account, 'send', '--note-to-self', '-m', text],
+      const child = spawn(settings.bin, sendArgs(settings, groupId, text),
         { env, stdio: ['ignore', 'ignore', 'pipe'] });
       let stderr = '';
       child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
@@ -83,4 +89,4 @@ function makeSender({ settings, log, dryRun, retries = 3, backoffMs = 20000, tim
   };
 }
 
-module.exports = { loadSignalSettings, makeSender };
+module.exports = { loadSignalSettings, makeSender, sendArgs };
