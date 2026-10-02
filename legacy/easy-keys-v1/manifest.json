@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "My Memo Easy Keys",
+  "version": "1.0.0",
+  "description": "Move around My Memo with single keys instead of repeated clicking.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://mm.watv.org/*"],
+      "js": ["helper.js"],
+      "css": ["helper.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
