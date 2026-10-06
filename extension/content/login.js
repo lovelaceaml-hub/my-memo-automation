@@ -51,6 +51,7 @@
   }
 
   async function enterPin(input) {
+    trace('asking:' + location.pathname.replace(/\W/g, ''));
     const r = await send({ type: 'login:pin' });
     if (r && r.reason === 'busy') {
       // Another tab is entering the PIN. If that works, this tab follows it in.
