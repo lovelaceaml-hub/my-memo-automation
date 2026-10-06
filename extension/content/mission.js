@@ -33,7 +33,7 @@
   setInterval(standDownOldScript, 1500);
 
   // ---- signed out at 1 AM: remember, and start once Anthony signs back in ----
-  if (path === '/login.wmc') {
+  if (MMH.onLoginPage) {
     if (location.hash === AUTORUN) {
       store.set('pendingAutorun', today());
       // login.js may be entering the PIN; warn only if it isn't (or it didn't work).

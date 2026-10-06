@@ -22,7 +22,7 @@
   }
 
   async function run() {
-    if (location.pathname !== '/login.wmc') return false;
+    if (!MMH.onLoginPage) return false;
     const input = await waitFor(() => visible('#chkPw'), 5000);
     const button = input && visible('#btnChkPw');
     if (!button) return false; // the full sign-in screen: Anthony signs in himself

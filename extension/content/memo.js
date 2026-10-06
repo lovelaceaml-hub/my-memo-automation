@@ -12,7 +12,7 @@
   const A = window.MMH_ACTIVITIES;
   const path = location.pathname;
   const WRITE = '/report_day_write_v2.wmc';
-  const onLogin = path === '/login.wmc';
+  const onLogin = MMH.onLoginPage;
 
   const ONLINE_BOXES = {
     youtube: ['#chkOnlineYoutubeYn', 'watched a video'],

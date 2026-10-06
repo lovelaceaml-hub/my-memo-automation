@@ -28,6 +28,16 @@ test('only a chrome-extension Origin may ask (not curl, not a web page)', async 
   assert.strictEqual(reads, 0);
 });
 
+test('every refusal is logged, so a silent failure shows up in helper.log', async () => {
+  const { route, logs } = setup(async () => null);
+  await route('');
+  assert.match(logs.join('\n'), /did not come from the extension/);
+  await route(EXT);
+  assert.match(logs.join('\n'), /no PIN in the Keychain/);
+  await route(EXT);
+  assert.match(logs.join('\n'), /too soon/);
+});
+
 test('a second ask within 5 minutes is refused without reading the Keychain', async () => {
   let reads = 0;
   const { route, clock } = setup(async () => { reads++; return '123456'; });

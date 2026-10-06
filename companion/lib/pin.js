@@ -22,13 +22,20 @@ function readKeychainPin(run = execFile) {
   });
 }
 
-// GET /login-pin, after the shared token has been checked. Only the extension's background
-// worker may ask (it always sends a chrome-extension:// Origin), and not more than once per MIN_GAP.
+// POST /login-pin, after the shared token has been checked. Only the extension's background
+// worker may ask, and not more than once per MIN_GAP. It is a POST because Chrome leaves the
+// Origin header off an extension's GET to a host it has permission for; a POST always carries it.
 function pinRoute({ readPin = readKeychainPin, now = Date.now, log = () => {} } = {}) {
   let last = -Infinity;
   return async function route(origin) {
-    if (!String(origin || '').startsWith('chrome-extension://')) return { status: 403, body: { error: 'forbidden' } };
-    if (now() - last < MIN_GAP) return { status: 429, body: { error: 'too soon' } };
+    if (!String(origin || '').startsWith('chrome-extension://')) {
+      log('[login] PIN request refused: it did not come from the extension');
+      return { status: 403, body: { error: 'forbidden' } };
+    }
+    if (now() - last < MIN_GAP) {
+      log('[login] PIN request refused: asked again too soon');
+      return { status: 429, body: { error: 'too soon' } };
+    }
     last = now();
     let pin;
     try {
@@ -37,7 +44,10 @@ function pinRoute({ readPin = readKeychainPin, now = Date.now, log = () => {} } 
       log('[login] could not read the PIN from Keychain');
       return { status: 503, body: { error: 'unavailable' } };
     }
-    if (pin == null) return { status: 404, body: { error: 'no pin' } };
+    if (pin == null) {
+      log('[login] no PIN in the Keychain');
+      return { status: 404, body: { error: 'no pin' } };
+    }
     if (!/^\d{6}$/.test(pin)) {
       log('[login] the Keychain PIN is not 6 digits');
       return { status: 503, body: { error: 'invalid' } };

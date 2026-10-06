@@ -35,7 +35,7 @@
   }
 
   async function rememberVisit() {
-    if (location.pathname === '/login.wmc') return;
+    if (MMH.onLoginPage) return;
     const url = location.origin + location.pathname;
     const recent = (await store.get('recent')).filter((p) => p.url.split('#')[0] !== url);
     recent.unshift({ url, name: pageName() });
