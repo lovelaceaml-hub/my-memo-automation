@@ -81,4 +81,34 @@ function drain(dir, account, now = Date.now(), memoGroupId = null) {
   return out;
 }
 
-module.exports = { noteToSelf, memoChat, memoText, drain };
+// Queue mode (config signalTransport "queue"): once the Signal hub runs in the cloud, it puts
+// My Memo envelopes in Supabase table signal_hub.inbox (consumer "my-memo") instead of our inbox
+// folder. Same filters as drain(); each row is acked only AFTER handle() finished, so a crash
+// mid-way leaves it for the next pull (the Helper's "seen" list stops a double answer).
+// query(sql, params) -> rows. Returns how many rows were acked.
+async function pullCloud({ query, account, memoGroupId = null, handle, consumer = 'my-memo', limit = 20, log = () => {} }) {
+  const rows = await query(
+    'select id, envelope from signal_hub.inbox where consumer = $1 and acked_at is null order by id limit $2',
+    [consumer, limit]);
+  let acked = 0;
+  for (const row of rows || []) {
+    let env = row.envelope;
+    if (typeof env === 'string') {
+      try { env = JSON.parse(env); } catch (_) { env = null; }
+    }
+    const msg = env && (noteToSelf(env, account) || memoChat(env, account, memoGroupId));
+    if (msg) {
+      try {
+        await handle(msg);
+      } catch (e) {
+        log(`[inbox] queue row ${row.id} failed, left for the next pull: ${e.message}`);
+        break; // keep the order: later rows wait for this one
+      }
+    }
+    await query('update signal_hub.inbox set acked_at = now() where id = $1 and acked_at is null', [row.id]);
+    acked++;
+  }
+  return acked;
+}
+
+module.exports = { noteToSelf, memoChat, memoText, drain, pullCloud };

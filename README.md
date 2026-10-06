@@ -15,20 +15,23 @@
 
 One app for the daily WATV My Memo site:
 
-- **Online Mission autopilot**: every night at 1:00 AM it works through Today's Content and saves Online Mission attendance.
+- **Online Mission autopilot**: every night at 1:00 AM it works through Today's Content and saves Online Mission attendance. A cloud runner (GitHub Actions, `cloud/`) can do the same run at 1:07 AM without the Mac; the Mac stays as the 7 AM fallback (see the Handoff for where the switch-over stands).
 - **Daily Activity Memo from a message**: send yourself `memo door to door, online` in Signal (Note to Self) and it fills in and saves that day's memo, then texts back what was saved. A 9:00 PM reminder comes if nothing was sent.
 - **Easy Keys**: single-key shortcuts and one "My Memo" panel, for fewer clicks.
 
 ## Parts
 
 - `extension/`: the Chrome extension (Chrome Profile 5). Content scripts for My Memo and YouTube, a background worker, and `shared/activities.js` (My Memo's activity codes and a name matcher, also used by the companion).
-- `companion/`: the Mac helper (Node, no dependencies). LaunchAgent `com.anthony.mymemo-helper`, 127.0.0.1:8797.
+- `companion/`: the Mac helper (Node; runs with no dependencies in Signal file mode, needs `npm ci` for the `pg` package only in queue mode). LaunchAgent `com.anthony.mymemo-helper`, 127.0.0.1:8797. Pulls the cloud run's record from GitHub (`lib/cloudsync.js`).
+- `cloud/`: the cloud Online Mission runner (Playwright, `online-mission.mjs`, modes probe and run) and its GitHub Actions workflow `.github/workflows/online-mission.yml`. Nightly records go to the orphan branch `mm-runs` (`runs/YYYY-MM-DD.json`).
+- `extension/shared/mission-selectors.js`: the Online Mission page map (selectors, paths, words), shared by the extension and the cloud runner.
 - `scripts/open-online-mission.sh`: the 1:00 AM launcher (LaunchAgent `com.anthony.mymemo-online-mission`).
 - `launchd/`: copies of both LaunchAgent files.
 - `legacy/`: the retired Tampermonkey script, kept for reference.
 
 ## Ground rules
 
-- The site's 1-minute reading timer only counts while the My Memo page is visible. The helper never fakes visibility.
-- YouTube: Like only, never Unlike, no automatic comments (spam risk).
+- The site's 1-minute reading timer only counts while the My Memo page is visible. The helper never fakes visibility: no override of page visibility or focus, no skipped or shortened timer, no changed user agent, no hidden `navigator.webdriver`. Unattended runs are allowed (Anthony, 2026-10-05): the cloud runner uses a real Chromium window on a virtual screen, and the page is visible because nothing covers it.
+- Sign-in: Anthony signs in to My Memo himself on the Mac; the extension never types his details. The one exception is the cloud runner, which types the WATV ID, password and Common Key from three GitHub Actions secrets (Anthony, 2026-10-05). Nothing else may read or type them.
+- YouTube: Like only, never Unlike, no automatic comments (spam risk). The cloud runner does not Like at all (no Google sign-in in the cloud) and so never presses My Memo's heart; it presses the reply icon, as on the Mac.
 - The helper uses My Memo's own buttons, so My Memo's own checks still apply, and their messages are passed back word for word.

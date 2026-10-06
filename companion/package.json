@@ -1,0 +1,13 @@
+{
+  "name": "my-memo-companion",
+  "private": true,
+  "description": "My Memo Helper Mac companion. Runs without node_modules in file mode; pg is needed only for signalTransport \"queue\".",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}

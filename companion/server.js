@@ -3,7 +3,9 @@
 
 // My Memo Helper companion. Runs on Anthony's Mac under launchd (com.anthony.mymemo-helper).
 //  - Reads "memo ..." Note-to-Self messages, and anything typed in the "My Memo" Signal chat,
-//    that song-ingest tees into data/inbox/.
+//    that song-ingest tees into data/inbox/ (signalTransport "files", today), or that the cloud
+//    Signal hub puts in its Supabase queue (signalTransport "queue", after the hub moves).
+//  - Pulls the cloud Online Mission run's record from GitHub (lib/cloudsync.js).
 //  - Serves jobs to the My Memo Helper Chrome extension on 127.0.0.1 (loopback only,
 //    shared token required, web pages refused).
 //  - Sends Signal confirmations, the evening reminder and "signed out" warnings.
@@ -19,15 +21,24 @@ const { execFile } = require('child_process');
 const { Store } = require('./lib/store.js');
 const { Helper } = require('./lib/core.js');
 const { History } = require('./lib/history.js');
-const { drain, memoText } = require('./lib/inbox.js');
+const { drain, pullCloud, memoText } = require('./lib/inbox.js');
 const { isMemoMessage } = require('./lib/parse.js');
-const { loadSignalSettings, makeSender } = require('./lib/signal.js');
+const { loadSignalSettings, makeSender, makeQueueSender } = require('./lib/signal.js');
+const { CloudSync, keychainSecret } = require('./lib/cloudsync.js');
+const { makeQuery } = require('./lib/queue.js');
 const { pinRoute } = require('./lib/pin.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(__dirname, 'data');
 const home = (p) => String(p).replace(/^~(?=\/|$)/, os.homedir());
+// config.json (in Git) plus config.local.json (Git-ignored, this Mac only: signalAccount,
+// signalTransport, anything personal or being switched over).
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
+try {
+  Object.assign(cfg, JSON.parse(fs.readFileSync(path.join(__dirname, 'config.local.json'), 'utf8')));
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e;
+}
 const dryRun = process.env.MMH_DRY_RUN === '1';
 
 function log(msg) {
@@ -54,8 +65,23 @@ function ensureToken() {
 }
 
 const token = ensureToken();
-const signal = loadSignalSettings(cfg.songIngestConfig);
-const send = makeSender({ settings: signal, log, dryRun, groupId: cfg.memoGroupId || null });
+const signal = loadSignalSettings(cfg);
+
+// Signal transport: "files" (song-ingest tee + the Mac's signal-cli, today) or "queue" (the cloud
+// hub's Supabase queue). If queue mode cannot start, say so and fall back to files when possible.
+let queryQueue = null;
+if (cfg.signalTransport === 'queue') {
+  try {
+    const qc = cfg.signalQueue || {};
+    queryQueue = makeQuery(qc, keychainSecret(qc.keychainService || 'signal-hub-mac'), { log });
+  } catch (e) {
+    log('[queue] queue mode could not start: ' + e.message + (signal.bin ? '; using files mode' : '; Signal is off'));
+  }
+}
+const send = queryQueue
+  ? makeQueueSender({ query: queryQueue, log, dryRun, groupId: cfg.memoGroupId || null })
+  : signal.bin ? makeSender({ settings: signal, log, dryRun, groupId: cfg.memoGroupId || null })
+    : async (text) => { log('[signal] not sent (no Signal transport): ' + text.split('\n')[0]); return false; };
 const store = new Store(path.join(DATA, 'state.json'));
 
 function launchChrome() {
@@ -78,7 +104,14 @@ function launchMission() {
     (err) => { if (err) log('[mission] relaunch failed: ' + err.message); });
 }
 
-const helper = new Helper({ store, send, config: cfg, history, groupStore, launchChrome, launchMission, log });
+// The cloud Online Mission run's record (GitHub, branch mm-runs). No Keychain token: no-op.
+const cs = cfg.cloudSync || {};
+const cloudSync = cs.enabled === false || !cs.repo ? null : new CloudSync({
+  repo: cs.repo, branch: cs.branch || 'mm-runs', everyMs: (+cs.everyMin || 10) * 60 * 1000, log,
+  getToken: () => keychainSecret(cs.keychainService || 'mymemo-github-read'),
+});
+
+const helper = new Helper({ store, send, config: cfg, history, groupStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
 const loginPin = pinRoute({ log });
 
 // ---- HTTP API for the extension ---------------------------------------------
@@ -186,22 +219,38 @@ const server = http.createServer(async (req, res) => {
 
 // ---- timers -------------------------------------------------------------------
 
+const handleSignal = async (msg) => {
+  const text = memoText(msg);
+  if (text) await helper.handleMessage(text, 'signal', msg.ts);
+};
+
+let pulling = false;
 async function checkInbox() {
   try {
-    for (const msg of drain(path.join(DATA, 'inbox'), signal.account, Date.now(), cfg.memoGroupId || null)) {
-      const text = memoText(msg);
-      if (text) await helper.handleMessage(text, 'signal', msg.ts);
-    }
+    // The tee folder is always read (empty once song-ingest has left the Mac).
+    for (const msg of drain(path.join(DATA, 'inbox'), signal.account, Date.now(), cfg.memoGroupId || null)) await handleSignal(msg);
   } catch (e) {
     log('[inbox] ' + e.stack);
   }
+  if (!queryQueue || pulling) return;
+  pulling = true;
+  try {
+    await pullCloud({ query: queryQueue, account: signal.account, memoGroupId: cfg.memoGroupId || null, handle: handleSignal, log });
+  } catch (e) {
+    log('[inbox] queue: ' + e.message);
+  } finally {
+    pulling = false;
+  }
 }
 
-function heartbeat(detail) {
+// One line in ~/Automation/heartbeats.jsonl (read by Watchman and fleet-health). Job
+// "mymemo-helper" is the companion itself; "mymemo-online-mission" is written by the Helper only
+// for a real outcome (attendance saved, or not saved with the reason).
+function heartbeat(job, ok, detail) {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
   const ts = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-  const line = JSON.stringify({ job: 'mymemo-helper', ts, ok: true, detail }).replace(/":/g, '": ').replace(/,"/g, ', "');
+  const line = JSON.stringify({ job, ts, ok: !!ok, detail }).replace(/":/g, '": ').replace(/,"/g, ', "');
   try { fs.appendFileSync(home(cfg.heartbeatsFile), line + '\n'); } catch (e) { log('[heartbeat] ' + e.message); }
 }
 
@@ -218,10 +267,11 @@ server.on('error', (e) => {
 });
 
 server.listen(cfg.port, '127.0.0.1', () => {
-  log(`My Memo Helper companion listening on 127.0.0.1:${cfg.port}${dryRun ? ' (dry run: Signal messages are only logged)' : ''}`);
-  heartbeat('started');
+  log(`My Memo Helper companion listening on 127.0.0.1:${cfg.port}${dryRun ? ' (dry run: Signal messages are only logged)' : ''}` +
+    `; Signal: ${queryQueue ? 'cloud queue' : 'files'}; cloud run sync: ${cloudSync ? 'on' : 'off'}`);
+  heartbeat('mymemo-helper', true, 'started');
   checkInbox();
   setInterval(checkInbox, 15 * 1000);
   setInterval(tick, 60 * 1000);
-  setInterval(() => heartbeat('running'), 30 * 60 * 1000);
+  setInterval(() => heartbeat('mymemo-helper', true, 'running'), 30 * 60 * 1000);
 });
