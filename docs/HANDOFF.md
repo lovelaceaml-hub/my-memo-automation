@@ -25,6 +25,8 @@ Updated 2026-09-30.
 
 - **Guide and Settings pages (2026-09-30, v2.6.0):** `extension/pages/guide.html` (everything the helper does and every message; the schedule table is read live from the companion) and `pages/settings.html` (on/off, days, time, repeat incl. once, reminder wording, archive/restore, new custom reminders, night-time last/first reminder, default tools). Opened from the panel's More row or the toolbar button. Companion: `GET/POST /settings`; `saveSettings` refuses anything invalid whole and stores only differences from the built-in defaults (`state.json` → `settings`).
 
+- **PIN sign-in (2026-10-06, v2.7.0, not yet run live):** when My Memo signs Chrome out it usually shows only a PIN screen (`#pwdConfirm` > `#chkPw`, 6 digits, button "Confirmed" `#btnChkPw`; home afterwards is `/main.wmc`). `extension/content/login.js` gets the PIN from the companion (`GET /login-pin`, `companion/lib/pin.js`, Keychain item `mymemo-helper`/`pin`), types it, presses Confirmed, and waits 20 s. One try per 10 minutes across tabs (`pinTriedAt` in the worker); a second tab waits for the first. No Keychain item: nothing happens and the usual warning goes out. Wrong PIN or Keychain trouble: one Signal warning saying why. The full sign-in screen (`#id`, `#pass`, `#common`, link `a#login.btnLogin`) stays manual. Selectors come from the read-only mapping in the Codex prototype of 2026-10-05 (not merged; its disabled coordinator was replaced by this smaller design).
+
 ## How My Memo behaves (learned)
 
 Online Mission (from the 2026-09-27 build, still true):
