@@ -283,6 +283,9 @@ class Helper {
       await this.signedOut(e.context || 'memo', e.loginReason);
     } else if (e.type === 'signedIn') {
       ext.signedIn = true;
+    } else if (e.type === 'loginTrace') {
+      // Step names from extension/content/login.js and the worker; letters, digits and dashes only.
+      this.log(`[login] extension: ${String(e.step || '').replace(/[^a-z0-9:-]/gi, '').slice(0, 40)}`);
     } else if (e.type === 'missionItem' && this.history) {
       if (this.history.add(e.item || {})) this.log(`[history] ${e.item.date} ${e.item.kind} ${e.item.title}`);
     } else if (e.type === 'commented' && e.url) {
