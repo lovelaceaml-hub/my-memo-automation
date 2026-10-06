@@ -6,6 +6,7 @@
 
 const D = require('./dates.js');
 const A = require('../../extension/shared/activities.js');
+const { countsText, ITEMS_PER_DAY } = require('../../extension/shared/mission-selectors.js');
 const { parseMessage, splitDays, describe, groupText, HELP } = require('./parse.js');
 const { installChores } = require('./chores.js');
 
@@ -16,11 +17,16 @@ const MAX_ATTEMPTS = 3;
 const EXT_ASLEEP = 3 * MIN;        // no word from the extension for this long means Chrome is closed
 const LAUNCH_AFTER = 1 * MIN;      // give a running Chrome a chance before opening one
 const STUCK_AFTER = 15 * MIN;      // tell Anthony a memo is still waiting
+const MISSION_JOB = 'mymemo-online-mission'; // heartbeat job: written only for a real outcome
+
+// A day's Online Mission is finished only when attendance is saved ("saved"). "done" means the
+// items are done but the save has not been seen yet.
+const missionSaved = (m) => !!(m && m.state === 'saved');
 
 class Helper {
   constructor({ store, send, config, history = null, groupStore = null, now = () => new Date(), random = Math.random,
-    launchChrome = () => {}, launchMission = () => {}, log = () => {} }) {
-    Object.assign(this, { store, send, config, history, groupStore, now, random, launchChrome, launchMission, log });
+    launchChrome = () => {}, launchMission = () => {}, beat = () => {}, cloudSync = null, log = () => {} }) {
+    Object.assign(this, { store, send, config, history, groupStore, now, random, launchChrome, launchMission, beat, cloudSync, log });
   }
 
   get d() { return this.store.data; }
@@ -182,13 +188,14 @@ class Helper {
     return { ...job, online: job.online ? this.resolveOnline(job) : null };
   }
 
-  // "online" alone means: tick what the autopilot actually did that day.
+  // "online" alone means: tick what the autopilot actually did that day. "Did you click Like"
+  // follows real YouTube Likes only (the cloud run never Likes).
   resolveOnline(job) {
     const o = { ...job.online };
     if (o.auto) {
       const m = this.d.missions[job.date];
-      const did = m && m.state === 'done' && m.counts;
-      if (did) Object.assign(o, { youtube: did.videos > 0, like: did.videos > 0, web: did.readings > 0 });
+      const did = m && (m.state === 'saved' || m.state === 'done') && m.counts;
+      if (did) Object.assign(o, { youtube: did.videos > 0, like: (did.liked || 0) > 0, web: did.readings > 0 });
       else Object.assign(o, { youtube: true, like: true, web: true });
     }
     delete o.auto;
@@ -266,9 +273,19 @@ class Helper {
       ext.majors = e.list.filter((m) => Number.isInteger(m.cd)).map((m) => ({ cd: m.cd, name: String(m.name || '') }));
     } else if (e.type === 'mission' && /^\d{4}-\d\d-\d\d$/.test(e.date)) {
       const prev = this.d.missions[e.date];
-      const keepDone = prev && prev.state === 'done' && (e.state === 'waiting' || e.state === 'started');
-      if (!keepDone) this.d.missions[e.date] = { state: e.state, counts: e.counts || null, detail: e.detail || null, at: this.iso() };
-      if (e.state === 'stopped') {
+      // "saved" is final for the day; "done" is not overwritten by a later start or wait.
+      const keep = missionSaved(prev) || (prev && prev.state === 'done' && (e.state === 'waiting' || e.state === 'started'));
+      if (!keep) {
+        const counts = e.counts || (e.state === 'saved' && prev && prev.counts) || null;
+        this.d.missions[e.date] = { state: e.state, counts, detail: e.detail || null, at: this.iso() };
+        if (e.runner) this.d.missions[e.date].runner = e.runner;
+      }
+      if (e.state === 'saved' && !keep) {
+        const m = this.d.missions[e.date];
+        this.beat(MISSION_JOB, true, `${ITEMS_PER_DAY} of ${ITEMS_PER_DAY} saved (${countsText(m.counts)}${m.runner === 'cloud' ? ', cloud' : ''})`);
+      }
+      if (e.state === 'stopped' && !keep) {
+        this.beat(MISSION_JOB, false, `stopped: ${e.detail || 'no reason given'}`);
         await this.once(`${e.date}:mission-stopped`,
           `${P} The Online Mission stopped: ${e.detail || 'something did not finish'}. Open My Memo and press "Run all items" to finish it.`);
       }
@@ -298,6 +315,11 @@ class Helper {
 
   async tick() {
     const d = this.d;
+
+    // The cloud Online Mission run's record (GitHub mm-runs branch), before the 7 AM watch looks.
+    if (this.cloudSync) {
+      try { await this.cloudSync.maybeRun(this); } catch (e) { this.log('[cloudsync] ' + e.message); }
+    }
     const extAsleep = this.ms(d.ext.lastSeen) > EXT_ASLEEP;
 
     // Morning: send whatever was held back overnight, as one message.
@@ -349,8 +371,10 @@ class Helper {
   statusText() {
     const today = this.today();
     const m = this.d.missions[today];
-    const mission = !m ? 'not run yet' : m.state === 'done'
-      ? `done ✓ (${m.counts ? `${m.counts.readings} readings, ${m.counts.videos} videos` : 'all items'})` : `${m.state}${m.detail ? ': ' + m.detail : ''}`;
+    const mission = !m ? 'not run yet'
+      : missionSaved(m) ? `saved ✓ (${countsText(m.counts)}${m.runner === 'cloud' ? ', cloud' : ''})`
+        : m.state === 'done' ? `items done (${countsText(m.counts)}), attendance not saved yet`
+          : `${m.state}${m.detail ? ': ' + m.detail : ''}`;
     const job = [...this.d.jobs].reverse().find((j) => j.date === today && j.status !== 'cancelled');
     const memo = !job ? (this.d.skipped[today] ? 'skipped' : 'nothing sent yet') : job.status;
     const chrome = this.ms(this.d.ext.lastSeen) > EXT_ASLEEP ? 'not running' : this.d.ext.signedIn === false ? 'running, signed out' : 'running ✓';
@@ -429,4 +453,4 @@ class Helper {
 
 installChores(Helper);
 
-module.exports = { Helper, PREFIX: P };
+module.exports = { Helper, PREFIX: P, MISSION_JOB, missionSaved };

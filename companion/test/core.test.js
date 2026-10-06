@@ -30,7 +30,7 @@ function setup(at = '2026-09-30T17:00:00Z') {
     launchChrome: () => launched.push(clock.now),
   });
   // Today's Online Mission already ran, so the 7 AM mission watch stays quiet in these tests.
-  h.d.missions['2026-09-30'] = { state: 'done', counts: null };
+  h.d.missions['2026-09-30'] = { state: 'saved', counts: null };
   const advance = (minutes) => { clock.now = new Date(clock.now.getTime() + minutes * 60000); };
   return { h, sent, launched, clock, advance, dir };
 }
@@ -62,6 +62,7 @@ test('the same Signal message is never handled twice', async () => {
 
 test('"online" uses what the autopilot actually did', async () => {
   const { h } = setup();
+  delete h.d.missions['2026-09-30']; // a day the autopilot has not finished yet
   await h.event({ type: 'mission', date: '2026-09-30', state: 'done', counts: { readings: 10, videos: 0 } });
   await h.handleMessage('memo online', 'signal', 1);
   assert.deepEqual(h.claimNext().online, { youtube: false, like: false, web: true });
@@ -149,6 +150,7 @@ test('a job the extension never answers is retried, then reported', async () => 
 
 test('a stopped Online Mission is reported once', async () => {
   const { h, sent } = setup();
+  delete h.d.missions['2026-09-30'];
   await h.event({ type: 'mission', date: '2026-09-30', state: 'stopped', detail: 'item 6 was not marked done' });
   await h.event({ type: 'mission', date: '2026-09-30', state: 'stopped', detail: 'again' });
   assert.equal(sent.length, 1);

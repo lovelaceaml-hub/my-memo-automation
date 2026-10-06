@@ -5,10 +5,16 @@
 // and this never pretends otherwise.
 //
 // Daily run: the Mac opens the Stage Map with #mmh-autorun at 1:00 AM (scripts/open-online-mission.sh).
+// Selectors and page words live in shared/mission-selectors.js (also used by the cloud runner).
+//
+// What gets reported to the companion (it writes the heartbeat from these):
+//   started / waiting -> done (all items done, attendance not saved yet) -> saved (attendance saved,
+//   confirm dialog seen) or stopped (with the reason). Only "saved" means the day is finished.
 
 (() => {
-  if (window.top !== window || !window.MMH || !MMH.panel) return;
+  if (window.top !== window || !window.MMH || !MMH.panel || !self.MMH_MISSION) return;
   const { $, $$, sleep, waitFor, visible, send, today } = MMH;
+  const { PATHS, SEL, WORDS, itemUrl, countsText } = self.MMH_MISSION;
   const ui = MMH.panel.mission;
   const AUTORUN = '#mmh-autorun';
   const path = location.pathname;
@@ -33,7 +39,7 @@
   setInterval(standDownOldScript, 1500);
 
   // ---- signed out at 1 AM: remember, and start once Anthony signs back in ----
-  if (path === '/login.wmc') {
+  if (path === PATHS.login) {
     if (location.hash === AUTORUN) {
       store.set('pendingAutorun', today());
       send({ type: 'signedOut', context: 'autorun' });
@@ -43,64 +49,78 @@
   // After signing in, My Memo lands on the home page (or straight back on the Stage Map).
   (async () => {
     if ((await store.get('pendingAutorun')) !== today()) return;
-    if (path !== '/main.wmc' && path !== '/onlineMissionStageMap.wmc') return;
+    if (path !== PATHS.home && path !== PATHS.stageMap) return;
     await store.set('pendingAutorun', null);
-    if (path === '/main.wmc') location.href = '/onlineMissionStageMap.wmc' + AUTORUN;
+    if (path === PATHS.home) location.href = PATHS.stageMap + AUTORUN;
     else if (location.hash !== AUTORUN) autorun(); // already on the Stage Map: start here
   })();
 
   // ---- Participate in Online Mission page: save attendance after a finished run ----
-  if (path === '/onlineMission_v2.wmc') {
+  // Reports "saved" only after the button was pressed and My Memo's confirm dialog was seen;
+  // anything else is reported as "stopped" with the reason, so the 7 AM watch and the
+  // heartbeat never call a day finished that is not.
+  if (path === PATHS.attendance) {
     (async () => {
-      const req = await store.get('saveAttendance', 0);
-      if (!req || Date.now() - req > 2 * 60 * 1000) return showIdle();
+      let req = await store.get('saveAttendance', 0);
+      if (typeof req === 'number') req = req ? { at: req, counts: null } : null; // older version's value
+      if (!req || !req.at || Date.now() - req.at > 2 * 60 * 1000) return showIdle();
       await store.set('saveAttendance', 0);
-      const save = await waitFor(() => visible('#btnOnlineAct'), 15000);
-      if (!save) return ui.log('Could not find "Save to Online Mission Attendance". Please press it by hand.');
+      const counts = req.counts || null;
+      const save = await waitFor(() => visible(SEL.saveAttendance), 15000);
+      if (!save) {
+        ui.log('Could not find "Save to Online Mission Attendance". Please press it by hand.');
+        report({ state: 'stopped', detail: 'attendance not saved ("Save to Online Mission Attendance" was not found)', counts });
+        return;
+      }
       save.click();
-      const ok = await waitFor(() => visible('.uk-modal-close.uk-button-primary'), 10000);
-      if (ok) ok.click();
-      ui.log('Online Mission attendance saved ✓');
+      const ok = await waitFor(() => visible(SEL.attendanceOk), 10000);
+      const said = ok ? (MMH.dialogText() || ok.textContent || '').trim().slice(0, 200) : '';
+      if (!ok) {
+        ui.log('No confirmation came after "Save to Online Mission Attendance". Please check the page.');
+        report({ state: 'stopped', detail: 'attendance not confirmed (no dialog after Save)', counts });
+        return;
+      }
+      ok.click();
+      ui.log('Online Mission attendance saved ✓' + (said ? ` (My Memo said: ${said})` : ''));
       ui.status('Done for today ✓ Attendance saved.');
+      report({ state: 'saved', counts, detail: said || null });
     })();
   }
 
   // ---- page helpers (Today's Content) ----
-  const activeSlide = () => $('.content-slide.active');
-  const currentNum = () => parseInt(($('span.current') || {}).textContent, 10) || 0;
-  const completeBtn = () => $$('.mission-complete-btn').find((b) => b.offsetParent !== null);
+  const activeSlide = () => $(SEL.activeSlide);
+  const currentNum = () => parseInt(($(SEL.currentNum) || {}).textContent, 10) || 0;
+  const completeBtn = () => $$(SEL.completeBtn).find((b) => b.offsetParent !== null);
   const isDone = () => { const b = completeBtn(); return b && b.disabled; };
-  const allDone = () => /completed all today.s missions/i.test(document.body.innerText);
-  const title = () => ((activeSlide() && $('.content-title', activeSlide())) || {}).textContent?.trim() || '';
+  const allDone = () => WORDS.allDone.test(document.body.innerText);
+  const title = () => ((activeSlide() && $(SEL.title, activeSlide())) || {}).textContent?.trim() || '';
   // The slider is on the Stage Map page all along, just hidden until today's stage is opened.
   // What the current item is: My Memo keeps each item's link on its slide (data-key), and a
   // video's thumbnail is YouTube's own image for that video ID.
   function currentItem() {
     const s = activeSlide();
-    const video = !!$('.video-thumb', s);
-    const img = video && $('.video-thumb img', s);
-    const id = img && (img.getAttribute('src') || '').match(/\/vi\/([\w-]+)\//);
-    let url = id ? `https://www.youtube.com/watch?v=${id[1]}` : (s.getAttribute('data-key') || '');
-    if (url && !/^https?:\/\//.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+    const video = !!$(SEL.videoThumb, s);
+    const img = video && $(SEL.videoThumbImg, s);
+    const url = itemUrl({ video, thumbSrc: img && img.getAttribute('src'), dataKey: s.getAttribute('data-key') });
     return { kind: video ? 'video' : 'reading', title: title(), url };
   }
-  const onTodaysContent = () => MMH.shown($('.mission-content-slider'));
+  const onTodaysContent = () => MMH.shown($(SEL.slider));
 
   let running = false;
   let stopRequested = false;
-  let counts = { readings: 0, videos: 0 };
+  let counts = { readings: 0, videos: 0, liked: 0 };
 
   // "Mission N completed / Score x2" reward pop-up: click its Ok whenever it shows.
   function dismissPopups() {
     const ok = $$('button, a, [role="button"]').find((b) =>
-      b.offsetParent !== null && /^ok$/i.test(b.textContent.trim()));
+      b.offsetParent !== null && WORDS.popupOk.test(b.textContent.trim()));
     if (ok) { ok.click(); ui.log('  reward pop-up closed'); return true; }
     return false;
   }
 
   async function doReading() {
-    const thumb = $('.site-thumb', activeSlide()) || $('.content-website-row', activeSlide());
-    const timerDone = () => { const t = $('#g_stayTimerText'); return t && t.classList.contains('complete'); };
+    const thumb = $(SEL.readingThumb, activeSlide()) || $(SEL.readingRow, activeSlide());
+    const timerDone = () => { const t = $(SEL.stayTimer); return t && t.classList.contains(SEL.stayTimerDoneClass); };
     thumb.click();
     // The timer label keeps "complete" from the previous reading, so wait for it to reset first.
     const started = await waitFor(() => !timerDone(), 15000, 300);
@@ -116,7 +136,7 @@
       await sleep(1000);
     }
     await sleep(1500);
-    const back = $('.iframe-back-btn');
+    const back = $(SEL.iframeBack);
     if (back) back.click();
     await sleep(1500);
     // Readings mark themselves done once the timer finishes; Completed is only a fallback.
@@ -134,7 +154,7 @@
     document.addEventListener('mmh:open', onOpen);
     document.documentElement.dataset.mmhVideo = '1';
     try {
-      $('.video-thumb', activeSlide()).click();
+      $(SEL.videoThumb, activeSlide()).click();
       ui.log('  video opened on YouTube, liking…');
       const done = await waitFor(async () => {
         const d = await store.get('ytDone');
@@ -150,11 +170,12 @@
     // My Memo's own record of the video: the heart is "Liked", the speech bubble "Commented".
     // They feed the Daily Activity Memo's Online Mission boxes. Press the heart only when the
     // YouTube Like really went through, and never when it is already on (a second press undoes it).
-    const liked = result && /liked|Like clicked/.test(result.result);
-    const heart = visible('.action-icon.heart');
-    if (liked && heart && !heart.classList.contains('on')) { heart.click(); await sleep(700); ui.log('  My Memo heart pressed'); }
-    const replyIcon = visible('.action-icon.reply');
-    if (replyIcon && !replyIcon.classList.contains('on')) { replyIcon.click(); await sleep(700); }
+    const liked = !!(result && WORDS.liked.test(result.result));
+    if (liked) counts.liked++; // real Likes only: the memo's "Did you click Like" box follows this
+    const heart = visible(SEL.heart);
+    if (liked && heart && !heart.classList.contains(SEL.iconOnClass)) { heart.click(); await sleep(700); ui.log('  My Memo heart pressed'); }
+    const replyIcon = visible(SEL.reply);
+    if (replyIcon && !replyIcon.classList.contains(SEL.iconOnClass)) { replyIcon.click(); await sleep(700); }
     const b = completeBtn();
     if (b && !b.disabled) b.click();
     counts.videos++;
@@ -166,7 +187,7 @@
     if (!activeSlide()) { ui.log("Open Today's Content first."); return; }
     running = true;
     stopRequested = false;
-    counts = { readings: 0, videos: 0 };
+    counts = { readings: 0, videos: 0, liked: 0 };
     await store.set('missionRunning', Date.now());
     showRunning();
     report({ state: 'started' });
@@ -196,7 +217,7 @@
         let moved = null;
         for (let attempt = 0; attempt < 2 && !moved; attempt++) {
           if (!isDone()) break;
-          $('#btnRefreshRecommend').click();
+          $(SEL.refresh).click();
           moved = await waitFor(() => { dismissPopups(); return currentNum() !== n || allDone(); }, 15000);
         }
         if (!moved) { stoppedWhy = `Refresh did not move past item ${n}`; break; }
@@ -218,18 +239,20 @@
   }
 
   // Close the last pop-up and Today's Content, then save attendance on the Online Mission page.
-  async function finish() {
+  // "done" means the items are done; the attendance page reports "saved" or "stopped".
+  async function finish(doneCounts = counts) {
     await waitFor(dismissPopups, 5000);
     await sleep(1000);
     dismissPopups();
-    report({ state: 'done', counts });
+    report({ state: 'done', counts: doneCounts });
     ui.status('All 10 items done ✓ Saving attendance…');
-    const close = visible('.modal-header .modal-close-btn');
+    const close = visible(SEL.contentClose);
     if (close) { close.click(); await sleep(1200); }
-    const back = visible('.btnBack');
-    if (!back) { ui.log('Back arrow not found. Please save attendance by hand.'); return; }
-    await store.set('saveAttendance', Date.now());
-    back.click();
+    await store.set('saveAttendance', { at: Date.now(), counts: doneCounts });
+    const back = visible(SEL.back);
+    if (back) { back.click(); return; }
+    ui.log('Back arrow not found; opening the Online Mission page directly.');
+    location.href = PATHS.attendance;
   }
 
   // ---- panel ----
@@ -246,11 +269,13 @@
   async function showIdle() {
     const c = await send({ type: 'panel:status' });
     const m = c && c.status && c.status.mission;
-    ui.status(!m ? 'Not run yet today.' : m.state === 'done' ? 'Done for today ✓'
-      : m.state === 'stopped' ? `Stopped earlier: ${m.detail || ''}` : 'Started today.');
-    ui.buttons(m && m.state === 'done' ? [] : [{
+    const saved = m && m.state === 'saved';
+    ui.status(!m ? 'Not run yet today.' : saved ? `Done for today ✓ Attendance saved${m.runner === 'cloud' ? ' (cloud run)' : ''}.`
+      : m.state === 'done' ? 'Items done; attendance not saved yet.'
+        : m.state === 'stopped' ? `Stopped earlier: ${m.detail || ''}` : 'Started today.');
+    ui.buttons(saved ? [] : [{
       label: 'Start Online Mission', kind: 'quiet',
-      onClick: () => { location.href = '/onlineMissionStageMap.wmc' + AUTORUN; },
+      onClick: () => { location.href = PATHS.stageMap + AUTORUN; },
     }]);
   }
 
@@ -263,10 +288,10 @@
     if (seen && !MMH.panel.isOpen()) MMH.panel.open();
     showRunButtons();
   }, 1500);
-  if (path !== '/onlineMission_v2.wmc') showRunButtons();
+  if (path !== PATHS.attendance) showRunButtons();
 
   // ---- daily auto-run: the Mac opens the Stage Map with #mmh-autorun ----
-  if (path === '/onlineMissionStageMap.wmc' && location.hash === AUTORUN) autorun();
+  if (path === PATHS.stageMap && location.hash === AUTORUN) autorun();
 
   function autorun() {
     history.replaceState(null, '', location.pathname); // a manual reload will not start another run
@@ -283,13 +308,26 @@
       // do nothing (2026-09-30, 2:09 PM). Click again, but only while Today's Content is still closed.
       let ready = null;
       for (let attempt = 1; attempt <= 4 && !ready; attempt++) {
-        const stage = await waitFor(() => visible('.stage-item.step-current'), 20000);
+        const stage = await waitFor(() => visible(SEL.stageCurrent), 20000);
         if (!stage) { ui.log("Auto-run: today's stage was not found."); report({ state: 'stopped', detail: "today's stage was not found on the Stage Map" }); return; }
         if (!onTodaysContent()) stage.click();
         ready = await waitFor(() => activeSlide() || allDone(), 8000);
       }
       if (!ready) { ui.log("Auto-run: Today's Content did not open."); report({ state: 'stopped', detail: "Today's Content did not open" }); return; }
-      if (allDone()) { ui.log("Auto-run: all of today's items were already done."); report({ state: 'done', counts: null }); return; }
+      if (allDone()) {
+        // Items already done (by the cloud run, or by hand). If the companion already has today
+        // as saved, stop here; otherwise save attendance now, as Anthony would.
+        const c = await send({ type: 'panel:status' });
+        const m = c && c.status && c.status.mission;
+        if (m && m.state === 'saved') {
+          ui.log(`Auto-run: all of today's items were already done and attendance is saved${m.runner === 'cloud' ? ' (cloud run)' : ''}.`);
+          ui.status('Done for today ✓ Attendance saved.');
+          return;
+        }
+        ui.log("Auto-run: all of today's items were already done; saving attendance.");
+        await finish(null);
+        return;
+      }
       ui.log('Auto-run started.');
       run();
     })();

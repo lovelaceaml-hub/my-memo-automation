@@ -1,0 +1,143 @@
+# My Memo Online Mission, cloud runner. Plan: P2-D (cloud migration), decisions D1 to D6 (2026-10-05).
+#
+# Which nightly runs happen is set by the repository variable MM_SCHEDULE_MODE:
+#   probe (or unset)  12:40 AM probe only: sign in, read the Stage Map, sign out. The Mac does the run.
+#   run               1:07 AM run, 2:37 AM catch-up (a no-op when 1:07 saved). No probe.
+#   off               nothing scheduled (manual runs still work).
+# Manual: Actions tab > "Online Mission (cloud)" > Run workflow > mode probe or run.
+#
+# Secrets: MM_ID, MM_PASSWORD, MM_COMMON_KEY (only this workflow reads them), NTFY_TOPIC,
+# HC_PING_URL, and for the ops monitor OPS_BEAT_URL and OPS_TOKEN_CLOUD (no-op when unset).
+# Boundary: headed Chromium under Xvfb; no visibility, timer, user-agent or webdriver changes.
+
+name: Online Mission (cloud)
+
+on:
+  schedule:
+    - cron: '40 0 * * *'   # 12:40 AM Las Vegas: probe nights
+      timezone: America/Los_Angeles
+    - cron: '7 1 * * *'    # 1:07 AM Las Vegas: the run
+      timezone: America/Los_Angeles
+    - cron: '37 2 * * *'   # 2:37 AM Las Vegas: catch-up when 1:07 did not save
+      timezone: America/Los_Angeles
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe: sign in and read only. run: do the 10 items and save attendance.'
+        type: choice
+        options: [probe, run]
+        default: probe
+
+permissions:
+  contents: write   # the record goes to branch mm-runs with this job's own token
+
+concurrency:
+  group: online-mission
+  cancel-in-progress: false
+
+jobs:
+  mission:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.schedule == '40 0 * * *' && (vars.MM_SCHEDULE_MODE || 'probe') == 'probe') ||
+      (github.event.schedule != '40 0 * * *' && vars.MM_SCHEDULE_MODE == 'run')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TZ: America/Los_Angeles
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '40 0 * * *' && 'probe' || 'run') }}
+      SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '0' }}
+      OUT_DIR: cloud/out
+      MM_RUNS_DIR: mm-runs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloud/package-lock.json
+
+      - name: Install the runner (Playwright stays out of the companion)
+        working-directory: cloud
+        run: npm ci --no-audit --no-fund
+
+      - name: Cache Playwright's Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('cloud/package-lock.json') }}
+
+      - name: Install Chromium and its system libraries
+        working-directory: cloud
+        run: npx playwright install --with-deps chromium
+
+      - name: Beat (start)
+        env:
+          OPS_BEAT_URL: ${{ secrets.OPS_BEAT_URL }}
+          OPS_TOKEN_CLOUD: ${{ secrets.OPS_TOKEN_CLOUD }}
+        run: node cloud/beat.mjs start "mode ${MODE}"
+
+      - name: Check out the records branch (mm-runs)
+        run: node cloud/runs-branch.mjs setup "$MM_RUNS_DIR"
+
+      - name: Online Mission (${{ env.MODE }})
+        id: mission
+        env:
+          MM_ID: ${{ secrets.MM_ID }}
+          MM_PASSWORD: ${{ secrets.MM_PASSWORD }}
+          MM_COMMON_KEY: ${{ secrets.MM_COMMON_KEY }}
+        # Headed Chromium on a virtual screen: a real window, nothing covering it.
+        run: xvfb-run -a --server-args="-screen 0 1280x1024x24" node cloud/online-mission.mjs
+
+      - name: Save the record to mm-runs
+        if: always() && steps.mission.outputs.skipped != 'true'
+        run: node cloud/runs-branch.mjs push "$MM_RUNS_DIR"
+
+      - name: Screenshots (failures and probes only, kept 3 days)
+        if: always() && (failure() || env.MODE == 'probe')
+        uses: actions/upload-artifact@v4
+        with:
+          name: online-mission-${{ env.MODE }}-${{ github.run_id }}
+          path: |
+            cloud/out/shots/
+            cloud/out/result.json
+            cloud/out/trace.zip
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Phone alert (ntfy)
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          HC_PING_URL: ${{ secrets.HC_PING_URL }}
+          STATUS: ${{ steps.mission.outputs.status }}
+          DETAIL: ${{ steps.mission.outputs.detail }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          msg="My Memo Online Mission (${MODE}) failed: ${STATUS:-the job broke before the run finished} ${DETAIL}"
+          if [ -n "$NTFY_TOPIC" ]; then
+            curl -fsS -m 15 --retry 2 -H "Priority: high" -H "Title: My Memo" -H "Click: ${RUN_URL}" -d "$msg" "https://ntfy.sh/${NTFY_TOPIC}" >/dev/null || echo "ntfy push failed"
+          else
+            echo "NTFY_TOPIC is not set; no phone alert"
+          fi
+          if [ -n "$HC_PING_URL" ]; then curl -fsS -m 10 --retry 2 "${HC_PING_URL}/fail" >/dev/null || true; fi
+
+      - name: Healthchecks ping (success)
+        if: success()
+        env:
+          HC_PING_URL: ${{ secrets.HC_PING_URL }}
+        run: |
+          if [ -n "$HC_PING_URL" ]; then curl -fsS -m 10 --retry 3 "$HC_PING_URL" >/dev/null && echo "pinged"; else echo "HC_PING_URL is not set; no ping"; fi
+
+      - name: Beat (result)
+        if: always()
+        env:
+          OPS_BEAT_URL: ${{ secrets.OPS_BEAT_URL }}
+          OPS_TOKEN_CLOUD: ${{ secrets.OPS_TOKEN_CLOUD }}
+          BEAT_STATUS: ${{ steps.mission.outputs.beat_status || 'fail' }}
+          BEAT_DETAIL: ${{ steps.mission.outputs.beat_detail || 'the job broke before the run finished' }}
+          DURATION_S: ${{ steps.mission.outputs.duration_s }}
+        run: node cloud/beat.mjs "$BEAT_STATUS" "$BEAT_DETAIL" "$DURATION_S"

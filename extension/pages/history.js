@@ -38,7 +38,7 @@ function render() {
     rows.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'video' ? -1 : 1));
     for (const i of rows) {
       const link = el('a', { href: i.url, target: '_blank', rel: 'noopener', textContent: i.title || i.url });
-      const extra = i.source && i.source !== 'autopilot' ? 'found in Chrome history' : (i.result || null);
+      const extra = i.source === 'chrome-history' ? 'found in Chrome history' : i.source === 'cloud' ? (i.result || 'cloud run') : (i.result || null);
       const row = el('div', { className: 'item' },
         el('span', { className: 'kind', textContent: i.kind === 'video' ? 'Video' : 'Reading' }),
         el('span', { className: 'title' }, link, extra ? el('small', { textContent: extra }) : null));

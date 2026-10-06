@@ -19,6 +19,7 @@ const EMPTY = () => ({
   chores: {},        // "date:chore" -> a scheduled reminder or check and where it stands (chores.js)
   settings: {},      // Anthony's changes to the schedule, his own reminders, night-time, default tools
   ext: {},           // what the Chrome extension last told us (lastSeen, signedIn, version, majors)
+  cloudRuns: {},     // date -> the last cloud Online Mission record pulled from GitHub (cloudsync.js)
   nextId: 1,
 });
 
@@ -37,7 +38,7 @@ class Store {
     const d = this.data;
     if (d.jobs.length > 300) d.jobs = d.jobs.slice(-300);
     if (d.seen.length > 500) d.seen = d.seen.slice(-500);
-    for (const key of ['missions', 'reminded', 'skipped', 'filled', 'notices']) prune(d[key], 60);
+    for (const key of ['missions', 'reminded', 'skipped', 'filled', 'notices', 'cloudRuns']) prune(d[key], 60);
     prune(d.chores, 600);
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = this.file + '.tmp';

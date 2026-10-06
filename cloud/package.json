@@ -1,0 +1,16 @@
+{
+  "name": "my-memo-cloud-runner",
+  "private": true,
+  "description": "My Memo Online Mission cloud runner (GitHub Actions). Playwright stays here, out of the dependency-free companion.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "probe": "MODE=probe xvfb-run -a node online-mission.mjs",
+    "run": "MODE=run xvfb-run -a node online-mission.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.56.1"
+  }
+}
