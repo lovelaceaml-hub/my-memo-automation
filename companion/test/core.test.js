@@ -35,6 +35,16 @@ function setup(at = '2026-09-30T17:00:00Z') {
   return { h, sent, launched, clock, advance, dir };
 }
 
+test('a PIN that did not work is explained in the one signed-out warning of the day', async () => {
+  const { h, sent } = setup();
+  await h.event({ type: 'signedOut', context: 'autorun', loginReason: 'pin-rejected' });
+  await h.event({ type: 'signedOut', context: 'autorun' });
+  await h.event({ type: 'signedOut', loginReason: 'secret 123456' });
+  assert.strictEqual(sent.length, 1);
+  assert.match(sent[0], /did not accept it, so I stopped trying/);
+  assert.doesNotMatch(sent[0], /123456/);
+});
+
 test('a Signal memo is queued silently, then confirmed after the save', async () => {
   const { h, sent } = setup();
   const reply = await h.handleMessage('memo door to door, online', 'signal', 111);

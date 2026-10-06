@@ -165,8 +165,9 @@ export class MissionRunner {
     if (!timeoutMs) return (await loc.count()) ? loc : null;
     try { await loc.waitFor({ state: 'visible', timeout: timeoutMs }); return loc; } catch (_) { return null; }
   }
+  signedOut() { return [PATHS.login, PATHS.pin].includes(this.path()); }
   guardSignedIn(where) {
-    if (this.path() === PATHS.login) throw new Stop('signed-out-failed', `My Memo signed out ${where}`);
+    if (this.signedOut()) throw new Stop('signed-out-failed', `My Memo signed out ${where}`);
   }
 
   // ---- sign in -------------------------------------------------------------------------------
@@ -206,6 +207,10 @@ export class MissionRunner {
       const why = said || onPage || 'still on the sign-in page after 30 seconds';
       const blocked = LOGIN.pcNotice.test(why) || /captcha|robot|blocked|차단/i.test(why);
       throw new Stop(blocked ? 'blocked' : 'signed-out-failed', `sign-in failed: ${why}`);
+    }
+    if (this.path() === PATHS.pin) {
+      await this.shot('login-pin', { login: true });
+      throw new Stop('signed-out-failed', 'sign-in led to the PIN screen; the cloud runner does not enter the PIN');
     }
     await sleep(1500);
     this.log(`signed in (now on ${this.path()})`);
@@ -409,6 +414,6 @@ export class MissionRunner {
     }
     if (!link) return false;
     await link.click({ timeout: 10000 }).catch(() => {});
-    return !!(await waitFor(() => this.path() === PATHS.login, 10000));
+    return !!(await waitFor(() => this.signedOut(), 10000));
   }
 }

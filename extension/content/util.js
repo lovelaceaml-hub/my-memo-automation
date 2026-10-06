@@ -85,6 +85,8 @@
 
   // Local calendar date (the Mac is on church time).
   const today = () => new Date().toLocaleDateString('en-CA');
+  // Signed out: My Memo shows its sign-in or PIN screen at either of these addresses.
+  const onLoginPage = ['/login.wmc', '/chk_personal_pwd.wmc'].includes(location.pathname);
 
   function label(ymd) {
     return new Date(ymd + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -98,5 +100,5 @@
     setTimeout(() => t.remove(), 2200);
   }
 
-  window.MMH = { sleep, waitFor, $, $$, shown, visible, send, bridge, openDialog, dialogText, closeDialog, confirmDialog, today, label, toast };
+  window.MMH = { sleep, waitFor, $, $$, shown, visible, send, bridge, openDialog, dialogText, closeDialog, confirmDialog, today, label, toast, onLoginPage };
 })();

@@ -14,6 +14,7 @@
 
   const PATHS = {
     login: '/login.wmc',
+    pin: '/chk_personal_pwd.wmc', // My Memo's PIN-only screen (also shown at /login.wmc)
     home: '/main.wmc',
     stageMap: '/onlineMissionStageMap.wmc',
     attendance: '/onlineMission_v2.wmc',

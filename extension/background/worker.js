@@ -192,6 +192,39 @@ async function clearVideos(opener) {
   return {};
 }
 
+// ---- My Memo PIN screen (content/login.js) ---------------------------------------
+// One try per 10 minutes across all tabs, recorded before the PIN is fetched, so a wrong PIN
+// is never tried twice in a row. The PIN goes straight to the asking tab and is not kept.
+
+const LOGIN_PAGES = ['/login.wmc', '/chk_personal_pwd.wmc']; // My Memo shows the PIN screen at both
+const PIN_GAP = 10 * 60 * 1000;
+const PIN_BUSY = 60 * 1000; // another tab is entering it right now
+let pinQueue = Promise.resolve();
+
+function loginPin(sender) {
+  const run = pinQueue.then(async () => {
+    let url;
+    try { url = new URL(sender.url); } catch (_) { return { ok: false, reason: 'forbidden' }; }
+    if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || !sender.tab ||
+        url.origin !== 'https://mm.watv.org' || !LOGIN_PAGES.includes(url.pathname)) return { ok: false, reason: 'forbidden' };
+    const last = await loc.get('pinTriedAt', 0);
+    if (Date.now() - last < PIN_BUSY) return { ok: false, reason: 'busy' };
+    if (Date.now() - last < PIN_GAP) return { ok: false, reason: 'cooldown' };
+    await loc.set('pinTriedAt', Date.now());
+    try {
+      const res = await fetch(`http://127.0.0.1:${CFG.port}/login-pin`, { method: 'POST', headers: { 'x-mmh-token': CFG.token } });
+      if (res.status === 404) return { ok: false, reason: 'off' }; // no PIN in the Keychain: sign in by hand
+      if (!res.ok) return { ok: false, reason: 'unavailable' };
+      const { pin } = await res.json();
+      return /^\d{6}$/.test(pin) ? { ok: true, pin } : { ok: false, reason: 'unavailable' };
+    } catch (_) {
+      return { ok: false, reason: 'unavailable' };
+    }
+  });
+  pinQueue = run.catch(() => {});
+  return run;
+}
+
 // ---- messages from the page scripts -------------------------------------------
 
 async function handle(msg, sender) {
@@ -256,6 +289,14 @@ async function handle(msg, sender) {
     case 'signedOut':
       await loc.set('signedIn', false);
       tell({ type: 'signedOut', context: msg.context });
+      return {};
+    case 'login:pin': return loginPin(sender);
+    case 'login:state': return { signedIn: (await loc.get('signedIn')) === true };
+    case 'login:failed':
+      // Sent before the page's own signed-out warning, so the one Signal message says why.
+      await loc.set('signedIn', false);
+      await tell({ type: 'signedOut', context: msg.context === 'autorun' ? 'autorun' : 'memo',
+        loginReason: msg.reason === 'pin-rejected' ? 'pin-rejected' : 'pin-unavailable' });
       return {};
     case 'video:expect': await ses.set('videoExpect', { opener: tabId, ts: msg.ts, at: Date.now() }); return {};
     case 'video:open': return openVideo(msg.url, tabId);

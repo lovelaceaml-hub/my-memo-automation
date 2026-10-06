@@ -79,6 +79,7 @@ Answers to your own messages always come straight away.
 
 - It starts at 1:00 AM. The site only counts reading time while the My Memo window is **visible on screen**, so if the Mac is locked it waits and finishes after you unlock.
 - If My Memo has signed you out, you get a Signal message in the morning. Sign in to My Memo in Chrome, and the run starts by itself.
+- When My Memo only asks for your 6-digit PIN, the helper types it in for you from the Mac's Keychain (one try every 10 minutes, so a wrong PIN is never tried twice). Store or change it in Terminal: `security add-generic-password -s mymemo-helper -a pin -U -w`. Remove it to go back to signing in by hand: `security delete-generic-password -s mymemo-helper -a pin`.
 - To run it yourself: click **My Memo** at the bottom right, then **Start Online Mission** (or **Run all items** on Today's Content).
 - "Done" now means attendance was **saved**: the helper presses **Save to Online Mission Attendance** and waits for My Memo's confirmation. If the items are done but the save didn't go through, `memo status` says so and the 7 AM check opens it again.
 

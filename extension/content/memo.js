@@ -12,7 +12,7 @@
   const A = window.MMH_ACTIVITIES;
   const path = location.pathname;
   const WRITE = '/report_day_write_v2.wmc';
-  const onLogin = path === '/login.wmc';
+  const onLogin = MMH.onLoginPage;
 
   const ONLINE_BOXES = {
     youtube: ['#chkOnlineYoutubeYn', 'watched a video'],
@@ -343,7 +343,8 @@
         progress[saving] = 'saved';
       }
       const next = records.findIndex((_, i) => progress[i] !== 'saved');
-      if (onLogin) result = { ok: false, retry: true, reason: 'signed-out', detail: 'Chrome is signed out of My Memo.' };
+      // login.js may be entering the PIN: after a good one this tab moves on and the job carries on there.
+      if (onLogin && !(await MMH.loginGate)) result = { ok: false, retry: true, reason: 'signed-out', detail: 'Chrome is signed out of My Memo.' };
       else if (saving >= 0 && progress[saving] === 'saving') {
         result = { ok: false, detail: `I pressed Save on preaching record ${saving + 1} but My Memo came back to the same form, so I stopped. Please check Activity > History before sending it again.` };
       } else if (next >= 0) {
