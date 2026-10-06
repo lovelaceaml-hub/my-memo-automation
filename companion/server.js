@@ -150,7 +150,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/group') {
       return reply(200, { days: groupStore.read() });
     }
-    if (req.method === 'GET' && url.pathname === '/login-pin') {
+    if (req.method === 'POST' && url.pathname === '/login-pin') {
       const r = await loginPin(origin);
       return reply(r.status, r.body);
     }
