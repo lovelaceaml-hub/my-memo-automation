@@ -17,6 +17,12 @@ const EXT_ASLEEP = 3 * MIN;        // no word from the extension for this long m
 const LAUNCH_AFTER = 1 * MIN;      // give a running Chrome a chance before opening one
 const STUCK_AFTER = 15 * MIN;      // tell Anthony a memo is still waiting
 
+// Why the extension could not enter the PIN by itself (extension/content/login.js).
+const LOGIN_REASONS = {
+  'pin-rejected': 'I entered the PIN from the Keychain but My Memo did not accept it, so I stopped trying.',
+  'pin-unavailable': "I couldn't get the PIN from the Mac (Keychain or the helper).",
+};
+
 class Helper {
   constructor({ store, send, config, history = null, groupStore = null, now = () => new Date(), random = Math.random,
     launchChrome = () => {}, launchMission = () => {}, log = () => {} }) {
@@ -274,7 +280,7 @@ class Helper {
       }
     } else if (e.type === 'signedOut') {
       ext.signedIn = false;
-      await this.signedOut(e.context || 'memo');
+      await this.signedOut(e.context || 'memo', e.loginReason);
     } else if (e.type === 'signedIn') {
       ext.signedIn = true;
     } else if (e.type === 'missionItem' && this.history) {
@@ -288,10 +294,12 @@ class Helper {
     this.store.save();
   }
 
-  async signedOut(context) {
+  async signedOut(context, loginReason) {
     const what = context === 'autorun' ? "start today's Online Mission" : 'fill in your memo';
+    // Fixed wording only: never page text, errors or anything that could hold the PIN.
+    const why = Object.hasOwn(LOGIN_REASONS, loginReason || '') ? LOGIN_REASONS[loginReason] + ' ' : '';
     await this.once(`${this.today()}:signed-out`,
-      `${P} Chrome is signed out of My Memo, so I can't ${what}. Sign in to My Memo in Chrome and I'll carry on by myself.`);
+      `${P} Chrome is signed out of My Memo, so I can't ${what}. ${why}Sign in to My Memo in Chrome and I'll carry on by myself.`);
   }
 
   // ---- timer ---------------------------------------------------------------

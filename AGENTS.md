@@ -26,4 +26,4 @@ Active plan: `docs/PLAN-my-memo-helper.md`; its `## Build log` is at the end of 
 - **Never give the companion's LaunchAgent `ProcessType Background`.** macOS throttles it until signal-cli (Java) hangs for minutes; two Signal replies were lost that way on 2026-09-30. It is `Standard`.
 - The companion's HTTP API is loopback only, needs the `x-mmh-token` header, and refuses any request with a web-page Origin.
 - Pressing **Completed** submits the day to Anthony's leader and locks it. The helper only does that when the message says `complete`/`done` or `memo complete`.
-- Anthony signs in to My Memo himself (WATV ID, password, common key). Never type those.
+- **Sign-in:** Anthony signs in to My Memo's full sign-in screen himself (WATV ID, password, common key). Never type those. Since 2026-10-06 (his decision) the extension enters only the 6-digit PIN on My Memo's PIN screen (`#chkPw`), read from his macOS Keychain (`security add-generic-password -s mymemo-helper -a pin -U -w`) through the companion's `GET /login-pin`: once per 10 minutes, never logged, never stored by the extension. No Keychain item = manual sign-in as before.

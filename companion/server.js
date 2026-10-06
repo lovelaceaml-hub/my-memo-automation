@@ -7,6 +7,7 @@
 //  - Serves jobs to the My Memo Helper Chrome extension on 127.0.0.1 (loopback only,
 //    shared token required, web pages refused).
 //  - Sends Signal confirmations, the evening reminder and "signed out" warnings.
+//  - Hands the extension the My Memo PIN from the Keychain when My Memo asks for it (lib/pin.js).
 
 const http = require('http');
 const fs = require('fs');
@@ -21,6 +22,7 @@ const { History } = require('./lib/history.js');
 const { drain, memoText } = require('./lib/inbox.js');
 const { isMemoMessage } = require('./lib/parse.js');
 const { loadSignalSettings, makeSender } = require('./lib/signal.js');
+const { pinRoute } = require('./lib/pin.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(__dirname, 'data');
@@ -77,6 +79,7 @@ function launchMission() {
 }
 
 const helper = new Helper({ store, send, config: cfg, history, groupStore, launchChrome, launchMission, log });
+const loginPin = pinRoute({ log });
 
 // ---- HTTP API for the extension ---------------------------------------------
 
@@ -146,6 +149,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/group') {
       return reply(200, { days: groupStore.read() });
+    }
+    if (req.method === 'GET' && url.pathname === '/login-pin') {
+      const r = await loginPin(origin);
+      return reply(r.status, r.body);
     }
     if (req.method === 'GET' && url.pathname === '/jobs/next') {
       return reply(200, { job: helper.claimNext() });

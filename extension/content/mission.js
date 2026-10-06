@@ -36,7 +36,8 @@
   if (path === '/login.wmc') {
     if (location.hash === AUTORUN) {
       store.set('pendingAutorun', today());
-      send({ type: 'signedOut', context: 'autorun' });
+      // login.js may be entering the PIN; warn only if it isn't (or it didn't work).
+      Promise.resolve(MMH.loginGate).then(() => send({ type: 'signedOut', context: 'autorun' }));
     }
     return;
   }
