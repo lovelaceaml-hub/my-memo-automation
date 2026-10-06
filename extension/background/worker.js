@@ -290,7 +290,12 @@ async function handle(msg, sender) {
       await loc.set('signedIn', false);
       tell({ type: 'signedOut', context: msg.context });
       return {};
-    case 'login:pin': return loginPin(sender);
+    case 'login:pin': {
+      const r = await loginPin(sender);
+      tell({ type: 'loginTrace', step: 'worker:' + (r.ok ? 'pin-sent' : r.reason) });
+      return r;
+    }
+    case 'login:trace': tell({ type: 'loginTrace', step: msg.step }); return {};
     case 'login:state': return { signedIn: (await loc.get('signedIn')) === true };
     case 'login:failed':
       // Sent before the page's own signed-out warning, so the one Signal message says why.
