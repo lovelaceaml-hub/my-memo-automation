@@ -60,12 +60,13 @@ export function recordSaved(rec) {
 
 // Should this run start? Returns { go: true } or { go: false, why }.
 // - run mode: not when today is already saved, and never more than two sign-ins a night.
-// - probe mode: once a night.
+// - probe mode: once a night when scheduled; any time by hand.
 // - a scheduled run outside 0:00-5:59 AM Las Vegas means the schedule's timezone key was not
 //   honoured; do nothing (Healthchecks then misses its ping and says so).
 export function decide({ mode, existing, scheduled = false, hour = 1 }) {
   if (scheduled && (hour < 0 || hour > 5)) return { go: false, why: `scheduled run at ${hour}:xx Las Vegas time is outside the 0-5 AM window (check the workflow's timezone key)` };
-  if (mode === 'probe') return existing ? { go: false, why: 'tonight\'s probe already ran' } : { go: true };
+  // A probe started by hand always runs; the scheduled one runs once a night.
+  if (mode === 'probe') return existing && scheduled ? { go: false, why: 'tonight\'s probe already ran' } : { go: true };
   if (recordSaved(existing)) return { go: false, why: 'today is already saved' };
   if (existing && (existing.attempts || 0) >= MAX_ATTEMPTS_PER_NIGHT) {
     return { go: false, why: `already tried ${existing.attempts} times today (last: ${existing.status}); not signing in again` };
