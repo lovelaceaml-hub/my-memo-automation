@@ -2,10 +2,10 @@
  "date": "2026-10-08",
  "runner": "cloud",
  "mode": "probe",
- "status": "signed-out-failed",
- "attempts": 2,
- "startedAt": "2026-10-08T19:53:10.046Z",
- "finishedAt": "2026-10-08T19:53:21.070Z",
+ "status": "probe-ok",
+ "attempts": 3,
+ "startedAt": "2026-10-08T20:09:37.258Z",
+ "finishedAt": "2026-10-08T20:09:56.110Z",
  "counts": {
   "readings": 0,
   "videos": 0,
@@ -15,9 +15,11 @@
  "attendanceSaved": false,
  "attendanceConfirmed": null,
  "attendanceText": null,
- "detail": "sign-in led to the PIN screen; the cloud runner does not enter the PIN",
- "githubRunId": "37835216626",
+ "detail": "signed in, Stage Map read (item 1, page visible)",
+ "githubRunId": "37837274847",
  "items": [],
+ "pcNotice": false,
+ "visibility": "visible",
  "loginForm": {
   "fields": [
    {
@@ -44,5 +46,180 @@
   ],
   "submit": null
  },
- "durationS": 11
+ "selectors": {
+  "stageCurrent": {
+   "found": 1,
+   "visible": 1
+  },
+  "slider": {
+   "found": 1,
+   "visible": 1
+  },
+  "activeSlide": {
+   "found": 1,
+   "visible": 1
+  },
+  "currentNum": {
+   "found": 1,
+   "visible": 1
+  },
+  "title": {
+   "found": 10,
+   "visible": 1
+  },
+  "completeBtn": {
+   "found": 1,
+   "visible": 1
+  },
+  "refresh": {
+   "found": 1,
+   "visible": 1
+  },
+  "readingThumb": {
+   "found": 6,
+   "visible": 1
+  },
+  "readingRow": {
+   "found": 6,
+   "visible": 1
+  },
+  "stayTimer": {
+   "found": 1,
+   "visible": 0
+  },
+  "iframeBack": {
+   "found": 1,
+   "visible": 0
+  },
+  "videoThumb": {
+   "found": 4,
+   "visible": 0
+  },
+  "videoThumbImg": {
+   "found": 4,
+   "visible": 0
+  },
+  "heart": {
+   "found": 0,
+   "visible": 0
+  },
+  "reply": {
+   "found": 0,
+   "visible": 0
+  },
+  "contentClose": {
+   "found": 1,
+   "visible": 1
+  },
+  "back": {
+   "found": 1,
+   "visible": 1
+  },
+  "saveAttendance": {
+   "found": 0,
+   "visible": 0
+  },
+  "attendanceOk": {
+   "found": 0,
+   "visible": 0
+  },
+  "openDialog": {
+   "found": 0,
+   "visible": 0
+  },
+  "dialogContent": {
+   "found": 0,
+   "visible": 0
+  }
+ },
+ "current": {
+  "n": 1,
+  "kind": "reading",
+  "title": "Pergamon (Pergamum)",
+  "isDone": true
+ },
+ "attendancePage": {
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "className": "mission-btn"
+  },
+  "buttons": [
+   {
+    "text": "",
+    "id": "",
+    "className": "btnNavFootMore"
+   },
+   {
+    "text": "",
+    "id": "",
+    "className": "btnBack"
+   },
+   {
+    "text": "",
+    "id": "",
+    "className": "help-btn"
+   },
+   {
+    "text": "Lovelace",
+    "id": "headerNick",
+    "className": "new-nick"
+   },
+   {
+    "text": "ON",
+    "id": "",
+    "className": "toggle2__btn"
+   },
+   {
+    "text": "OFF",
+    "id": "",
+    "className": "toggle2__btn is-active"
+   },
+   {
+    "text": "Stage Map",
+    "id": "",
+    "className": "menu-map"
+   },
+   {
+    "text": "Badge",
+    "id": "",
+    "className": "menu-badge"
+   },
+   {
+    "text": "Ranking",
+    "id": "",
+    "className": "menu-ranking"
+   },
+   {
+    "text": "Save to Online Mission Attendance",
+    "id": "btnOnlineAct",
+    "className": "mission-btn"
+   },
+   {
+    "text": "Go to Daily Activity Memo",
+    "id": "btnDayActAct",
+    "className": "mission-memo-btn"
+   },
+   {
+    "text": "",
+    "id": "",
+    "className": "purpose-close"
+   },
+   {
+    "text": "Close",
+    "id": "",
+    "className": "purpose-close"
+   }
+  ],
+  "hints": [
+   {
+    "tag": "button",
+    "className": "mission-btn",
+    "text": "Save to Online Mission Attendance"
+   }
+  ]
+ },
+ "signedOut": true,
+ "durationS": 19
 }
