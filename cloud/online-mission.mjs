@@ -6,7 +6,7 @@
 //   MODE=run    sign in and do all 10 items (readings wait the site's real 1:00 timer; videos get
 //               the reply icon and Completed, no YouTube Like, no heart), save attendance, prove it.
 //
-// Env: MM_ID, MM_PASSWORD, MM_COMMON_KEY (secrets; never logged), MODE, MM_RUNS_DIR (a checkout
+// Env: MM_ID, MM_PASSWORD, MM_COMMON_KEY, MM_COMMON_KEY_2 (optional) (secrets; never logged), MODE, MM_RUNS_DIR (a checkout
 // of branch mm-runs; the record goes to runs/YYYY-MM-DD.json there), OUT_DIR (screenshots,
 // result.json), SCHEDULED=1 for cron runs, GITHUB_RUN_ID, GITHUB_OUTPUT.
 // Run it headed under a virtual display: xvfb-run -a node cloud/online-mission.mjs
@@ -83,7 +83,17 @@ export async function main({ env = process.env, launch = null, now = () => new D
       readingLimitMs: +env.READING_LIMIT_MS || 5 * 60 * 1000,
     });
 
-    await runner.signIn({ id: env.MM_ID, password: env.MM_PASSWORD, commonKey: env.MM_COMMON_KEY });
+    // Two Common Keys may be saved (MM_COMMON_KEY, MM_COMMON_KEY_2). The second is tried once, only
+    // when My Memo says the first Common Key is wrong. The record keeps which one worked, never the key.
+    try {
+      await runner.signIn({ id: env.MM_ID, password: env.MM_PASSWORD, commonKey: env.MM_COMMON_KEY });
+      rec.commonKeyUsed = 1;
+    } catch (e) {
+      if (!(e instanceof Stop && e.status === 'signed-out-failed' && /common key/i.test(e.detail || '') && env.MM_COMMON_KEY_2)) throw e;
+      log('Common Key 1 was not accepted; trying Common Key 2');
+      await runner.signIn({ id: env.MM_ID, password: env.MM_PASSWORD, commonKey: env.MM_COMMON_KEY_2 });
+      rec.commonKeyUsed = 2;
+    }
     rec.pcNotice = runner.pcNotice ? runner.pcNotice.seen : false;
     if (env.MM_TRACE === '1') await context.tracing.start({ screenshots: true, snapshots: true }); // after sign-in only
 

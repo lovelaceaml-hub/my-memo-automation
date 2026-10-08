@@ -6,7 +6,7 @@
 #   off               nothing scheduled (manual runs still work).
 # Manual: Actions tab > "Online Mission (cloud)" > Run workflow > mode probe or run.
 #
-# Secrets: MM_ID, MM_PASSWORD, MM_COMMON_KEY (only this workflow reads them), NTFY_TOPIC,
+# Secrets: MM_ID, MM_PASSWORD, MM_COMMON_KEY, optional MM_COMMON_KEY_2 (only this workflow reads them), NTFY_TOPIC,
 # HC_PING_URL, and for the ops monitor OPS_BEAT_URL and OPS_TOKEN_CLOUD (no-op when unset).
 # Boundary: headed Chromium under Xvfb; no visibility, timer, user-agent or webdriver changes.
 
@@ -89,6 +89,7 @@ jobs:
           MM_ID: ${{ secrets.MM_ID }}
           MM_PASSWORD: ${{ secrets.MM_PASSWORD }}
           MM_COMMON_KEY: ${{ secrets.MM_COMMON_KEY }}
+          MM_COMMON_KEY_2: ${{ secrets.MM_COMMON_KEY_2 }}
         # Headed Chromium on a virtual screen: a real window, nothing covering it.
         run: xvfb-run -a --server-args="-screen 0 1280x1024x24" node cloud/online-mission.mjs
 
