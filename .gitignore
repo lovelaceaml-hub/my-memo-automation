@@ -1,6 +1,10 @@
 # Runtime data: the shared token, memo jobs, Signal inbox. Personal, stays on this Mac.
 companion/data/
+# This Mac's own settings (Signal account number, transport switch). Never in Git.
+companion/config.local.json
 # Written by the companion with the shared token.
 extension/config.js
 .DS_Store
 node_modules/
+# Cloud runner output (records, screenshots) when run locally.
+cloud/out/

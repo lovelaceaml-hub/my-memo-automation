@@ -180,7 +180,7 @@ const methods = {
 
   choreFinished(c, inst) {
     if (c.type === 'memo') return this.memoInHand(inst.date);
-    if (c.type === 'mission') { const m = this.d.missions[inst.date]; return !!(m && m.state === 'done'); }
+    if (c.type === 'mission') { const m = this.d.missions[inst.date]; return !!(m && m.state === 'saved'); }
     return false;
   },
 
@@ -218,14 +218,24 @@ const methods = {
     let text;
     if (c.type === 'memo') {
       const m = this.d.missions[inst.date];
-      const om = m && m.state === 'done' ? 'Online Mission is done ✓.' : "Online Mission hasn't finished today.";
+      const om = m && m.state === 'saved' ? 'Online Mission is done ✓.' : "Online Mission hasn't finished today.";
       text = `${P} No Daily Activity Memo for ${D.label(inst.date)} yet${again}. ${om}\nReply like: memo door to door, online\n(or "memo skip" for no memo that day, or "stop")`;
     } else if (c.type === 'mission') {
       const m = this.d.missions[inst.date];
-      const why = !m ? "hasn't run" : m.state === 'waiting' ? 'is waiting for the screen to be unlocked'
-        : m.state === 'started' ? "started but hasn't finished" : `stopped (${m.detail || 'no reason given'})`;
-      if (!m || m.state === 'stopped') { try { this.launchMission(); } catch (e) { this.log('[mission] relaunch failed: ' + e.message); } }
-      text = `${P} Today's Online Mission ${why}${again}. ${!m || m.state === 'stopped' ? "I've opened it again; keep the My Memo window visible until it finishes." : 'Unlock the Mac and keep the My Memo window visible.'} (Reply "stop" to stop these.)`;
+      const signedOut = !!this.d.notices[`${inst.date}:signed-out`] && (!m || m.state !== 'started');
+      const why = !m ? (signedOut ? "hasn't run: Chrome was signed out of My Memo" : "hasn't run")
+        : m.state === 'waiting' ? 'is waiting for the screen to be unlocked'
+          : m.state === 'started' ? "started but hasn't finished"
+            : m.state === 'done' ? 'finished its items but attendance was not saved'
+              : `stopped (${m.detail || 'no reason given'})`;
+      // Honest heartbeat: red until the day is saved, so Watchman and fleet-health see it by 7 AM.
+      const beatWhy = !m ? (signedOut ? 'signed out of My Memo since the 1:00 AM launch' : 'not run yet')
+        : m.state === 'waiting' ? 'waiting for the screen' : m.state === 'started' ? 'started, not finished'
+          : m.state === 'done' ? 'items done, attendance not saved' : `stopped: ${m.detail || 'no reason given'}`;
+      this.beat('mymemo-online-mission', false, `not saved at ${inst.count > 1 ? 'reminder' : '7 AM watch'}: ${beatWhy}`);
+      const reopen = !m || m.state === 'stopped' || m.state === 'done';
+      if (reopen) { try { this.launchMission(); } catch (e) { this.log('[mission] relaunch failed: ' + e.message); } }
+      text = `${P} Today's Online Mission ${why}${again}. ${reopen ? "I've opened it again; keep the My Memo window visible until it finishes." : 'Unlock the Mac and keep the My Memo window visible.'} (Reply "stop" to stop these.)`;
     } else if (c.type === 'job' && inst.waiting === 'memo') {
       text = `${P} There's nothing on the Daily Activity Memo for ${D.label(inst.subject)} to complete${again}. Send what you did that day, like: memo ${+inst.subject.slice(5, 7)}/${+inst.subject.slice(8)} street 12. It gets completed right after. (Or "memo ${+inst.subject.slice(5, 7)}/${+inst.subject.slice(8)} skip", or "stop".)`;
     } else {
@@ -257,7 +267,7 @@ const methods = {
       // Preaching (when My Memo shows preaching that day) are added first, then Completed.
       const m = this.d.missions[inst.subject];
       make(inst.subject, { completeOnly: true, complete: true, auto: true, autoStreet: true,
-        online: m && m.state === 'done' ? { auto: true } : null });
+        online: m && (m.state === 'saved' || m.state === 'done') ? { auto: true } : null });
     } else if (c.job === 'group-record') {
       for (const back of [2, 1, 0]) make(D.addDays(inst.date, -back));
     } else {

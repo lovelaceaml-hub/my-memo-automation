@@ -27,7 +27,7 @@ function setup(at) {
   });
   const at_ = (ymd, hhmm) => { clock.now = lv(ymd, hhmm); };
   // Mark the Online Mission done for a day, so its 7 AM watch stays quiet unless a test wants it.
-  const missionDone = (ymd) => { h.d.missions[ymd] = { state: 'done', counts: null }; };
+  const missionDone = (ymd) => { h.d.missions[ymd] = { state: 'saved', counts: null }; };
   return { h, sent, missions, group, at: at_, missionDone };
 }
 
@@ -117,7 +117,7 @@ test('Online Mission not done by 7 AM: reopen it and remind every 6 hours until 
   at('2026-10-07', '13:00'); await h.tick();
   assert.match(sent[1], /is waiting for the screen to be unlocked/);
   assert.equal(missions.length, 1); // a run is already waiting: don't open a second one
-  await h.event({ type: 'mission', date: '2026-10-07', state: 'done', counts: { readings: 6, videos: 4 } });
+  await h.event({ type: 'mission', date: '2026-10-07', state: 'saved', counts: { readings: 6, videos: 4, liked: 4 } });
   at('2026-10-07', '19:00'); await h.tick();
   assert.equal(sent.filter((t) => /Online Mission/.test(t) && !/No Daily Activity Memo/.test(t)).length, 2);
 });

@@ -8,5 +8,20 @@
   "defaultTools": [
     "Bible"
   ],
-  "memoGroupId": "P0wntdVXZlSjI7h6UgXWc7O6buIfY5e5tQ3YBxqQBV8="
+  "memoGroupId": "P0wntdVXZlSjI7h6UgXWc7O6buIfY5e5tQ3YBxqQBV8=",
+  "signalTransport": "files",
+  "signalQueue": {
+    "host": "aws-0-us-west-1.pooler.supabase.com",
+    "port": 5432,
+    "database": "postgres",
+    "user": "signal_hub_mac.cvuwdlmlukepwfffpgdu",
+    "caFile": "~/.config/my-memo/supabase-ca.crt",
+    "keychainService": "signal-hub-mac"
+  },
+  "cloudSync": {
+    "repo": "lovelaceaml-hub/my-memo-automation",
+    "branch": "mm-runs",
+    "keychainService": "mymemo-github-read",
+    "everyMin": 10
+  }
 }

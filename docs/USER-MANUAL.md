@@ -4,7 +4,7 @@
 
 My Memo Helper does three things for My Memo (mm.watv.org):
 
-1. **Online Mission, every night by itself.** At 1:00 AM your Mac opens My Memo, and the helper works through all 10 items of Today's Content and saves your Online Mission attendance.
+1. **Online Mission, every night by itself.** At 1:00 AM your Mac opens My Memo, and the helper works through all 10 items of Today's Content and saves your Online Mission attendance. It can also run in the cloud at 1:07 AM, so your Mac doesn't need to be on (see "The Online Mission in the cloud" below).
 2. **Your Daily Activity Memo, from a text.** Send a message in your Signal **My Memo** chat (or a Note to Self starting with `memo`), and the helper fills in and saves that day's memo, then texts you back what was saved.
 3. **Fewer clicks.** Single keys move you around My Memo, and one "My Memo" button shows everything.
 
@@ -65,7 +65,7 @@ Good to know:
 | Saturday, 9 PM | Enter **worship attendance**, **Sabbath School attendance**, and the **Church Activity Record** (last 7 days, everyone in your unit) |
 | Friday, 6 PM | **Education status** for all members, texted to you: both rates and everyone's course, stage and ● / ◐ / ✗ |
 | 5th of the month, 9 AM | Complete the **Monthly Report** |
-| Every day, 7 AM | If the 1 AM **Online Mission** hasn't finished, it's reopened and you're reminded every 6 hours until it's done |
+| Every day, 7 AM | If the night's **Online Mission** hasn't saved attendance (on the Mac or in the cloud), it's reopened and you're reminded every 6 hours until it's done |
 
 All of these can be changed in **Settings**. Reminders repeat **every 30 minutes** (by default) until the thing is done. The last repeat of the night is at 11:30 PM; they pick up again at 6:30 AM. Things due at the same time come as one message.
 
@@ -81,6 +81,18 @@ Answers to your own messages always come straight away.
 - If My Memo has signed you out, you get a Signal message in the morning. Sign in to My Memo in Chrome, and the run starts by itself.
 - When My Memo only asks for your 6-digit PIN, the helper types it in for you from the Mac's Keychain (one try every 10 minutes, so a wrong PIN is never tried twice). Store or change it in Terminal: `security add-generic-password -s mymemo-helper -a pin -U -w`. Remove it to go back to signing in by hand: `security delete-generic-password -s mymemo-helper -a pin`.
 - To run it yourself: click **My Memo** at the bottom right, then **Start Online Mission** (or **Run all items** on Today's Content).
+- "Done" now means attendance was **saved**: the helper presses **Save to Online Mission Attendance** and waits for My Memo's confirmation. If the items are done but the save didn't go through, `memo status` says so and the 7 AM check opens it again.
+
+### The Online Mission in the cloud
+
+You agreed on October 5 to let a cloud computer (GitHub Actions, in your private my-memo-automation project) do the Online Mission at night:
+
+- It signs in with your WATV ID, password and Common Key, kept as encrypted GitHub secrets that only this one job can read. Nothing else types them, and they never appear in logs or pictures.
+- It does the 10 items the same way the Mac does: each reading waits the full 1-minute timer; videos get the comment (speech bubble) icon and Completed. It does **not** Like videos on YouTube (it has no Google sign-in), so My Memo's heart stays off on those days. Your memo's "Did you click Like" box is only ticked when a real Like happened. To like or comment, send `memo videos` and tap the links.
+- It saves your attendance and checks My Memo's confirmation.
+- **Your phone gets an ntfy alert if it fails.** If no success comes in by morning, Healthchecks emails you.
+- When your Mac is awake, the helper copies the night's result into your history, `memo videos` and `memo status` (they show "cloud"). The Mac's 7 AM check still opens the Online Mission if the night's run didn't save.
+- The night schedule is set in the project's GitHub settings (Settings > Secrets and variables > Actions > Variables > `MM_SCHEDULE_MODE`): `probe` (a quick sign-in check only, the Mac does the run), `run` (the cloud does the run), or `off`.
 
 ### Going back to the videos (to leave a real comment)
 

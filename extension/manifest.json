@@ -37,6 +37,7 @@
       ],
       "js": [
         "shared/activities.js",
+        "shared/mission-selectors.js",
         "content/util.js",
         "content/login.js",
         "content/panel.js",
