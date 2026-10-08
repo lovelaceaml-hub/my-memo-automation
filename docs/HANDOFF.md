@@ -1,6 +1,6 @@
 # Handoff: My Memo Helper
 
-Updated 2026-09-30.
+Updated 2026-10-08.
 
 ## Where things stand
 
@@ -27,6 +27,8 @@ Updated 2026-09-30.
 
 - **PIN sign-in (2026-10-06, v2.7.4, worked live in Profile 5 at 08:50 UTC: PIN screen at `/login.wmc` to `/main.wmc` in about 1 s; every step is traced in helper.log as `[login] extension: ...`):** when My Memo signs Chrome out it first shows only a PIN screen (`#pwdConfirm` > `#chkPw`, 6 digits, button "Confirmed" `#btnChkPw`; home afterwards is `/main.wmc`), at `/login.wmc` (where `/main.wmc` redirects) or at `/chk_personal_pwd.wmc`; `MMH.onLoginPage` covers both. Checked live in Profile 5 on 2026-10-06: PIN screen at 07:57 UTC, full sign-in screen by 08:08 UTC, so the PIN-only state can lapse within minutes. `extension/content/login.js` gets the PIN from the companion (`POST /login-pin`, `companion/lib/pin.js`, Keychain item `mymemo-helper`/`pin`), types it, presses Confirmed, and waits 20 s. One try per 10 minutes across tabs (`pinTriedAt` in the worker); a second tab waits for the first. No Keychain item: nothing happens and the usual warning goes out. Wrong PIN or Keychain trouble: one Signal warning saying why. The full sign-in screen (`#id`, `#pass`, `#common`, link `a#login.btnLogin`) stays manual. Selectors come from the read-only mapping in the Codex prototype of 2026-10-05 (not merged; its disabled coordinator was replaced by this smaller design).
 
+- **Nightly auto-submit (2026-10-08, v2.8.0):** at 9 PM the day from 2 days before (3 back counting today) is submitted by itself, no message needed: Online Mission is ticked with what the autopilot did that day, then Street Preaching is ticked for a trial and kept only if My Memo's day count (`#connectCnt` + `#no_connectCnt`, which includes records a partner entered with Anthony on the team) is above 0; then Temporary Save and Completed. My Memo only gives a count, not the type, so any preaching counts as Street (Anthony's request); a type already on the memo is kept. Only a day with neither still asks. A locked empty day reports "closed" once. First run 2026-10-08: Oct 2 and Oct 4 completed with Online Mission, Oct 5 with Street Preaching (21 unconnected) and Online Mission; Sep 28 and Oct 1 were already closed.
+
 ## How My Memo behaves (learned)
 
 Online Mission (from the 2026-09-27 build, still true):
@@ -48,7 +50,7 @@ Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's 
 
 ## How to check it
 
-- `node --test companion/test/*.test.js` (61 tests).
+- `node --test companion/test/*.test.js` (71 tests).
 - Offline harness (not in Git; it holds cached personal pages): rebuild `report_day_write_v2.wmc` and its scripts from Chrome Profile 5's cache, serve them with a fake `doServlet.soa`, and inject the content scripts with a stand-in `chrome.runtime`. Used on 2026-09-30; results in the plan's Build log.
 - Live: send `status` in the My Memo chat (or `memo status` as a Note to Self); the reply arrives in My Memo within about 6 minutes (song-ingest reads Signal every 5 minutes).
 

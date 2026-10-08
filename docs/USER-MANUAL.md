@@ -59,7 +59,7 @@ Good to know:
 | When | What |
 |---|---|
 | Every day, 9 PM | **Daily Activity Memo** reminder, if nothing was sent for today |
-| Every day, 9 PM | **Auto-complete** the memo from 3 days back (counting today: on 9/30 that's 9/28). If that day has nothing on it, you're asked to send it; it's completed right after you do |
+| Every day, 9 PM | **Auto-submit** the memo from 2 days before (on 9/30 that's 9/28). It adds that day's Online Mission and, if My Memo shows any preaching that day, Street Preaching, then presses Completed. Only if there is neither are you asked to send it |
 | Every day, 9 PM | **Group preaching record:** each member's connected and unconnected count for the last 3 days is saved. See it with **My Memo → Group preaching record** |
 | Tuesday, 9 PM | Enter **worship attendance** for the Third Day service |
 | Saturday, 9 PM | Enter **worship attendance**, **Sabbath School attendance**, and the **Church Activity Record** (last 7 days, everyone in your unit) |

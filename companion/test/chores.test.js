@@ -283,3 +283,46 @@ test('saving Settings unchanged stores nothing', () => {
   assert.deepEqual(h.d.settings.chores, {});
   assert.deepEqual(h.d.settings.custom, []);
 });
+
+test('auto-submit: the job carries the day\'s Online Mission and the Street Preaching check', async () => {
+  const { h, missionDone } = setup(lv('2026-10-07', '21:00'));
+  missionDone('2026-10-05');
+  missionDone('2026-10-07');
+  h.d.filled['2026-10-07'] = true;
+  await h.tick();
+  let j;
+  const jobs = [];
+  while ((j = h.claimNext())) jobs.push(j);
+  const check = jobs.find((x) => x.kind === 'complete-check');
+  assert.equal(check.date, '2026-10-05');
+  assert.equal(check.autoStreet, true);
+  assert.deepEqual(check.online, { youtube: true, like: true, web: true });
+  await h.jobResult(check.id, { ok: true, completed: true, state: 'completed', lines: ['Street Preaching', 'Online Mission (watched a video)'] });
+  assert.equal(h.d.filled['2026-10-05'], true);
+});
+
+test('auto-submit: a closed empty day is reported once and its reminders stop', async () => {
+  const { h, sent, missionDone } = setup(lv('2026-10-07', '21:00'));
+  missionDone('2026-10-07');
+  h.d.filled['2026-10-07'] = true;
+  await h.tick();
+  let j;
+  const jobs = [];
+  while ((j = h.claimNext())) jobs.push(j);
+  const check = jobs.find((x) => x.kind === 'complete-check');
+  assert.equal(check.online, null); // no Online Mission recorded for Oct 5
+  await h.jobResult(check.id, { ok: true, state: 'closed' });
+  assert.match(sent.at(-1), /Mon, Oct 5 could not be submitted: My Memo has closed that day/);
+  assert.equal(h.d.skipped['2026-10-05'], true);
+  assert.equal(h.chores()['2026-10-07:autocomplete'].status, 'done');
+});
+
+test('after the update, days that were waiting for a message are tried again by themselves', async () => {
+  const { h } = setup(lv('2026-10-08', '12:00'));
+  h.d.chores['2026-10-06:autocomplete'] = { key: 'autocomplete', date: '2026-10-06', status: 'open', subject: '2026-10-04', waiting: 'memo', lastAt: lv('2026-10-08', '11:50').toISOString(), count: 3 };
+  await h.tick();
+  const job = h.claimNext();
+  assert.equal(job.kind, 'complete-check');
+  assert.equal(job.date, '2026-10-04');
+  assert.equal(h.d.chores['2026-10-06:autocomplete'].waiting, undefined);
+});

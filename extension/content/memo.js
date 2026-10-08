@@ -92,7 +92,61 @@
     return true;
   }
 
+  // Temporary Save, then re-read what My Memo kept into job.keptLines. Returns a failure, or null.
+  async function tempSave() {
+    const asFilled = readBack();
+    const said = await pressAndRead($('#btnTemp'));
+    if (!/^saved/i.test(said)) return { ok: false, detail: said ? `My Memo said: "${said}"` : 'My Memo did not answer the save.' };
+
+    // Reload the day from My Memo so the confirmation shows what it really kept. (My Memo quietly
+    // drops some boxes: it only keeps Service, Others and Visiting text when a ticked activity code
+    // contains a 7, an 8 or a 5 — an old rule in its own save code.)
+    await bridge({ fn: 'getPreacherAct' });
+    await sleep(2500);
+    await waitFor(() => !shown($('#dvLoading')), 10000, 300);
+    const kept = readBack();
+    if (!kept.length) {
+      kept.push(...asFilled, '(could not re-read the day from My Memo afterwards)');
+    } else {
+      const dropped = asFilled.filter((l) => /^(Service|Note|Visited)/.test(l) && !kept.includes(l));
+      if (dropped.length) kept.push(`My Memo did not keep: ${dropped.join('; ')}`);
+    }
+    currentJob.keptLines = kept;
+    return null;
+  }
+
+  const preachCount = () => (+($('#connectCnt') || {}).textContent || 0) + (+($('#no_connectCnt') || {}).textContent || 0);
+
+  // Adds Online Mission (what the autopilot did that day) and, when My Memo shows preaching for
+  // the day, Street Preaching. Never more than My Memo's 3 activities. Returns the codes added.
+  async function autoFill(job, mine) {
+    const byCd = new Map(mine.map((m) => [m.cd, m]));
+    const count = () => mine.filter((m) => m.box.checked).length;
+    const added = [];
+    const om = byCd.get(127);
+    if (job.online && om) {
+      if (!om.box.checked && count() < 3) { om.box.click(); await sleep(400); added.push(127); }
+      if (om.box.checked) {
+        for (const [key, [sel]] of Object.entries(ONLINE_BOXES)) {
+          if (job.online[key] && $(sel) && !$(sel).checked) { tick(sel); if (!added.length) added.push('online'); }
+        }
+      }
+    }
+    // Street Preaching: tick it, let the page load the day's preaching count, keep it only if there is some.
+    const street = byCd.get(102);
+    const preaching = mine.some((m) => m.box.checked && m.cd >= 100 && m.cd < 120);
+    if (job.autoStreet && street && !preaching && count() < 3) {
+      street.box.click();
+      if (await waitFor(() => preachCount() > 0, 8000, 300)) added.push(102);
+      else { street.box.click(); await sleep(300); }
+    }
+    return added;
+  }
+
+  let currentJob = null;
+
   async function fill(job) {
+    currentJob = job;
     const day = label(job.date);
     if (!(await pageReady())) return { ok: false, detail: "The Daily Activity Memo page didn't finish loading." };
     const shownDate = ($('#preachDate') || {}).value;
@@ -101,10 +155,18 @@
     const mine = majors();
     send({ type: 'majors', list: mine.map(({ cd, name }) => ({ cd, name })) });
     const locked = $('#btnTemp') && $('#btnTemp').disabled;
-    // Nightly auto-complete of the day 3 days back: already final, nothing on it, or complete it.
+    // Nightly submit of the day 3 days back (counting today): add that day's Online Mission and
+    // Street Preaching, save, then Completed below. Nothing to put on it: ask Anthony instead.
+    let autoAdded = [];
     if (job.auto) {
-      if (locked) return { ok: true, completed: true, state: 'already', lines: [] };
+      const empty = !mine.some((m) => m.box.checked);
+      if (locked) return empty ? { ok: true, state: 'closed' } : { ok: true, completed: true, state: 'already', lines: [] };
+      autoAdded = await autoFill(job, mine);
       if (!mine.some((m) => m.box.checked)) return { ok: true, state: 'empty' };
+      if (autoAdded.length) {
+        const saved = await tempSave();
+        if (saved) return saved;
+      }
     }
     if (locked) {
       if (job.completeOnly) return { ok: true, completed: true, lines: ['(it was already completed)'] };
@@ -145,24 +207,8 @@
       if (job.others) addText('#etcContent', job.others);
       await sleep(500);
 
-      const asFilled = readBack();
-      const said = await pressAndRead($('#btnTemp'));
-      if (!/^saved/i.test(said)) return { ok: false, detail: said ? `My Memo said: "${said}"` : 'My Memo did not answer the save.' };
-
-      // Reload the day from My Memo so the confirmation shows what it really kept. (My Memo quietly
-      // drops some boxes: it only keeps Service, Others and Visiting text when a ticked activity code
-      // contains a 7, an 8 or a 5 — an old rule in its own save code.)
-      await bridge({ fn: 'getPreacherAct' });
-      await sleep(2500);
-      await waitFor(() => !shown($('#dvLoading')), 10000, 300);
-      const kept = readBack();
-      if (!kept.length) {
-        kept.push(...asFilled, '(could not re-read the day from My Memo afterwards)');
-      } else {
-        const dropped = asFilled.filter((l) => /^(Service|Note|Visited)/.test(l) && !kept.includes(l));
-        if (dropped.length) kept.push(`My Memo did not keep: ${dropped.join('; ')}`);
-      }
-      job.keptLines = kept;
+      const saved = await tempSave();
+      if (saved) return saved;
     }
 
     let completed = false;

@@ -26,7 +26,7 @@ const DEFAULTS = [
   { key: 'memo', type: 'memo', label: 'Daily Activity Memo reminder', every: 'day', at: '21:00', repeatMin: 30,
     about: "Reminds you when nothing has been sent for that day's Daily Activity Memo. Stops as soon as you send it." },
   { key: 'autocomplete', type: 'job', job: 'complete-check', label: 'Auto-complete the memo from 3 days back', every: 'day', at: '21:00', repeatMin: 30,
-    about: 'Presses Completed on the memo from 3 days back, counting today (on the 30th: the 28th). If that day is empty, asks you to send it, then completes it.' },
+    about: "Submits the memo from 3 days back, counting today (on the 30th: the 28th): adds that day's Online Mission and, if My Memo shows preaching that day, Street Preaching, then presses Completed. Only a day with neither asks you to send it." },
   { key: 'group', type: 'job', job: 'group-record', label: "Record the group's preaching", every: 'day', at: '21:00', repeatMin: 30,
     about: "Saves every member's connected and unconnected count for the last 3 days from Our Group Activity (see Group preaching record)." },
   { key: 'edu', type: 'job', job: 'edu-status', label: 'Education status report', every: [5], at: '18:00', repeatMin: 30,
@@ -144,6 +144,16 @@ const methods = {
   // Called every minute from tick().
   async tickChores() {
     const today = this.today();
+    if (!this.d.autoSubmit) {
+      // Once, after the update: days that were waiting for a message get submitted by themselves.
+      this.d.autoSubmit = this.iso();
+      for (const [id, inst] of Object.entries(this.chores())) {
+        if (inst.key === 'autocomplete' && inst.waiting === 'memo' && inst.status === 'open') {
+          delete inst.waiting;
+          this.startChoreJobs(this.choreDef('autocomplete'), inst, id);
+        }
+      }
+    }
     const nowMin = D.minutesIn(this.config.timezone, this.now());
     const due = []; // reminders that come due together go out as one message
     for (const c of this.choreDefs()) {
@@ -177,6 +187,7 @@ const methods = {
   memoInHand(date) {
     const d = this.d;
     return !!(d.skipped[date] || d.filled[date] ||
+      d.jobs.some((j) => j.date === date && j.kind === 'complete-check' && j.result && j.result.completed) ||
       d.jobs.some((j) => j.date === date && (!j.kind || j.kind === 'memo') && ['queued', 'working', 'waiting', 'saved', 'completed'].includes(j.status)));
   },
 
@@ -242,7 +253,11 @@ const methods = {
     if (c.job === 'complete-check') {
       // "3 days ago" counting today: the oldest day My Memo still lets a leader fill in.
       inst.subject = inst.subject || D.addDays(inst.date, -2);
-      make(inst.subject, { completeOnly: true, complete: true, auto: true });
+      // Submitted by itself: the day's Online Mission (when the autopilot finished it) and Street
+      // Preaching (when My Memo shows preaching that day) are added first, then Completed.
+      const m = this.d.missions[inst.subject];
+      make(inst.subject, { completeOnly: true, complete: true, auto: true, autoStreet: true,
+        online: m && m.state === 'done' ? { auto: true } : null });
     } else if (c.job === 'group-record') {
       for (const back of [2, 1, 0]) make(D.addDays(inst.date, -back));
     } else {
@@ -264,6 +279,14 @@ const methods = {
       return;
     }
     if (job.kind === 'complete-check') {
+      if (res.state === 'closed') {
+        // Nothing on it and My Memo no longer takes entries for that day.
+        inst.status = 'done';
+        inst.doneAt = this.iso();
+        this.d.skipped[job.date] = true;
+        await this.notify(`${P} ${D.label(job.date)} could not be submitted: My Memo has closed that day and nothing was on it. Ask your group leader if it needs entering.`);
+        return;
+      }
       if (res.state === 'empty') {
         inst.status = 'open';
         inst.waiting = 'memo';
@@ -272,6 +295,7 @@ const methods = {
       }
       inst.status = 'done';
       inst.doneAt = this.iso();
+      if (res.completed) this.d.filled[job.date] = true; // its memo reminder can stop
       if (res.completed && res.state !== 'already') {
         await this.notify(`${P} Auto-completed ${D.label(job.date)} (final report for that day):\n${(res.lines || []).map((l) => '• ' + l).join('\n')}`);
       }
