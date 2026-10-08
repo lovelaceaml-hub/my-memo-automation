@@ -28,6 +28,22 @@ function keychainSecret(service, run = execFileSync) {
   }
 }
 
+// Fallback when there is no read-only token: the GitHub CLI's own sign-in on this Mac (gh auth
+// token). Never logged or stored. Returns null when gh is missing or signed out.
+function ghToken(run = execFileSync) {
+  if (run === execFileSync && process.platform !== 'darwin') return null;
+  const home = process.env.HOME || '';
+  for (const gh of [`${home}/.local/bin/gh`, '/opt/homebrew/bin/gh', '/usr/local/bin/gh']) {
+    try {
+      const out = run(gh, ['auth', 'token', '--hostname', 'github.com'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10000 });
+      const v = String(out || '').trim();
+      if (v) return v;
+    } catch (_) { /* try the next place */ }
+  }
+  return null;
+}
+
 // A cloud record counts as a finished day only when attendance was saved.
 function recordSaved(rec) {
   if (!rec) return false;
@@ -110,4 +126,4 @@ class CloudSync {
   }
 }
 
-module.exports = { CloudSync, keychainSecret, recordSaved };
+module.exports = { ghToken, CloudSync, keychainSecret, recordSaved };

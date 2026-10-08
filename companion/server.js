@@ -24,7 +24,7 @@ const { History } = require('./lib/history.js');
 const { drain, pullCloud, memoText } = require('./lib/inbox.js');
 const { isMemoMessage } = require('./lib/parse.js');
 const { loadSignalSettings, makeSender, makeQueueSender } = require('./lib/signal.js');
-const { CloudSync, keychainSecret } = require('./lib/cloudsync.js');
+const { CloudSync, keychainSecret, ghToken } = require('./lib/cloudsync.js');
 const { makeQuery } = require('./lib/queue.js');
 const { pinRoute } = require('./lib/pin.js');
 
@@ -108,7 +108,7 @@ function launchMission() {
 const cs = cfg.cloudSync || {};
 const cloudSync = cs.enabled === false || !cs.repo ? null : new CloudSync({
   repo: cs.repo, branch: cs.branch || 'mm-runs', everyMs: (+cs.everyMin || 10) * 60 * 1000, log,
-  getToken: () => keychainSecret(cs.keychainService || 'mymemo-github-read'),
+  getToken: () => keychainSecret(cs.keychainService || 'mymemo-github-read') || ghToken(),
 });
 
 const helper = new Helper({ store, send, config: cfg, history, groupStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
