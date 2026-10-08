@@ -33,6 +33,8 @@ Updated 2026-10-08.
 
 - **Nightly auto-submit (2026-10-08, v2.8.0):** at 9 PM the day from 2 days before (3 back counting today) is submitted by itself, no message needed: Online Mission is ticked with what the autopilot did that day, then Street Preaching is ticked for a trial and kept only if My Memo's day count (`#connectCnt` + `#no_connectCnt`, which includes records a partner entered with Anthony on the team) is above 0; then Temporary Save and Completed. My Memo only gives a count, not the type, so any preaching counts as Street (Anthony's request); a type already on the memo is kept. Only a day with neither still asks. A locked empty day reports "closed" once. First run 2026-10-08: Oct 2 and Oct 4 completed with Online Mission, Oct 5 with Street Preaching (21 unconnected) and Online Mission; Sep 28 and Oct 1 were already closed.
 
+- **Cloud runner live (2026-10-08).** Secrets `MM_ID`, `MM_PASSWORD`, `MM_COMMON_KEY` and `MM_COMMON_KEY_2` (despite the name, the 6-digit PIN; the workflow passes it as `MM_PIN`, Anthony's choice) are set. My Memo shows its PIN screen (`/chk_personal_pwd.wmc`) right after a fresh sign-in; the runner types the PIN once and stops if it is refused. Sign-in boxes pinned: `#id`, `#pass`, `#common` (number). Hand-started probe 2026-10-08 20:09 UTC: probe-ok. Schedule moved to UTC crons for both PDT and PST (the `timezone` key fired every run about 7 hours late). `MM_SCHEDULE_MODE=run` from the night of 2026-10-08; the Mac launcher moved to 3:00 AM as backup for two nights, then switch it off (the 7 AM watch stays). The Mac reads cloud results with the GitHub CLI's sign-in when there is no `mymemo-github-read` Keychain token.
+
 ## How My Memo behaves (learned)
 
 Online Mission (from the 2026-09-27 build, still true):
