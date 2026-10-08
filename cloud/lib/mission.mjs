@@ -171,7 +171,7 @@ export class MissionRunner {
   }
 
   // ---- sign in -------------------------------------------------------------------------------
-  async signIn({ id, password, commonKey }) {
+  async signIn({ id, password, commonKey, pin }) {
     if (!id || !password || !commonKey) throw new Stop('stopped', 'MM_ID, MM_PASSWORD or MM_COMMON_KEY is not set');
     const page = this.page;
     await page.goto(this.url(PATHS.login), { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -208,12 +208,35 @@ export class MissionRunner {
       const blocked = LOGIN.pcNotice.test(why) || /captcha|robot|blocked|차단/i.test(why);
       throw new Stop(blocked ? 'blocked' : 'signed-out-failed', `sign-in failed: ${why}`);
     }
-    if (this.path() === PATHS.pin) {
-      await this.shot('login-pin', { login: true });
-      throw new Stop('signed-out-failed', 'sign-in led to the PIN screen; the cloud runner does not enter the PIN');
-    }
+    if (this.path() === PATHS.pin || (await page.locator('#chkPw').isVisible().catch(() => false))) await this.enterPin(pin);
     await sleep(1500);
     this.log(`signed in (now on ${this.path()})`);
+  }
+
+  // My Memo's 6-digit PIN screen (#chkPw, button "Confirmed" #btnChkPw), shown right after sign-in.
+  // The PIN is typed once (Anthony, 2026-10-08); a refusal stops the run, it is never tried again.
+  async enterPin(pin) {
+    const page = this.page;
+    if (!pin) {
+      await this.shot('login-pin', { login: true });
+      throw new Stop('signed-out-failed', 'sign-in led to the PIN screen and MM_PIN is not set');
+    }
+    const box = await this.visible('#chkPw', 10000);
+    const btn = await this.visible('#btnChkPw', 5000);
+    if (!box || !btn) {
+      await this.shot('login-pin', { login: true });
+      throw new Stop('signed-out-failed', 'the PIN screen did not show its PIN box and Confirmed button');
+    }
+    const before = this.dialogs.length;
+    await page.fill('#chkPw', pin); // never logged, traced or written anywhere
+    await btn.click();
+    const left = await waitFor(async () => !this.signedOut() && !(await page.locator('#chkPw').isVisible().catch(() => false)), 20000, 500);
+    if (!left) {
+      await this.shot('login-pin-failed', { login: true });
+      const said = this.dialogs.slice(before).map((d) => d.message).join(' | ');
+      throw new Stop('signed-out-failed', `My Memo did not accept the PIN${said ? ': ' + said : ''}`);
+    }
+    this.log('PIN accepted');
   }
 
   // ---- Stage Map -> Today's Content ----------------------------------------------------------
