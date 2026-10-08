@@ -57,9 +57,10 @@
   // null = find the fields by their order in the visible form that holds the password box:
   // WATV ID, then password, then Common Key. The probe prints the real names so these can be pinned.
   const LOGIN = {
-    id: null,
-    password: null,
-    commonKey: null,
+    // Pinned from the first cloud probe (2026-10-08): input#id (text), input#pass (password), input#common (number).
+    id: '#id',
+    password: '#pass',
+    commonKey: '#common',
     submitText: /^(로그인|login|sign in)$/i,
     pcNotice: /Not available on PC/i,
     logout: 'a[href*="logout" i], [onclick*="logout" i]',

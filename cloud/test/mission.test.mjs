@@ -101,7 +101,7 @@ test('items already done (by hand): attendance is saved, status already-done', {
 test('wrong Common Key: red, signed-out-failed, sign-in boxes masked, no items touched', { skip, timeout: 120000 }, async () => {
   const site = await startSite();
   try {
-    const { code, rec, out, logs } = await go(site, { MM_COMMON_KEY: 'wrong-key' });
+    const { code, rec, out, logs } = await go(site, { MM_COMMON_KEY: '135790' });
     assert.equal(code, 1);
     assert.equal(rec.status, 'signed-out-failed');
     assert.match(rec.detail, /The Common Key is not correct/);
@@ -122,7 +122,7 @@ test('probe: signs in, reads the current item and the attendance page, clicks no
     assert.equal(code, 0, logs.join('\n'));
     assert.equal(rec.status, 'probe-ok');
     assert.deepEqual(rec.current, { n: 1, kind: 'reading', title: 'Synthetic reading 1', isDone: false });
-    assert.deepEqual(rec.loginForm.fields.map((f) => f.name), ['uid', 'upw', 'ckey']);
+    assert.deepEqual(rec.loginForm.fields.map((f) => f.id), ['id', 'pass', 'common']);
     assert.equal(rec.selectors.stageCurrent.found, 1);
     assert.equal(rec.selectors.saveAttendance.found, 0); // Stage Map page: the button lives on the attendance page
     assert.equal(rec.attendancePage.saveButton.text, 'Save to Online Mission Attendance');

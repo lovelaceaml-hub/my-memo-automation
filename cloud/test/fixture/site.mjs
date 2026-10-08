@@ -5,7 +5,7 @@
 
 import http from 'node:http';
 
-export const CREDS = { id: 'test-id', password: 'test-password', key: 'test-key' };
+export const CREDS = { id: 'test-id', password: 'test-password', key: '246810' };
 
 const ITEMS = Array.from({ length: 10 }, (_, i) => {
   const n = i + 1;
@@ -26,15 +26,15 @@ function loginPage() {
 <div id="pcNotice" class="popup"><p>PC에서 사용할수 없습니다. Not available on PC.</p><button type="button" onclick="this.parentNode.remove()">Close</button></div>
 <ul><li>WATV 로그인</li><li>생명번호</li></ul>
 <div id="tab-id"><form onsubmit="return false">
-  <label>WATV 아이디 <input type="text" name="uid" id="uid"></label>
-  <label>비밀번호 <input type="password" name="upw" id="upw"></label>
-  <label>Common Key <input type="text" name="ckey" id="ckey"></label>
+  <label>WATV 아이디 <input type="text" id="id"></label>
+  <label>비밀번호 <input type="password" id="pass"></label>
+  <label>Common Key <input type="number" id="common"></label>
   <label><input type="checkbox" name="saveId"> 아이디 저장</label>
   <button type="button" id="btnLogin">로그인</button>
 </form></div>
 <div id="tab-life" class="hidden"><form><input type="text" name="lifeNo"><input type="text" name="birth"><input type="text" name="ckey2"><button type="button">로그인</button></form></div>`, `
 document.getElementById('btnLogin').addEventListener('click', async () => {
-  const r = await fetch('/api/login', { method: 'POST', body: JSON.stringify({ id: uid.value, password: upw.value, key: ckey.value }) });
+  const r = await fetch('/api/login', { method: 'POST', body: JSON.stringify({ id: document.getElementById('id').value, password: pass.value, key: common.value }) });
   if (r.ok) location.href = '/main.wmc'; else alert('The Common Key is not correct.');
 });`);
 }
