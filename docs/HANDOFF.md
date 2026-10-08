@@ -54,7 +54,7 @@ Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's 
 
 ## How to check it
 
-- `node --test companion/test/*.test.js` (72 tests).
+- `node --test companion/test/*.test.js` (81 tests).
 - `cd cloud && npm ci && xvfb-run -a node --test test/*.test.mjs` (12 tests, 5 of them end to end against the synthetic site in `cloud/test/fixture/site.mjs`).
 - Offline harness (not in Git; it holds cached personal pages): rebuild `report_day_write_v2.wmc` and its scripts from Chrome Profile 5's cache, serve them with a fake `doServlet.soa`, and inject the content scripts with a stand-in `chrome.runtime`. Used on 2026-09-30; results in the plan's Build log.
 - Live: send `status` in the My Memo chat (or `memo status` as a Note to Self); the reply arrives in My Memo within about 6 minutes (song-ingest reads Signal every 5 minutes).
