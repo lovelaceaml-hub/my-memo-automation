@@ -14,12 +14,12 @@ name: Online Mission (cloud)
 
 on:
   schedule:
-    - cron: '40 0 * * *'   # 12:40 AM Las Vegas: probe nights
-      timezone: America/Los_Angeles
-    - cron: '7 1 * * *'    # 1:07 AM Las Vegas: the run
-      timezone: America/Los_Angeles
-    - cron: '37 2 * * *'   # 2:37 AM Las Vegas: catch-up when 1:07 did not save
-      timezone: America/Los_Angeles
+    # Times are UTC. The timezone key fired every run about 7 hours late (2026-10-07 and 08: the
+    # 12:40 AM probe ran at 7:44 and 7:54 AM), so each time is listed for summer (PDT, UTC-7) and
+    # winter (PST, UTC-8). The runner skips anything outside 0-5 AM Las Vegas and a day already saved.
+    - cron: '40 7,8 * * *'    # probe: 12:40 AM Las Vegas (and 1:40 AM in summer / 11:40 PM in winter, skipped)
+    - cron: '7 8,9 * * *'     # run: 1:07 AM Las Vegas (summer also 2:07; winter also 12:07)
+    - cron: '37 9,10 * * *'   # catch-up: 2:37 AM Las Vegas (summer also 3:37; winter also 1:37)
   workflow_dispatch:
     inputs:
       mode:
@@ -39,13 +39,13 @@ jobs:
   mission:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.schedule == '40 0 * * *' && (vars.MM_SCHEDULE_MODE || 'probe') == 'probe') ||
-      (github.event.schedule != '40 0 * * *' && vars.MM_SCHEDULE_MODE == 'run')
+      (github.event.schedule == '40 7,8 * * *' && (vars.MM_SCHEDULE_MODE || 'probe') == 'probe') ||
+      (github.event.schedule != '40 7,8 * * *' && vars.MM_SCHEDULE_MODE == 'run')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       TZ: America/Los_Angeles
-      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '40 0 * * *' && 'probe' || 'run') }}
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '40 7,8 * * *' && 'probe' || 'run') }}
       SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '0' }}
       OUT_DIR: cloud/out
       MM_RUNS_DIR: mm-runs
