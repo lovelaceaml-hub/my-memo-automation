@@ -26,7 +26,8 @@ test('guard: one save a day, at most two sign-ins a night, one probe a night, ni
   assert.equal(decide({ mode: 'run', existing: { status: 'already-done', attendanceSaved: true, attempts: 1 } }).go, false);
   assert.equal(decide({ mode: 'run', existing: { status: 'signed-out-failed', attempts: 1 } }).go, true); // the 2:37 catch-up
   assert.match(decide({ mode: 'run', existing: { status: 'signed-out-failed', attempts: 2 } }).why, /not signing in again/);
-  assert.equal(decide({ mode: 'probe', existing: { status: 'probe-ok' } }).go, false);
+  assert.equal(decide({ mode: 'probe', existing: { status: 'probe-ok' }, scheduled: true }).go, false);
+  assert.equal(decide({ mode: 'probe', existing: { status: 'probe-ok' } }).go, true); // by hand
   assert.match(decide({ mode: 'run', existing: null, scheduled: true, hour: 18 }).why, /outside the 0-5 AM window/);
   assert.equal(decide({ mode: 'run', existing: null, scheduled: false, hour: 18 }).go, true); // a manual run any time
   assert.equal(newRecord({ date: 'd', mode: 'run', existing: { attempts: 1 } }).attempts, 2);
