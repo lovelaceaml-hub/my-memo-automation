@@ -3,9 +3,9 @@
  "runner": "cloud",
  "mode": "probe",
  "status": "signed-out-failed",
- "attempts": 1,
- "startedAt": "2026-10-08T19:37:19.523Z",
- "finishedAt": "2026-10-08T19:38:14.486Z",
+ "attempts": 2,
+ "startedAt": "2026-10-08T19:53:10.046Z",
+ "finishedAt": "2026-10-08T19:53:21.070Z",
  "counts": {
   "readings": 0,
   "videos": 0,
@@ -15,8 +15,8 @@
  "attendanceSaved": false,
  "attendanceConfirmed": null,
  "attendanceText": null,
- "detail": "sign-in failed: Common Key Please check the password again.\nOk",
- "githubRunId": "37833246085",
+ "detail": "sign-in led to the PIN screen; the cloud runner does not enter the PIN",
+ "githubRunId": "37835216626",
  "items": [],
  "loginForm": {
   "fields": [
@@ -44,5 +44,5 @@
   ],
   "submit": null
  },
- "durationS": 55
+ "durationS": 11
 }
