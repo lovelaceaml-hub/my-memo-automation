@@ -3,103 +3,22 @@
  "runner": "cloud",
  "mode": "run",
  "status": "stopped",
- "attempts": 1,
- "startedAt": "2026-10-12T08:46:25.726Z",
- "finishedAt": "2026-10-12T08:54:21.525Z",
+ "attempts": 2,
+ "startedAt": "2026-10-12T09:41:14.473Z",
+ "finishedAt": "2026-10-12T09:42:01.215Z",
  "counts": {
-  "readings": 6,
-  "videos": 4,
+  "readings": 0,
+  "videos": 0,
   "liked": 0
  },
- "itemsDone": 10,
+ "itemsDone": 0,
  "attendanceSaved": false,
  "attendanceConfirmed": null,
  "attendanceText": null,
- "detail": "locator.click: Timeout 10000ms exceeded.",
- "githubRunId": "38225585756",
- "items": [
-  {
-   "n": 1,
-   "kind": "reading",
-   "title": "Mother’s Teaching No. 5",
-   "url": "https://jerusalemmother.com/en/word/teachings-of-mother-5/",
-   "result": null,
-   "at": "2026-10-12T08:47:46.347Z"
-  },
-  {
-   "n": 2,
-   "kind": "video",
-   "title": "We Are One Body in God’s Love | God the Mother, WMSCOG",
-   "url": "https://www.youtube.com/watch?v=S89OZY7ZJUs",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-12T08:47:55.222Z"
-  },
-  {
-   "n": 3,
-   "kind": "reading",
-   "title": "God the Mother Exists",
-   "url": "https://southafricawmscog.org/beliefs/god-the-mother/god-the-mother-exists/",
-   "result": null,
-   "at": "2026-10-12T08:49:03.210Z"
-  },
-  {
-   "n": 4,
-   "kind": "reading",
-   "title": "Comparison Between the Old Testament and the New Testament: The Old Covenant Has Been Changed to the New Covenant",
-   "url": "https://ahnsahnghong.com/en/church-of-god/old-testament-vs-new-testament/",
-   "result": null,
-   "at": "2026-10-12T08:50:13.159Z"
-  },
-  {
-   "n": 5,
-   "kind": "reading",
-   "title": "The Church of God in Guadalajara, Mexico",
-   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Guadalajara,_Mexico",
-   "result": null,
-   "at": "2026-10-12T08:51:24.100Z"
-  },
-  {
-   "n": 6,
-   "kind": "video",
-   "title": "WMSCOG | ASEZ WAO | Tree Planting | Oklahoma City",
-   "url": "https://www.youtube.com/watch?v=sw3m4htLQhc",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-12T08:51:32.629Z"
-  },
-  {
-   "n": 7,
-   "kind": "video",
-   "title": "(Teachings of Mother) No. 13 | Church of God, God the Mother",
-   "url": "https://www.youtube.com/watch?v=Tr0P2IQGQfc",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-12T08:51:40.946Z"
-  },
-  {
-   "n": 8,
-   "kind": "reading",
-   "title": "Life in the Desert",
-   "url": "https://churchofgod.wiki/en/Life_in_the_Desert",
-   "result": null,
-   "at": "2026-10-12T08:52:50.186Z"
-  },
-  {
-   "n": 9,
-   "kind": "reading",
-   "title": "The Church of God in Riverside, CA, USA",
-   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Riverside,_CA,_USA",
-   "result": null,
-   "at": "2026-10-12T08:53:58.149Z"
-  },
-  {
-   "n": 10,
-   "kind": "video",
-   "title": "Be on Guard! Be Alert! | God the Mother",
-   "url": "https://www.youtube.com/watch?v=1dN_qlzXxgg",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-12T08:54:06.289Z"
-  }
- ],
+ "detail": "Refresh did not move past item 1",
+ "githubRunId": "38231423768",
+ "items": [],
  "pcNotice": false,
  "visibility": "visible",
- "durationS": 476
+ "durationS": 47
 }
