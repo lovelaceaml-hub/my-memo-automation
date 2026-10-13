@@ -3,79 +3,21 @@
  "runner": "cloud",
  "mode": "run",
  "status": "stopped",
- "attempts": 1,
- "startedAt": "2026-10-13T08:37:40.876Z",
- "finishedAt": "2026-10-13T08:46:09.455Z",
+ "attempts": 2,
+ "startedAt": "2026-10-13T09:31:22.976Z",
+ "finishedAt": "2026-10-13T09:32:40.319Z",
  "counts": {
-  "readings": 7,
+  "readings": 0,
   "videos": 0,
   "liked": 0
  },
- "itemsDone": 7,
+ "itemsDone": 0,
  "attendanceSaved": false,
  "attendanceConfirmed": null,
  "attendanceText": null,
- "detail": "locator.click: Timeout 10000ms exceeded.",
- "githubRunId": "38370466126",
- "items": [
-  {
-   "n": 1,
-   "kind": "reading",
-   "title": "The Church of God in Faucett, Peru",
-   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Faucett,_Peru",
-   "result": null,
-   "at": "2026-10-13T08:39:01.084Z"
-  },
-  {
-   "n": 2,
-   "kind": "reading",
-   "title": "Christ Ahnsahnghong Revealed The Cross is an Idol",
-   "url": "https://ghanawmscog.org/beliefs/christian-essentials/christ-ahnsahnghong-revealed-the-cross-is-an-idol/",
-   "result": null,
-   "at": "2026-10-13T08:40:07.961Z"
-  },
-  {
-   "n": 3,
-   "kind": "reading",
-   "title": "Abraham",
-   "url": "https://churchofgod.wiki/en/Abraham",
-   "result": null,
-   "at": "2026-10-13T08:41:15.843Z"
-  },
-  {
-   "n": 4,
-   "kind": "reading",
-   "title": "Baptism",
-   "url": "https://churchofgod.wiki/en/Baptism",
-   "result": null,
-   "at": "2026-10-13T08:42:23.714Z"
-  },
-  {
-   "n": 5,
-   "kind": "reading",
-   "title": "God the Mother Leads the Way to Heaven",
-   "url": "https://phwmscog.org/beliefs/god-the-mother/god-the-mother-leads-the-way-to-heaven/",
-   "result": null,
-   "at": "2026-10-13T08:43:31.567Z"
-  },
-  {
-   "n": 6,
-   "kind": "reading",
-   "title": "Melchizedek",
-   "url": "https://churchofgod.wiki/en/Melchizedek",
-   "result": null,
-   "at": "2026-10-13T08:44:40.445Z"
-  },
-  {
-   "n": 7,
-   "kind": "reading",
-   "title": "The Church of God in Asia",
-   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Asia",
-   "result": null,
-   "at": "2026-10-13T08:45:58.241Z"
-  }
- ],
+ "detail": "Today's Content did not open",
+ "githubRunId": "38376833321",
+ "items": [],
  "pcNotice": false,
- "visibility": "visible",
- "durationS": 509
+ "durationS": 77
 }
