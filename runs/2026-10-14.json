@@ -3,79 +3,47 @@
  "runner": "cloud",
  "mode": "run",
  "status": "stopped",
- "attempts": 1,
- "startedAt": "2026-10-14T08:30:58.059Z",
- "finishedAt": "2026-10-14T08:37:32.088Z",
+ "attempts": 2,
+ "startedAt": "2026-10-14T09:26:03.866Z",
+ "finishedAt": "2026-10-14T09:28:56.287Z",
  "counts": {
-  "readings": 5,
-  "videos": 2,
+  "readings": 2,
+  "videos": 1,
   "liked": 0
  },
- "itemsDone": 7,
+ "itemsDone": 3,
  "attendanceSaved": false,
  "attendanceConfirmed": null,
  "attendanceText": null,
- "detail": "locator.click: Timeout 10000ms exceeded.",
- "githubRunId": "38535567919",
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "38542227659",
  "items": [
   {
-   "n": 1,
+   "n": 8,
    "kind": "reading",
-   "title": "What Does the Bible Teach Us About the Soul? The Soul Exists",
-   "url": "https://ahnsahnghong.com/en/teaching/what-is-soul-in-bible/",
+   "title": "Heavenly Mother and the Heavenly Wedding Banquet",
+   "url": "https://ghanawmscog.org/beliefs/god-the-mother/heavenly-mother-and-the-heavenly-wedding-banquet/",
    "result": null,
-   "at": "2026-10-14T08:32:19.125Z"
+   "at": "2026-10-14T09:27:24.322Z"
   },
   {
-   "n": 2,
+   "n": 9,
+   "kind": "reading",
+   "title": "Judges",
+   "url": "https://churchofgod.wiki/en/Judges",
+   "result": null,
+   "at": "2026-10-14T09:28:34.205Z"
+  },
+  {
+   "n": 10,
    "kind": "video",
-   "title": "WMSCOG Shorts | What Is the Weight of My Faith? | Christ Ahnsahnghong",
-   "url": "https://www.youtube.com/watch?v=-l7RDb2KotE",
+   "title": "ASEZ Forum Lehman College 〔 World Mission Society Church of God 〕",
+   "url": "https://www.youtube.com/watch?v=bKaAt_Gro2M",
    "result": "Like skipped (cloud)",
-   "at": "2026-10-14T08:32:27.469Z"
-  },
-  {
-   "n": 3,
-   "kind": "video",
-   "title": "WMSCOG Shorts | Mother Gives Life to All Creation | God the Mother",
-   "url": "https://www.youtube.com/watch?v=vjgUs2jgrqg",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-14T08:32:35.318Z"
-  },
-  {
-   "n": 4,
-   "kind": "reading",
-   "title": "Jehoshaphat",
-   "url": "https://churchofgod.wiki/en/Jehoshaphat",
-   "result": null,
-   "at": "2026-10-14T08:33:45.241Z"
-  },
-  {
-   "n": 5,
-   "kind": "reading",
-   "title": "Christ Ahnsahnghong Fulfills the Prophecy of Elijah by Testifying About the Savior to Come After Him",
-   "url": "https://ahnsahnghong.com/en/teaching/ahnsahnghong-elijah/",
-   "result": null,
-   "at": "2026-10-14T08:34:54.143Z"
-  },
-  {
-   "n": 6,
-   "kind": "reading",
-   "title": "The Church of God in Douala, Cameroon",
-   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Douala,_Cameroon",
-   "result": null,
-   "at": "2026-10-14T08:36:03.044Z"
-  },
-  {
-   "n": 7,
-   "kind": "reading",
-   "title": "The New Name on a White Stone: The New Name of Jesus",
-   "url": "https://churchofgod.wiki/en/The_New_Name_on_a_White_Stone:_The_New_Name_of_Jesus",
-   "result": null,
-   "at": "2026-10-14T08:37:20.890Z"
+   "at": "2026-10-14T09:28:42.093Z"
   }
  ],
  "pcNotice": false,
  "visibility": "visible",
- "durationS": 394
+ "durationS": 172
 }
