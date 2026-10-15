@@ -3,79 +3,47 @@
  "runner": "cloud",
  "mode": "run",
  "status": "stopped",
- "attempts": 1,
- "startedAt": "2026-10-15T08:31:23.349Z",
- "finishedAt": "2026-10-15T08:37:08.621Z",
+ "attempts": 2,
+ "startedAt": "2026-10-15T09:26:34.134Z",
+ "finishedAt": "2026-10-15T09:30:41.366Z",
  "counts": {
-  "readings": 4,
-  "videos": 3,
+  "readings": 3,
+  "videos": 0,
   "liked": 0
  },
- "itemsDone": 7,
+ "itemsDone": 3,
  "attendanceSaved": false,
  "attendanceConfirmed": null,
  "attendanceText": null,
  "detail": "locator.click: Timeout 10000ms exceeded.",
- "githubRunId": "38706191507",
+ "githubRunId": "38712875579",
  "items": [
   {
-   "n": 1,
+   "n": 8,
    "kind": "reading",
-   "title": "Mother’s Teaching No. 2",
-   "url": "https://jerusalemmother.com/en/word/teachings-of-mother-2/",
+   "title": "WMSCOG Consoles Senior Citizens With the Love of Heavenly Mother",
+   "url": "https://phwmscog.org/activities/neighbors-love/wmscog-consoles-senior-citizens/",
    "result": null,
-   "at": "2026-10-15T08:32:50.086Z"
+   "at": "2026-10-15T09:27:55.101Z"
   },
   {
-   "n": 2,
-   "kind": "video",
-   "title": "If we have God the Father, then why don’t we have God the Mother? | Church of God",
-   "url": "https://www.youtube.com/watch?v=t-URxbuj7Oc",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-15T08:32:58.671Z"
-  },
-  {
-   "n": 3,
-   "kind": "video",
-   "title": "God the Mother, the Truth of the Bible | WMSCOG",
-   "url": "https://www.youtube.com/watch?v=VrAqY2bknDE",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-15T08:33:07.023Z"
-  },
-  {
-   "n": 4,
+   "n": 9,
    "kind": "reading",
-   "title": "Church History and the Church of God: Abolition and Restoration of the Truth of the New Covenant",
-   "url": "https://ahnsahnghong.com/en/church-of-god/church-history/",
+   "title": "The Sacred Assemblies of the Passover, the Feast of Unleavened Bread, and the Day of Resurrection 2024",
+   "url": "https://watv.org/passover-2024/",
    "result": null,
-   "at": "2026-10-15T08:34:16.971Z"
+   "at": "2026-10-15T09:29:07.079Z"
   },
   {
-   "n": 5,
-   "kind": "video",
-   "title": "How to Share True Love | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
-   "url": "https://www.youtube.com/watch?v=JffokeU5cBA",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-15T08:34:25.268Z"
-  },
-  {
-   "n": 6,
+   "n": 10,
    "kind": "reading",
-   "title": "The No More GPGP Project (Reducing Plastic Use)",
-   "url": "https://churchofgod.wiki/en/The_No_More_GPGP_Project_(Reducing_Plastic_Use)",
+   "title": "Obadiah",
+   "url": "https://churchofgod.wiki/en/Obadiah",
    "result": null,
-   "at": "2026-10-15T08:35:36.184Z"
-  },
-  {
-   "n": 7,
-   "kind": "reading",
-   "title": "Heavenly Mother, The Decisive Factor",
-   "url": "https://ghanawmscog.org/beliefs/heavenly-mother-the-decisive-factor/",
-   "result": null,
-   "at": "2026-10-15T08:36:57.222Z"
+   "at": "2026-10-15T09:30:26.956Z"
   }
  ],
  "pcNotice": false,
  "visibility": "visible",
- "durationS": 345
+ "durationS": 247
 }
