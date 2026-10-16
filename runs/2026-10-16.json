@@ -3,79 +3,47 @@
  "runner": "cloud",
  "mode": "run",
  "status": "stopped",
- "attempts": 1,
- "startedAt": "2026-10-16T08:30:07.083Z",
- "finishedAt": "2026-10-16T08:36:48.765Z",
+ "attempts": 2,
+ "startedAt": "2026-10-16T09:24:50.383Z",
+ "finishedAt": "2026-10-16T09:27:52.644Z",
  "counts": {
-  "readings": 5,
-  "videos": 2,
+  "readings": 2,
+  "videos": 1,
   "liked": 0
  },
- "itemsDone": 7,
+ "itemsDone": 3,
  "attendanceSaved": false,
  "attendanceConfirmed": null,
  "attendanceText": null,
- "detail": "locator.click: Timeout 10000ms exceeded.",
- "githubRunId": "38874029242",
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "38880224889",
  "items": [
   {
-   "n": 1,
+   "n": 8,
+   "kind": "reading",
+   "title": "Now That I’ve Met Heavenly Father and Mother, I’m Happier Than Anyone Else",
+   "url": "https://jerusalemmother.com/en/story/true-happiness/",
+   "result": null,
+   "at": "2026-10-16T09:26:18.993Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Circumcision",
+   "url": "https://churchofgod.wiki/en/Circumcision",
+   "result": null,
+   "at": "2026-10-16T09:27:29.911Z"
+  },
+  {
+   "n": 10,
    "kind": "video",
-   "title": "Great Is Your Reward in Heaven | Sermon of the Month | God the Mother",
-   "url": "https://www.youtube.com/watch?v=t8rbnhfikLc",
+   "title": "(Teachings of Mother) No. 5 | WMSCOG, Church of God, God the Mother",
+   "url": "https://www.youtube.com/watch?v=Yz9YpOox_oA",
    "result": "Like skipped (cloud)",
-   "at": "2026-10-16T08:30:32.025Z"
-  },
-  {
-   "n": 2,
-   "kind": "reading",
-   "title": "Second Coming Christ Restores the New Covenant",
-   "url": "https://ahnsahnghong.com/en/christ/second-coming-jesus-restored-new-covenant/",
-   "result": null,
-   "at": "2026-10-16T08:31:42.658Z"
-  },
-  {
-   "n": 3,
-   "kind": "reading",
-   "title": "New Jerusalem Temple in Shiheung, Korea",
-   "url": "https://churchofgod.wiki/en/New_Jerusalem_Temple_in_Shiheung,_Korea",
-   "result": null,
-   "at": "2026-10-16T08:32:53.597Z"
-  },
-  {
-   "n": 4,
-   "kind": "video",
-   "title": "[Christ Ahnsahnghong] Chapter 19 Our Body Is the Prison of Our Soul",
-   "url": "https://www.youtube.com/watch?v=t3Hpoq05Ay4",
-   "result": "Like skipped (cloud)",
-   "at": "2026-10-16T08:33:01.554Z"
-  },
-  {
-   "n": 5,
-   "kind": "reading",
-   "title": "The Church of God Established by Christ Ahnsahnghong",
-   "url": "https://ahnsahnghong.com/en/church-of-god/church-of-god-established-by-ahnsahnghong/",
-   "result": null,
-   "at": "2026-10-16T08:34:10.480Z"
-  },
-  {
-   "n": 6,
-   "kind": "reading",
-   "title": "The Spirit of a Son and the Spirit of a Slave",
-   "url": "https://jerusalemmother.com/en/word/spirit-of-sonship/",
-   "result": null,
-   "at": "2026-10-16T08:35:19.423Z"
-  },
-  {
-   "n": 7,
-   "kind": "reading",
-   "title": "Judah (Son of Jacob)",
-   "url": "https://churchofgod.wiki/en/Judah_(Son_of_Jacob)",
-   "result": null,
-   "at": "2026-10-16T08:36:37.276Z"
+   "at": "2026-10-16T09:27:38.295Z"
   }
  ],
  "pcNotice": false,
  "visibility": "visible",
- "durationS": 402
+ "durationS": 182
 }
