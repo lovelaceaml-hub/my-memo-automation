@@ -1,0 +1,105 @@
+{
+ "date": "2026-10-17",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-10-17T08:25:48.024Z",
+ "finishedAt": "2026-10-17T08:35:01.816Z",
+ "counts": {
+  "readings": 7,
+  "videos": 3,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "locator.click: Timeout 10000ms exceeded.",
+ "githubRunId": "39017297981",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "Jerusalem Mother",
+   "url": "https://ugandawmscog.org/beliefs/god-the-mother/jerusalem-mother/",
+   "result": null,
+   "at": "2026-10-17T08:27:13.391Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Mother’s Teaching No. 12",
+   "url": "https://jerusalemmother.com/en/word/teachings-of-mother-12/",
+   "result": null,
+   "at": "2026-10-17T08:28:23.274Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "(Teachings of Mother) No. 8 | WMSCOG, Church of God, God the Mother",
+   "url": "https://www.youtube.com/watch?v=XJpQJSzIfY4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-10-17T08:28:31.203Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Cross",
+   "url": "https://churchofgod.wiki/en/Cross",
+   "result": null,
+   "at": "2026-10-17T08:29:41.087Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "ASEZ WAO Korean Language Course Completion Ceremony with the Embassy of Uzbekistan in Korea",
+   "url": "https://www.youtube.com/watch?v=bQPS7TKc0AA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-10-17T08:29:49.201Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "The Church of God in Lisbon, Portugal",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Lisbon,_Portugal",
+   "result": null,
+   "at": "2026-10-17T08:30:58.109Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "[Christ Ahnsahnghong | Sermon] As Numerous as the Stars in the Sky and as the Sand on the Seashore",
+   "url": "https://www.youtube.com/watch?v=8YP-STXksYA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-10-17T08:31:06.113Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "Paul",
+   "url": "https://churchofgod.wiki/en/Paul",
+   "result": null,
+   "at": "2026-10-17T08:32:16.264Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "The New Jerusalem Imae Temple",
+   "url": "https://churchofgod.wiki/en/The_New_Jerusalem_Imae_Temple",
+   "result": null,
+   "at": "2026-10-17T08:33:25.226Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "The Work of Jesus During Passion Week: The Last Passover & the Sacrifice on the Cross",
+   "url": "https://ahnsahnghong.com/en/christ/last-passover-and-crucifixion/",
+   "result": null,
+   "at": "2026-10-17T08:34:46.051Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 554
+}
