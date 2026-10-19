@@ -35,6 +35,7 @@
     stayTimer: '#g_stayTimerText',
     stayTimerDoneClass: 'complete',
     iframeBack: '.iframe-back-btn',
+    iframeLayer: '#iframeLayer', // the reading window; it covers Refresh until it is closed
     // Video
     videoThumb: '.video-thumb',
     videoThumbImg: '.video-thumb img',
@@ -45,6 +46,11 @@
     contentClose: '.modal-header .modal-close-btn',
     back: '.btnBack',
     saveAttendance: '#btnOnlineAct',
+    // "Purpose of Online Mission": a full-page sheet My Memo lays over the attendance page until
+    // its own Close is pressed once (that sets the cookie onlinePurposeView_v1). A fresh browser
+    // (every cloud run) sees it, and it covers Save (found 2026-10-18 in the cloud runs' pages).
+    purposePage: '.page-purpose',
+    purposeClose: '.page-purpose .purpose-close',
     attendanceOk: '.uk-modal-close.uk-button-primary',
     openDialog: '.uk-modal.uk-open',
     dialogContent: '.uk-modal-content',
@@ -69,6 +75,9 @@
   const WORDS = {
     allDone: /completed all today.s missions/i,
     popupOk: /^ok$/i,
+    // My Memo's answer to "Save to Online Mission Attendance": "Saved"; anything else ("Save
+    // failed", "You cannot select a past date or time.") is not a save.
+    attendanceSaved: /^saved\.?$/i,
     liked: /liked|Like clicked/,
   };
 
@@ -80,6 +89,14 @@
     return url;
   }
 
+  // Is the day's list finished, judged from Today's Content as it opens? My Memo opens on the first
+  // unfinished item; only when all 10 are done does it open on a finished one (01/10, Completed
+  // greyed, Refresh still shown, no "completed all" text; mapped 2026-10-18 from the cloud runs'
+  // pages). Only valid on a fresh open: mid-run a finished item just waits for Refresh.
+  function finishedOnOpen({ allDone, isDone }) {
+    return !!(allDone || isDone);
+  }
+
   // "6 readings, 4 videos, 4 liked"
   function countsText(c) {
     if (!c) return 'all items';
@@ -88,5 +105,5 @@
     return parts.join(', ');
   }
 
-  return { PATHS, SEL, LOGIN, WORDS, itemUrl, countsText, ITEMS_PER_DAY: 10 };
+  return { PATHS, SEL, LOGIN, WORDS, itemUrl, countsText, finishedOnOpen, ITEMS_PER_DAY: 10 };
 });

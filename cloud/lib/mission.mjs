@@ -10,7 +10,7 @@
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { PATHS, SEL, LOGIN, WORDS, itemUrl } = require('../../extension/shared/mission-selectors.js');
+const { PATHS, SEL, LOGIN, WORDS, itemUrl, finishedOnOpen } = require('../../extension/shared/mission-selectors.js');
 
 export class Stop extends Error {
   constructor(status, detail) {
@@ -69,17 +69,22 @@ function pageState({ SEL: S, allDone }) {
     completeEnabled: !!(btn && !btn.disabled),
     allDone: new RegExp(allDone.source, allDone.flags).test(document.body ? document.body.innerText : ''),
     timerDone: !!(timer && timer.classList.contains(S.stayTimerDoneClass)),
+    readingOpen: shown($(S.iframeLayer)),
     item,
   };
 }
 
 // "Mission N completed" reward pop-ups: press their Ok (the same rule as the extension).
+// Returns what the pop-up said (short), or false when there was none.
 function pressOk({ ok }) {
   const re = new RegExp(ok.source, ok.flags);
   const b = [...document.querySelectorAll('button, a, [role="button"]')]
     .find((x) => x.offsetParent !== null && re.test(x.textContent.trim()));
-  if (b) { b.click(); return true; }
-  return false;
+  if (!b) return false;
+  const box = b.closest('.uk-modal-dialog, .uk-modal, [role="dialog"], .popup') || b.parentElement;
+  const said = String((box && box.innerText) || '').replace(/\s+/g, ' ').replace(/\s*ok\s*$/i, '').trim().slice(0, 120);
+  b.click();
+  return said || 'Ok';
 }
 
 // Marks the WATV ID, password and Common Key boxes of the visible sign-in form (in that order
@@ -247,12 +252,25 @@ export class MissionRunner {
     for (let attempt = 1; attempt <= 4; attempt++) {
       const stage = await this.visible(SEL.stageCurrent, 20000);
       if (!stage) throw new Stop('stopped', "today's stage was not found on the Stage Map");
+      // A pop-up left open (such as the bonus box on every 7th stage: once an item of the day is
+      // done, clicking the stage opens the box and My Memo says "Congratulations! You earned 5
+      // bonus points!") covers the stage, so every later click would land on it (2026-10-13).
+      const said = await this.pressOk();
+      if (said) { this.lastPopup = said; this.log(`pop-up on the Stage Map closed with its Ok: ${said}`); await sleep(1000); }
       st = await this.state();
       if (!st.sliderShown) await stage.click({ timeout: 10000 }).catch(() => {});
-      st = await waitFor(async () => { const s = await this.state(); return s.slide || s.allDone ? s : null; }, 8000);
+      st = await waitFor(async () => {
+        const p = await this.pressOk();
+        if (p) { this.lastPopup = p; this.log(`pop-up on the Stage Map closed with its Ok: ${p}`); }
+        const s = await this.state();
+        return s.slide || s.allDone ? s : null;
+      }, 8000);
       if (st) break;
     }
-    if (!st) throw new Stop('stopped', "Today's Content did not open");
+    if (!st) throw new Stop('stopped', `Today's Content did not open${this.lastPopup ? ` (My Memo said: ${this.lastPopup})` : ''}`);
+    // The item's Completed button is drawn a moment after its slide; read the state again then.
+    await sleep(1500);
+    st = await this.state();
     this.visibility = st.visibility;
     return st;
   }
@@ -273,14 +291,27 @@ export class MissionRunner {
       throw new Stop('stopped', `item ${n}: the reading timer did not finish (page ${st.visibility || 'unknown'})`);
     }
     await sleep(1500);
-    const back = await this.visible(SEL.iframeBack);
-    if (back) await back.click({ timeout: 10000 }).catch(() => {});
-    await sleep(1500);
+    await this.closeReading(n);
     // Readings mark themselves done once the timer finishes; Completed is only a fallback.
     const st = await this.state();
     if (!st.isDone && st.completeEnabled) await this.page.locator(vis(SEL.completeBtn)).first().click({ timeout: 10000 });
     this.counts.readings++;
     return null;
+  }
+
+  // Close the reading window with its own "← Close". My Memo's "Mission 7 completed / Score x2"
+  // and "Mission 10 completed" pop-ups come up over it as the timer ends, so press their Ok first;
+  // a window left open covers Refresh (2026-10-12 to 16: "locator.click: Timeout" after item 7).
+  async closeReading(n) {
+    await waitFor(() => this.pressOk(), 2000, 300);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await this.pressOk();
+      if (!(await this.state()).readingOpen) return;
+      const back = await this.visible(SEL.iframeBack);
+      if (back) await back.click({ timeout: 3000 }).catch(() => {});
+      if (await waitFor(async () => !(await this.state()).readingOpen, 3000, 300)) return;
+    }
+    throw new Stop('stopped', `item ${n}: the reading window did not close`);
   }
 
   async doVideo() {
@@ -329,6 +360,7 @@ export class MissionRunner {
       await this.pressOk();
       st = await this.state();
       if (n >= 10 || st.allDone) return;
+      if (st.readingOpen) await this.closeReading(n);
       let moved = null;
       for (let attempt = 0; attempt < 2 && !moved; attempt++) {
         if (!(await this.state()).isDone) break;
@@ -346,6 +378,7 @@ export class MissionRunner {
     await waitFor(() => this.pressOk(), 5000);
     await sleep(1000);
     await this.pressOk();
+    if ((await this.state().catch(() => ({}))).readingOpen) await this.closeReading(10);
     const close = await this.visible(SEL.contentClose);
     if (close) { await close.click({ timeout: 10000 }).catch(() => {}); await sleep(1200); }
     const back = await this.visible(SEL.back);
@@ -363,6 +396,7 @@ export class MissionRunner {
   async saveAttendance() {
     const save = await this.visible(SEL.saveAttendance, 15000);
     if (!save) throw new Stop('stopped', 'attendance not saved ("Save to Online Mission Attendance" was not found)');
+    await this.closePurpose();
     const before = this.dialogs.length;
     this.acceptConfirm = true;
     let text = '';
@@ -386,12 +420,29 @@ export class MissionRunner {
     } finally {
       this.acceptConfirm = false;
     }
+    // Only My Memo's "Saved" is a save; "Save failed" or a date refusal is not.
+    if (!WORDS.attendanceSaved.test(text.trim())) throw new Stop('stopped', `attendance not saved: My Memo said "${text || 'nothing'}"`);
     let confirmed = null;
     if (SEL.attendanceSavedMarker) {
       await this.page.goto(this.url(PATHS.attendance), { waitUntil: 'domcontentloaded', timeout: 45000 });
       confirmed = !!(await this.visible(SEL.attendanceSavedMarker, 10000));
     }
     return { text: text || null, confirmed };
+  }
+
+  // The "Purpose of Online Mission" sheet over the attendance page: closed with its own Close, as a
+  // person does once (My Memo then remembers it in a cookie). Until then it covers Save.
+  async closePurpose() {
+    const open = () => this.page.evaluate((S) => {
+      const el = document.querySelector(S);
+      return !!(el && getComputedStyle(el).display !== 'none' && el.getClientRects().length);
+    }, SEL.purposePage).catch(() => false);
+    for (let attempt = 0; attempt < 3 && (await open()); attempt++) {
+      const close = await this.visible(SEL.purposeClose);
+      if (close) await close.click({ timeout: 5000 }).catch(() => {});
+      if (await waitFor(async () => !(await open()), 3000, 300)) { this.log('"Purpose of Online Mission" closed with its own Close'); return; }
+    }
+    if (await open()) throw new Stop('stopped', 'attendance not saved (the "Purpose of Online Mission" page would not close)');
   }
 
   // ---- probe (read only) --------------------------------------------------------------------------

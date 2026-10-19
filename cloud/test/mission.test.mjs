@@ -52,7 +52,10 @@ test('run: 10 items in order, the real timer, reply not heart, attendance saved 
     assert.match(v.url, /\/yt\?v=vid00000003$/); // the window My Memo opened
     assert.equal(rec.items.find((i) => i.n === 1).url, 'https://watv.org/synthetic/reading-1');
     assert.equal(rec.attendanceSaved, true);
-    assert.equal(rec.attendanceText, 'Saved.');
+    assert.equal(rec.attendanceText, 'Saved');
+    // The real pages' traps (2026-10-12 to 17): the Mission 7 and 10 pop-ups over the reading window,
+    // and the "Purpose of Online Mission" sheet over Save in a fresh browser.
+    assert.match(logs.join('\n'), /"Purpose of Online Mission" closed with its own Close/);
     assert.equal(rec.attendanceConfirmed, null); // the saved marker is not mapped yet
     assert.equal(rec.visibility, 'visible'); // the browser's own state; nothing overridden
     assert.equal(rec.pcNotice, true);
@@ -85,14 +88,52 @@ test('catch-up: an already saved day is a no-op with no sign-in', { skip, timeou
   }
 });
 
-test('items already done (by hand): attendance is saved, status already-done', { skip, timeout: 120000 }, async () => {
+test('items already done (by hand): opens on finished item 1, no Refresh, attendance saved, status already-done', { skip, timeout: 120000 }, async () => {
   const site = await startSite({ done: 10 });
   try {
-    const { code, rec } = await go(site);
-    assert.equal(code, 0);
+    const { code, rec, logs } = await go(site);
+    assert.equal(code, 0, logs.join('\n'));
     assert.equal(rec.status, 'already-done');
     assert.equal(rec.attendanceSaved, true);
     assert.equal(site.state.attended, true);
+    assert.equal(site.state.finishedRefreshes, 0); // the 2026-10-12 catch-up pressed Refresh here and stopped
+  } finally {
+    await site.close();
+  }
+});
+
+test('catch-up after a cut-short first run on a bonus-box day: carries on, keeps the first run\'s items, saves', { skip, timeout: 180000 }, async () => {
+  const site = await startSite({ timerMs: 200, stuck: 8, giftbox: true });
+  try {
+    const first = await go(site);
+    assert.equal(first.code, 1);
+    assert.equal(first.rec.status, 'stopped');
+    assert.match(first.rec.detail, /item 8 was not marked done/);
+    assert.equal(first.rec.itemsDone, 7);
+    const second = await go(site, { OUT_DIR: path.join(first.out, 'second'), MM_RUNS_DIR: first.env.MM_RUNS_DIR });
+    assert.equal(second.code, 0, second.logs.join('\n'));
+    assert.equal(second.rec.status, 'saved');
+    assert.equal(second.rec.attempts, 2);
+    assert.match(second.logs.join('\n'), /Congratulations/); // the bonus box opened by the stage click, its Ok pressed
+    assert.equal(site.state.boxOpened, true);
+    assert.deepEqual(second.rec.items.map((i) => i.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.deepEqual(second.rec.counts, { readings: 6, videos: 4, liked: 0 });
+    assert.equal(second.rec.itemsDone, 10);
+    assert.deepEqual([site.state.done, site.state.attended, site.state.swaps], [10, true, 0]);
+  } finally {
+    await site.close();
+  }
+});
+
+test('My Memo answers "Save failed": not saved, red, says what My Memo said', { skip, timeout: 120000 }, async () => {
+  const site = await startSite({ done: 10, saveFails: true });
+  try {
+    const { code, rec } = await go(site);
+    assert.equal(code, 1);
+    assert.equal(rec.status, 'stopped');
+    assert.equal(rec.attendanceSaved, false);
+    assert.match(rec.detail, /attendance not saved: My Memo said "Save failed"/);
+    assert.equal(site.state.attendTries, 1);
   } finally {
     await site.close();
   }

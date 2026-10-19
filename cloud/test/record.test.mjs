@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import {
-  churchDate, churchHour, rfc3339, decide, newRecord, succeeded, beatOf, writeRecord, readRecord, recordFile,
+  churchDate, churchHour, rfc3339, decide, newRecord, succeeded, beatOf, writeRecord, readRecord, recordFile, mergeItems,
 } from '../lib/record.mjs';
 import { payload, beat } from '../beat.mjs';
 import { setup, push } from '../runs-branch.mjs';
@@ -105,4 +105,14 @@ test('mm-runs branch: created as an orphan the first night, appended after, surv
   assert.deepEqual(g(remote, 'ls-tree', '-r', '--name-only', 'mm-runs').split('\n').sort(),
     ['README.md', 'runs/2026-10-07.json', 'runs/2026-10-08.json', 'runs/2026-10-08.probe.json']);
   assert.equal(push('mm-runs', { cwd: work2, log: quiet }), false); // nothing new
+});
+
+test('a catch-up keeps the first run\'s items; counts follow the items', () => {
+  const it = (n, kind) => ({ n, kind, title: `t${n}` });
+  const first = { mode: 'run', items: [1, 2, 3].map((n) => it(n, n === 3 ? 'video' : 'reading')), counts: { readings: 2, videos: 1, liked: 1 } };
+  const m = mergeItems(first, [it(4, 'reading'), it(3, 'video')], 0);
+  assert.deepEqual(m.items.map((i) => i.n), [1, 2, 3, 4]);
+  assert.deepEqual(m.counts, { readings: 3, videos: 1, liked: 1 });
+  assert.deepEqual(mergeItems(null, [it(1, 'video')], 1).counts, { readings: 0, videos: 1, liked: 1 });
+  assert.deepEqual(mergeItems({ mode: 'probe', items: [it(1, 'reading')] }, []).items, []);
 });

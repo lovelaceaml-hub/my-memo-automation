@@ -14,7 +14,7 @@
 (() => {
   if (window.top !== window || !window.MMH || !MMH.panel || !self.MMH_MISSION) return;
   const { $, $$, sleep, waitFor, visible, send, today } = MMH;
-  const { PATHS, SEL, WORDS, itemUrl, countsText } = self.MMH_MISSION;
+  const { PATHS, SEL, WORDS, itemUrl, countsText, finishedOnOpen } = self.MMH_MISSION;
   const ui = MMH.panel.mission;
   const AUTORUN = '#mmh-autorun';
   const path = location.pathname;
@@ -73,6 +73,12 @@
         report({ state: 'stopped', detail: 'attendance not saved ("Save to Online Mission Attendance" was not found)', counts });
         return;
       }
+      // The "Purpose of Online Mission" sheet covers Save until its own Close is pressed once.
+      const purpose = $(SEL.purposePage);
+      if (purpose && MMH.shown(purpose)) {
+        const close = $$(SEL.purposeClose).find((b) => MMH.shown(b));
+        if (close) { close.click(); await sleep(500); ui.log('"Purpose of Online Mission" closed'); }
+      }
       save.click();
       const ok = await waitFor(() => visible(SEL.attendanceOk), 10000);
       const said = ok ? (MMH.dialogText() || ok.textContent || '').trim().slice(0, 200) : '';
@@ -82,6 +88,12 @@
         return;
       }
       ok.click();
+      // Only My Memo's "Saved" is a save; "Save failed" or a date refusal is not.
+      if (!WORDS.attendanceSaved.test(said)) {
+        ui.log(`Attendance not saved. My Memo said: ${said || 'nothing'}`);
+        report({ state: 'stopped', detail: `attendance not saved: My Memo said "${said || 'nothing'}"`, counts });
+        return;
+      }
       ui.log('Online Mission attendance saved ✓' + (said ? ` (My Memo said: ${said})` : ''));
       ui.status('Done for today ✓ Attendance saved.');
       report({ state: 'saved', counts, detail: said || null });
@@ -312,11 +324,13 @@
         const stage = await waitFor(() => visible(SEL.stageCurrent), 20000);
         if (!stage) { ui.log("Auto-run: today's stage was not found."); report({ state: 'stopped', detail: "today's stage was not found on the Stage Map" }); return; }
         if (!onTodaysContent()) stage.click();
-        ready = await waitFor(() => activeSlide() || allDone(), 8000);
+        ready = await waitFor(() => { dismissPopups(); return activeSlide() || allDone(); }, 8000);
       }
       if (!ready) { ui.log("Auto-run: Today's Content did not open."); report({ state: 'stopped', detail: "Today's Content did not open" }); return; }
-      if (allDone()) {
-        // Items already done (by the cloud run, or by hand). If the companion already has today
+      await sleep(1500); // the first item's Completed button is drawn a moment after the slide
+      if (finishedOnOpen({ allDone: allDone(), isDone: isDone() })) {
+        // Items already done (by the cloud run, or by hand). My Memo then opens on finished item 1
+        // (Refresh would never move past it, the 3 AM stop of 2026-10-12 to 18). If the companion already has today
         // as saved, stop here; otherwise save attendance now, as Anthony would.
         const c = await send({ type: 'panel:status' });
         const m = c && c.status && c.status.mission;

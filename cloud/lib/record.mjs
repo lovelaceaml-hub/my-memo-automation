@@ -94,6 +94,23 @@ export function newRecord({ date, mode, existing = null, now = new Date(), runId
   };
 }
 
+// The night's items so far: a catch-up run starts where the first run stopped, so its record keeps
+// the items the first run did (2026-10-14 to 16 lost items 1-7 that way). Counts follow the items.
+export function mergeItems(existing, items = [], liked = 0) {
+  const prior = existing && existing.mode === 'run' && Array.isArray(existing.items) ? existing.items : [];
+  const now = new Set(items.map((i) => i.n));
+  const all = [...prior.filter((i) => !now.has(i.n)), ...items].sort((a, b) => a.n - b.n);
+  const priorLiked = (existing && existing.mode === 'run' && existing.counts && existing.counts.liked) || 0;
+  return {
+    items: all,
+    counts: {
+      readings: all.filter((i) => i.kind === 'reading').length,
+      videos: all.filter((i) => i.kind === 'video').length,
+      liked: priorLiked + liked,
+    },
+  };
+}
+
 export function succeeded(rec) {
   if (!rec) return false;
   if (rec.mode === 'probe') return rec.status === 'probe-ok';

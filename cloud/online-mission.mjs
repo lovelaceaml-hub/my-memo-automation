@@ -18,12 +18,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { MissionRunner, Stop } from './lib/mission.mjs';
 import {
-  TZ, churchDate, churchHour, readRecord, writeRecord, decide, newRecord, succeeded, beatOf,
+  TZ, churchDate, churchHour, readRecord, writeRecord, decide, newRecord, succeeded, beatOf, mergeItems,
 } from './lib/record.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const { finishedOnOpen } = createRequire(import.meta.url)('../extension/shared/mission-selectors.js');
 
 export function baseUrl(env = process.env) {
   const b = env.MM_BASE_URL;
@@ -104,11 +106,12 @@ export async function main({ env = process.env, launch = null, now = () => new D
       rec.status = 'probe-ok';
       rec.detail = `signed in, Stage Map read (item ${st.allDone ? 'all done' : st.num}, page ${st.visibility})`;
     } else {
-      const alreadyDone = st.allDone;
-      if (!alreadyDone) await runner.runItems();
-      rec.items = runner.items;
-      rec.counts = runner.counts;
-      rec.itemsDone = runner.items.length;
+      // All 10 done already (by an earlier run tonight, or by hand): My Memo opens on a finished item.
+      const alreadyDone = finishedOnOpen(st);
+      if (alreadyDone) log('all of today\'s items are already done; saving attendance');
+      else await runner.runItems();
+      Object.assign(rec, mergeItems(existing, runner.items, runner.counts.liked));
+      rec.itemsDone = rec.items.length;
       await runner.leaveToday();
       const saved = await runner.saveAttendance();
       rec.attendanceSaved = true;
@@ -121,7 +124,7 @@ export async function main({ env = process.env, launch = null, now = () => new D
     const stop = e instanceof Stop ? e : new Stop('stopped', e.message.split('\n')[0].slice(0, 200));
     rec.status = stop.status;
     rec.detail = stop.detail;
-    if (runner) { rec.items = runner.items; rec.counts = runner.counts; rec.itemsDone = runner.items.length; }
+    if (runner) { Object.assign(rec, mergeItems(existing, runner.items, runner.counts.liked)); rec.itemsDone = rec.items.length; }
     if (runner && runner.loginMap && mode === 'probe') rec.loginForm = runner.loginMap;
     const onLogin = page && /\/login\.wmc/.test(page.url());
     await shot('failed', { login: onLogin });

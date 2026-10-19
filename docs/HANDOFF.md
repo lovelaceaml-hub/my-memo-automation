@@ -1,6 +1,6 @@
 # Handoff: My Memo Helper
 
-Updated 2026-10-18.
+Updated 2026-10-19.
 
 ## Where things stand
 
@@ -36,7 +36,8 @@ Updated 2026-10-18.
 - **Cloud runner live (2026-10-08).** Secrets `MM_ID`, `MM_PASSWORD`, `MM_COMMON_KEY` and `MM_COMMON_KEY_2` (despite the name, the 6-digit PIN; the workflow passes it as `MM_PIN`, Anthony's choice) are set. My Memo shows its PIN screen (`/chk_personal_pwd.wmc`) right after a fresh sign-in; the runner types the PIN once and stops if it is refused. Sign-in boxes pinned: `#id`, `#pass`, `#common` (number). Hand-started probe 2026-10-08 20:09 UTC: probe-ok. Schedule moved to UTC crons for both PDT and PST (the `timezone` key fired every run about 7 hours late). `MM_SCHEDULE_MODE=run` from the night of 2026-10-08; the Mac launcher moved to 3:00 AM as backup for two nights, then switch it off (the 7 AM watch stays). The Mac reads cloud results with the GitHub CLI's sign-in when there is no `mymemo-github-read` Keychain token.
 
 - **Standing week (2026-10-18, v2.9.1).** At 9 PM the helper fills **today's** memo and presses Completed the same night (Anthony's choice), so it shows on the Church Activity Record right away; yesterday and the day before are completed too if a missed night left them open (`catchUp` jobs: logged, never a question). In order, at most 3: Online Mission (counted from the day's recorded items, even when the attendance save failed), Street Preaching (kept only when My Memo shows preaching by 9 PM; preaching entered after that is not added, the day is locked), Education for Title/Position Holders with "education meeting: Group Education" (Tue, Wed, Thu, Sat) and "other education activity: WM Gathering" (Mon-Fri), and Weekly Worship (Tue, Fri, Sat), which gives its slot to Street Preaching. The 9 PM memo reminder now waits while that submit works on today; an empty day still gets the "nothing on the memo" question. The schedule is `ROUTINE` in `companion/lib/chores.js` (or `routine` in the config). The Church Activity Record (`/worship/activityWrite.wmc?YYYYMMDD=`) is read only and shows a memo only once it is Completed.
-- **Open: the cloud run's attendance save** failed Oct 14 and 16 ("no dialog after Save") and stopped on other nights; the Mac's 3 AM run then cannot move past item 1 because the items are already done. The memo no longer depends on it, but My Memo's Online Mission attendance for those days was not saved.
+- **Online Mission attendance save fixed (2026-10-19, extension 2.9.2).** Causes, from the nightly records and the failed runs' saved pages: (1) the attendance page lays a full-page "Purpose of Online Mission" sheet (`.page-purpose`) over Save until its own Close is pressed once (cookie `onlinePurposeView_v1`); every cloud browser is fresh, so Save was covered every night ("locator.click: Timeout" or "no dialog after Save"); (2) "Mission 7 completed / Score x2" (and "Mission 10 completed") pop up over the reading window as its timer ends, so the window's Close hit the pop-up, the window stayed open and covered Refresh (the first run stopped after item 7 on Oct 13 to 16); (3) with all 10 done, Today's Content opens on finished item 1 (Completed greyed, Refresh shown, no "completed all" text), so a later run pressed Refresh forever ("Refresh did not move past item 1": the cloud catch-up of Oct 12 and the Mac's 3 AM runs); (4) every 7th stage is a bonus box: once an item is done, the stage click opens the box ("Congratulations! You earned 5 bonus points!") and the runner never pressed its Ok (Oct 13 "Today's Content did not open"). Now: the runner closes the sheet with its own Close, presses pop-up Oks before closing a reading and before each stage click, treats a fresh open on a finished item as "all done" and goes straight to Save (cloud and `mission.js`), counts only My Memo's "Saved" as a save, and a catch-up record keeps the first run's items. Proved only on the synthetic site (`cloud/test/`); the first real proof is the next nightly run.
+- **GitHub Actions stopped starting jobs on 2026-10-17 at 2:20 AM**: every run since says "recent account payments have failed or your spending limit needs to be increased". Anthony must fix the billing (GitHub, Settings, Billing and plans) before the cloud run works again; until then the Mac's 3 AM run is the only Online Mission run.
 
 ## How My Memo behaves (learned)
 
@@ -60,7 +61,7 @@ Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's 
 ## How to check it
 
 - `node --test companion/test/*.test.js` (81 tests).
-- `cd cloud && npm ci && xvfb-run -a node --test test/*.test.mjs` (12 tests, 5 of them end to end against the synthetic site in `cloud/test/fixture/site.mjs`).
+- `cd cloud && npm ci && xvfb-run -a node --test test/*.test.mjs` (15 tests, 7 of them end to end against the synthetic site in `cloud/test/fixture/site.mjs`).
 - Offline harness (not in Git; it holds cached personal pages): rebuild `report_day_write_v2.wmc` and its scripts from Chrome Profile 5's cache, serve them with a fake `doServlet.soa`, and inject the content scripts with a stand-in `chrome.runtime`. Used on 2026-09-30; results in the plan's Build log.
 - Live: send `status` in the My Memo chat (or `memo status` as a Note to Self); the reply arrives in My Memo within about 6 minutes (song-ingest reads Signal every 5 minutes).
 
