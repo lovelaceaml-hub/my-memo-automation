@@ -33,6 +33,9 @@ function setup(at) {
   return { h, sent, missions, group, at: at_, missionDone };
 }
 
+// The memo reminder waits while tonight's submit fills today; these tests are about the reminder alone.
+const noAutoSubmit = (h) => { h.settings().chores.autocomplete = { enabled: false }; };
+
 // Oct 3, 2026 is a Saturday; Oct 6 a Tuesday; Oct 2 a Friday; Oct 5 a Monday.
 
 test('Saturday 9 PM: memo, worship, Sabbath School and Church Activity Record in one message', async () => {
@@ -41,7 +44,7 @@ test('Saturday 9 PM: memo, worship, Sabbath School and Church Activity Record in
   await h.tick();
   const msg = sent.find((t) => t.startsWith('[My Memo] Reminders:'));
   assert.ok(msg, sent.join('\n---\n'));
-  assert.match(msg, /No Daily Activity Memo for Sat, Oct 3 yet/);
+  assert.doesNotMatch(msg, /No Daily Activity Memo/); // tonight's submit fills and completes today
   assert.match(msg, /worship attendance .* today's Sabbath services/);
   assert.match(msg, /Sabbath School attendance/);
   assert.match(msg, /Church Activity Record for the last 7 days/);
@@ -71,6 +74,7 @@ test('Saturday 9 PM: memo, worship, Sabbath School and Church Activity Record in
 
 test('the last repeat is at 11:30 PM; repeats pick up again at 6:30 AM', async () => {
   const { h, sent, at, missionDone } = setup(lv('2026-10-06', '21:00'));
+  noAutoSubmit(h); // the memo reminder's own repeats
   missionDone('2026-10-06');
   missionDone('2026-10-07');
   await h.tick(); // Tuesday: memo + Third Day worship
@@ -88,6 +92,7 @@ test('the last repeat is at 11:30 PM; repeats pick up again at 6:30 AM', async (
 
 test('sending the memo ends the memo reminder', async () => {
   const { h, sent, at, missionDone } = setup(lv('2026-10-05', '21:00'));
+  noAutoSubmit(h);
   missionDone('2026-10-05');
   await h.tick();
   assert.equal(sent.length, 1);
@@ -124,7 +129,7 @@ test('Online Mission not done by 7 AM: reopen it and remind every 6 hours until 
   assert.equal(sent.filter((t) => /Online Mission/.test(t) && !/No Daily Activity Memo/.test(t)).length, 2);
 });
 
-test('auto-complete: the day 3 days back (counting today) gets Completed', async () => {
+test('auto-complete: today gets Completed the same night', async () => {
   const { h, sent, missionDone } = setup(lv('2026-09-30', '21:00'));
   missionDone('2026-09-30');
   await h.handleMessage('memo street 12', 'signal', 2); // today's memo, so no memo reminder
@@ -133,36 +138,35 @@ test('auto-complete: the day 3 days back (counting today) gets Completed', async
   let j;
   while ((j = h.claimNext())) jobs.push(j);
   const check = jobs.find((x) => x.kind === 'complete-check');
-  assert.equal(check.date, '2026-09-28');
+  assert.equal(check.date, '2026-09-30');
   assert.equal(check.completeOnly, true);
   await h.jobResult(check.id, { ok: true, completed: true, state: 'completed', lines: ['Street Preaching'] });
-  assert.match(sent.at(-1), /Auto-completed Mon, Sep 28 \(final report for that day\):\n• Street Preaching/);
+  assert.match(sent.at(-1), /Auto-completed Wed, Sep 30 \(final report for that day\):\n• Street Preaching/);
 });
 
 test('auto-complete finds an empty day: ask, and complete it once Anthony fills it in', async () => {
   const { h, sent, at, missionDone } = setup(lv('2026-09-30', '21:00'));
   missionDone('2026-09-30');
-  await h.handleMessage('memo street 12', 'signal', 3);
   await h.tick();
   let j;
   const jobs = [];
   while ((j = h.claimNext())) jobs.push(j);
   const check = jobs.find((x) => x.kind === 'complete-check');
-  for (const x of jobs) if (x !== check) await h.jobResult(x.id, { ok: true, data: { members: [] } });
+  for (const x of jobs) if (x !== check) await h.jobResult(x.id, { ok: true, state: 'empty', data: { members: [] } });
   await h.jobResult(check.id, { ok: true, state: 'empty' });
-  assert.match(sent.at(-1), /nothing on the Daily Activity Memo for Mon, Sep 28 to complete\. Send what you did that day, like: memo 9\/28 street 12/);
+  assert.match(sent.at(-1), /nothing on the Daily Activity Memo for Wed, Sep 30 to complete\. Send what you did that day, like: memo 9\/30 street 12/);
 
   at('2026-09-30', '21:31');
   await h.tick();
-  assert.match(sent.at(-1), /Mon, Sep 28 to complete \(reminder\)/);
+  assert.match(sent.at(-1), /Wed, Sep 30 to complete \(reminder\)/);
 
-  await h.handleMessage('memo 9/28 street 5', 'signal', 4);
+  await h.handleMessage('memo 9/30 street 5', 'signal', 4);
   const fill = h.claimNext();
-  assert.equal(fill.date, '2026-09-28');
+  assert.equal(fill.date, '2026-09-30');
   await h.jobResult(fill.id, { ok: true, lines: ['Street Preaching'] });
   const again = h.claimNext();
   assert.equal(again.kind, 'complete-check');
-  assert.equal(again.date, '2026-09-28');
+  assert.equal(again.date, '2026-09-30');
 });
 
 test("group preaching: the last 3 days are recorded each night", async () => {
@@ -295,12 +299,13 @@ test('auto-submit: the job carries the day\'s Online Mission and the Street Prea
   let j;
   const jobs = [];
   while ((j = h.claimNext())) jobs.push(j);
-  const check = jobs.find((x) => x.kind === 'complete-check');
-  assert.equal(check.date, '2026-10-05');
+  const check = jobs.find((x) => x.kind === 'complete-check' && x.date === '2026-10-05');
+  assert.equal(check.catchUp, true);
   assert.equal(check.autoStreet, true);
   assert.deepEqual(check.online, { youtube: true, like: true, web: true });
   await h.jobResult(check.id, { ok: true, completed: true, state: 'completed', lines: ['Street Preaching', 'Online Mission (watched a video)'] });
   assert.equal(h.d.filled['2026-10-05'], true);
+  assert.equal(jobs.find((x) => x.kind === 'complete-check').date, '2026-10-07'); // today comes first
 });
 
 test('auto-submit: a closed empty day is reported once and its reminders stop', async () => {
@@ -312,10 +317,14 @@ test('auto-submit: a closed empty day is reported once and its reminders stop', 
   const jobs = [];
   while ((j = h.claimNext())) jobs.push(j);
   const check = jobs.find((x) => x.kind === 'complete-check');
-  assert.equal(check.online, null); // no Online Mission recorded for Oct 5
+  const old = jobs.find((x) => x.kind === 'complete-check' && x.date === '2026-10-05');
+  assert.equal(old.online, null); // no Online Mission recorded for Oct 5
+  const before = sent.length;
+  await h.jobResult(old.id, { ok: true, state: 'closed' }); // a catch-up day: logged, never a message
+  assert.equal(sent.length, before);
   await h.jobResult(check.id, { ok: true, state: 'closed' });
-  assert.match(sent.at(-1), /Mon, Oct 5 could not be submitted: My Memo has closed that day/);
-  assert.equal(h.d.skipped['2026-10-05'], true);
+  assert.match(sent.at(-1), /Wed, Oct 7 could not be submitted: My Memo has closed that day/);
+  assert.equal(h.d.skipped['2026-10-07'], true);
   assert.equal(h.chores()['2026-10-07:autocomplete'].status, 'done');
 });
 
@@ -331,7 +340,7 @@ test('after the update, days that were waiting for a message are tried again by 
 
 // Anthony's standing week (2026-10-18). Oct 13, 2026 is a Tuesday; Oct 16 a Friday; Oct 18 a Sunday.
 
-test('standing week: every open day gets the routine; only the oldest is completed', async () => {
+test('standing week: today is completed the same night, open older days are caught up', async () => {
   const { h, sent, missionDone } = setup(lv('2026-10-15', '21:00'));
   missionDone('2026-10-15');
   h.d.filled['2026-10-15'] = true;
@@ -340,21 +349,22 @@ test('standing week: every open day gets the routine; only the oldest is complet
   const jobs = [];
   while ((j = h.claimNext())) jobs.push(j);
   const days = jobs.filter((x) => x.kind === 'complete-check');
-  assert.deepEqual(days.map((x) => [x.date, x.complete, !!x.fillOnly]),
-    [['2026-10-13', true, false], ['2026-10-14', false, true], ['2026-10-15', false, true]]);
+  assert.deepEqual(days.map((x) => [x.date, x.complete, !!x.catchUp]),
+    [['2026-10-15', true, false], ['2026-10-13', true, true], ['2026-10-14', true, true]]);
   // Tuesday: Group Education and WM Gathering under the education box, and Weekly Worship.
-  assert.deepEqual(days[0].routine, { eduCode: 204, edu: { meeting: 'Group Education', other: 'WM Gathering' }, worship: 301 });
+  assert.deepEqual(days[1].routine, { eduCode: 204, edu: { meeting: 'Group Education', other: 'WM Gathering' }, worship: 301 });
   // Wednesday: both education answers, no worship. Thursday the same.
-  assert.deepEqual(days[1].routine, { eduCode: 204, edu: { meeting: 'Group Education', other: 'WM Gathering' }, worship: null });
+  assert.deepEqual(days[2].routine, { eduCode: 204, edu: { meeting: 'Group Education', other: 'WM Gathering' }, worship: null });
   assert.equal(days.every((x) => x.autoStreet), true);
 
-  // A newer day comes back empty: no question to Anthony, the night's chore is not held open.
+  // A catch-up day comes back empty or already done: no question to Anthony.
   const before = sent.length;
   await h.jobResult(days[1].id, { ok: true, state: 'empty' });
-  await h.jobResult(days[2].id, { ok: true, state: 'saved', lines: ['Online Mission'] });
+  await h.jobResult(days[2].id, { ok: true, completed: true, state: 'already', lines: [] });
   assert.equal(sent.length, before);
-  assert.equal(h.d.filled['2026-10-15'], true);
+  assert.equal(h.d.filled['2026-10-14'], true);
   await h.jobResult(days[0].id, { ok: true, completed: true, state: 'completed', lines: ['Online Mission'] });
+  assert.match(sent.at(-1), /Auto-completed Thu, Oct 15/);
   assert.equal(h.chores()['2026-10-15:autocomplete'].status, 'done');
 });
 

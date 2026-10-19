@@ -195,8 +195,6 @@
         const saved = await tempSave();
         if (saved) return saved;
       }
-      // A newer day that stays open: saved, looked at again tomorrow night, never Completed here.
-      if (job.fillOnly) return { ok: true, state: autoAdded.length ? 'saved' : 'unchanged', lines: job.keptLines || readBack() };
     }
     if (locked) {
       if (job.completeOnly) return { ok: true, completed: true, lines: ['(it was already completed)'] };

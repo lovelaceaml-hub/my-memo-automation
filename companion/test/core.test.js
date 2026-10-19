@@ -97,6 +97,7 @@ test('panel messages get their answer in the page, not in Signal', async () => {
 
 test('evening reminder goes out once, and not after a memo or a skip', async () => {
   const { h, sent, clock } = setup('2026-10-01T03:59:00Z'); // 20:59 Sep 30 in Las Vegas
+  h.settings().chores.autocomplete = { enabled: false }; // the reminder alone, without tonight's submit
   await h.tick();
   assert.equal(sent.length, 0);
   clock.now = new Date('2026-10-01T04:01:00Z'); // 21:01
