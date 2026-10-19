@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { Helper } = require('../lib/core.js');
 const { Store } = require('../lib/store.js');
+const { History } = require('../lib/history.js');
 
 // Las Vegas is UTC-7 in October 2026 (daylight time until Nov 1).
 const lv = (ymd, hhmm) => new Date(`${ymd}T${hhmm}:00-07:00`);
@@ -24,6 +25,7 @@ function setup(at) {
     now: () => clock.now,
     launchMission: () => missions.push(clock.now),
     groupStore: { read: () => ({ ...group }), write: (all) => Object.assign(group, all) },
+    history: new History(path.join(dir, 'online-mission.jsonl')),
   });
   const at_ = (ymd, hhmm) => { clock.now = lv(ymd, hhmm); };
   // Mark the Online Mission done for a day, so its 7 AM watch stays quiet unless a test wants it.
@@ -325,4 +327,58 @@ test('after the update, days that were waiting for a message are tried again by 
   assert.equal(job.kind, 'complete-check');
   assert.equal(job.date, '2026-10-04');
   assert.equal(h.d.chores['2026-10-06:autocomplete'].waiting, undefined);
+});
+
+// Anthony's standing week (2026-10-18). Oct 13, 2026 is a Tuesday; Oct 16 a Friday; Oct 18 a Sunday.
+
+test('standing week: every open day gets the routine; only the oldest is completed', async () => {
+  const { h, sent, missionDone } = setup(lv('2026-10-15', '21:00'));
+  missionDone('2026-10-15');
+  h.d.filled['2026-10-15'] = true;
+  await h.tick();
+  let j;
+  const jobs = [];
+  while ((j = h.claimNext())) jobs.push(j);
+  const days = jobs.filter((x) => x.kind === 'complete-check');
+  assert.deepEqual(days.map((x) => [x.date, x.complete, !!x.fillOnly]),
+    [['2026-10-13', true, false], ['2026-10-14', false, true], ['2026-10-15', false, true]]);
+  // Tuesday: Group Education and WM Gathering under the education box, and Weekly Worship.
+  assert.deepEqual(days[0].routine, { eduCode: 204, edu: { meeting: 'Group Education', other: 'WM Gathering' }, worship: 301 });
+  // Wednesday: both education answers, no worship. Thursday the same.
+  assert.deepEqual(days[1].routine, { eduCode: 204, edu: { meeting: 'Group Education', other: 'WM Gathering' }, worship: null });
+  assert.equal(days.every((x) => x.autoStreet), true);
+
+  // A newer day comes back empty: no question to Anthony, the night's chore is not held open.
+  const before = sent.length;
+  await h.jobResult(days[1].id, { ok: true, state: 'empty' });
+  await h.jobResult(days[2].id, { ok: true, state: 'saved', lines: ['Online Mission'] });
+  assert.equal(sent.length, before);
+  assert.equal(h.d.filled['2026-10-15'], true);
+  await h.jobResult(days[0].id, { ok: true, completed: true, state: 'completed', lines: ['Online Mission'] });
+  assert.equal(h.chores()['2026-10-15:autocomplete'].status, 'done');
+});
+
+test('standing week: Friday WM Gathering and worship, Saturday Group Education and worship, Sunday nothing', () => {
+  const { h } = setup(lv('2026-10-18', '12:00'));
+  assert.deepEqual(h.routineFor('2026-10-16'), { eduCode: 204, edu: { other: 'WM Gathering' }, worship: 301 });
+  assert.deepEqual(h.routineFor('2026-10-17'), { eduCode: 204, edu: { meeting: 'Group Education' }, worship: 301 });
+  assert.deepEqual(h.routineFor('2026-10-18'), { eduCode: 204, edu: null, worship: null });
+  assert.deepEqual(h.routineFor('2026-10-12'), { eduCode: 204, edu: { other: 'WM Gathering' }, worship: null });
+});
+
+test('Online Mission counts when its items were done even though the attendance save failed', async () => {
+  const { h } = setup(lv('2026-10-18', '21:00'));
+  h.d.missions['2026-10-16'] = { state: 'stopped', counts: { readings: 0, videos: 0, liked: 0 }, detail: 'Refresh did not move past item 1' };
+  h.history.add({ date: '2026-10-16', n: 1, kind: 'video', title: 'v', url: 'https://www.youtube.com/watch?v=abcdefg', source: 'cloud', result: 'Like skipped (cloud)' });
+  h.history.add({ date: '2026-10-16', n: 2, kind: 'reading', title: 'r', url: 'https://example.org/a', source: 'cloud' });
+  assert.equal(h.onlineDone('2026-10-16'), true);
+  assert.equal(h.onlineDone('2026-10-15'), false);
+  h.d.filled['2026-10-18'] = true;
+  h.d.missions['2026-10-18'] = { state: 'saved', counts: null };
+  await h.tick();
+  let j;
+  const jobs = [];
+  while ((j = h.claimNext())) jobs.push(j);
+  const check = jobs.find((x) => x.kind === 'complete-check' && x.date === '2026-10-16');
+  assert.deepEqual(check.online, { youtube: true, like: false, web: true });
 });

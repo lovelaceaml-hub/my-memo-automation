@@ -200,7 +200,13 @@ class Helper {
     const o = { ...job.online };
     if (o.auto) {
       const m = this.d.missions[job.date];
-      const did = m && (m.state === 'saved' || m.state === 'done') && m.counts;
+      let did = m && (m.state === 'saved' || m.state === 'done') && m.counts;
+      const items = !did && this.history ? this.history.all().filter((r) => r.date === job.date) : [];
+      if (items.length) {
+        // The mission's own counts are missing (a stopped run): count the items it recorded.
+        did = { videos: items.filter((r) => r.kind === 'video').length, readings: items.filter((r) => r.kind !== 'video').length,
+          liked: items.filter((r) => /^(already )?liked$/i.test(r.result || '')).length };
+      }
       if (did) Object.assign(o, { youtube: did.videos > 0, like: (did.liked || 0) > 0, web: did.readings > 0 });
       else Object.assign(o, { youtube: true, like: true, web: true });
     }

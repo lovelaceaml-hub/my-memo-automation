@@ -22,11 +22,22 @@ const REPLY = '(Reply "done" when it is entered, or "stop".)';
 // archive it, and change its days, time, repeat and (for reminders) wording; Anthony can also add
 // his own reminders. Stored overrides live in state.json under settings (see choreDefs below).
 // every: 'day' | [weekdays] | 'month:N'.  repeatMin: 0 = remind once, no repeats.
+// Anthony's standing week (2026-10-18): what the nightly submit puts on a day's memo besides
+// Online Mission and Street Preaching. Both education answers go under one education box, so
+// education takes one of My Memo's 3 slots; Weekly Worship gets the third only on a day with no
+// Street Preaching. config.routine (same shape) replaces it.
+const ROUTINE = {
+  eduCode: 204, // Education for Title/Position Holders: Anthony's education box
+  meeting: { text: 'Group Education', days: [2, 3, 4, 6] }, // "Did you participate in an education meeting?"
+  other: { text: 'WM Gathering', days: [1, 2, 3, 4, 5] }, // "Did you participate in other education activity?"
+  worship: { code: 301, days: [2, 5, 6] }, // Weekly Worship
+};
+
 const DEFAULTS = [
   { key: 'memo', type: 'memo', label: 'Daily Activity Memo reminder', every: 'day', at: '21:00', repeatMin: 30,
     about: "Reminds you when nothing has been sent for that day's Daily Activity Memo. Stops as soon as you send it." },
   { key: 'autocomplete', type: 'job', job: 'complete-check', label: 'Auto-complete the memo from 3 days back', every: 'day', at: '21:00', repeatMin: 30,
-    about: "Submits the memo from 3 days back, counting today (on the 30th: the 28th): adds that day's Online Mission and, if My Memo shows preaching that day, Street Preaching, then presses Completed. Only a day with neither asks you to send it." },
+    about: "Fills every day My Memo still has open (today and the 2 days before) with that day's Online Mission, Street Preaching when My Memo shows preaching that day, Education (Group Education Tue, Wed, Thu, Sat; WM Gathering Mon to Fri) and Weekly Worship (Tue, Fri, Sat) when a slot is left, then presses Completed on the oldest (on the 30th: the 28th). Only a day with nothing asks you to send it." },
   { key: 'group', type: 'job', job: 'group-record', label: "Record the group's preaching", every: 'day', at: '21:00', repeatMin: 30,
     about: "Saves every member's connected and unconnected count for the last 3 days from Our Group Activity (see Group preaching record)." },
   { key: 'edu', type: 'job', job: 'edu-status', label: 'Education status report', every: [5], at: '18:00', repeatMin: 30,
@@ -178,6 +189,25 @@ const methods = {
     this.store.save();
   },
 
+  // The standing week's activities for a date (ROUTINE above, or config.routine).
+  routineFor(date) {
+    const r = this.config.routine || ROUTINE;
+    const wd = D.weekday(date);
+    const on = (x) => !!(x && Array.isArray(x.days) && x.days.includes(wd) && (x.text || x.code));
+    const edu = {};
+    if (on(r.meeting)) edu.meeting = r.meeting.text;
+    if (on(r.other)) edu.other = r.other.text;
+    return { eduCode: r.eduCode || null, edu: Object.keys(edu).length ? edu : null, worship: on(r.worship) ? r.worship.code : null };
+  },
+
+  // Was the day's Online Mission done? Its items count even when the final attendance save did
+  // not go through (the cloud run did all 10 items on Oct 12-17 and then failed to save).
+  onlineDone(date) {
+    const m = this.d.missions[date];
+    if (m && (m.state === 'saved' || m.state === 'done')) return true;
+    return !!(this.history && this.history.all().some((r) => r.date === date));
+  },
+
   choreFinished(c, inst) {
     if (c.type === 'memo') return this.memoInHand(inst.date);
     if (c.type === 'mission') { const m = this.d.missions[inst.date]; return !!(m && m.state === 'saved'); }
@@ -263,11 +293,17 @@ const methods = {
     if (c.job === 'complete-check') {
       // "3 days ago" counting today: the oldest day My Memo still lets a leader fill in.
       inst.subject = inst.subject || D.addDays(inst.date, -2);
-      // Submitted by itself: the day's Online Mission (when the autopilot finished it) and Street
-      // Preaching (when My Memo shows preaching that day) are added first, then Completed.
-      const m = this.d.missions[inst.subject];
-      make(inst.subject, { completeOnly: true, complete: true, auto: true, autoStreet: true,
-        online: m && (m.state === 'saved' || m.state === 'done') ? { auto: true } : null });
+      // Submitted by itself: the day's Online Mission (when its items were done), Street Preaching
+      // (when My Memo shows preaching that day) and the standing week's education and worship are
+      // added first, then Completed.
+      const auto = (date) => ({ auto: true, autoStreet: true, routine: this.routineFor(date),
+        online: this.onlineDone(date) ? { auto: true } : null });
+      make(inst.subject, { completeOnly: true, complete: true, ...auto(inst.subject) });
+      // The newer days are still open: fill them too (Temporary Save only), and again each night,
+      // so preaching entered later still gets Street Preaching before the day is completed.
+      for (const date of [D.addDays(inst.date, -1), inst.date]) {
+        if (date > inst.subject) make(date, { completeOnly: true, complete: false, fillOnly: true, ...auto(date) });
+      }
     } else if (c.job === 'group-record') {
       for (const back of [2, 1, 0]) make(D.addDays(inst.date, -back));
     } else {
@@ -281,6 +317,12 @@ const methods = {
     const inst = this.chores()[job.chore];
     if (!inst) return;
     const c = this.choreDef(inst.key) || { label: job.kind };
+    if (job.kind === 'complete-check' && job.fillOnly) {
+      // A newer, still open day: nothing to ask or complete yet; the nightly run looks again.
+      if (res.ok && !['empty', 'closed'].includes(res.state)) this.d.filled[job.date] = true; // its memo reminder can stop
+      this.log(`[chore ${job.chore}] ${job.date} ${res.ok ? res.state || 'ok' : 'failed: ' + (res.detail || 'no answer')}`);
+      return;
+    }
     if (!res.ok) {
       inst.status = 'open';
       inst.detail = res.detail || res.reason || 'no answer';

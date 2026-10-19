@@ -117,11 +117,15 @@
 
   const preachCount = () => (+($('#connectCnt') || {}).textContent || 0) + (+($('#no_connectCnt') || {}).textContent || 0);
 
-  // Adds Online Mission (what the autopilot did that day) and, when My Memo shows preaching for
-  // the day, Street Preaching. Never more than My Memo's 3 activities. Returns the codes added.
+  // The nightly submit. In Anthony's order: Online Mission (what was done that day), Street
+  // Preaching when My Memo shows preaching for the day, then the standing week's education box
+  // (Group Education, WM Gathering: one box, two answers) and Weekly Worship while a slot is left.
+  // Weekly Worship gives its slot to Street Preaching. Never more than My Memo's 3 activities.
+  // Returns what it changed (empty when the memo already had all of it).
   async function autoFill(job, mine) {
     const byCd = new Map(mine.map((m) => [m.cd, m]));
     const count = () => mine.filter((m) => m.box.checked).length;
+    const r = job.routine || {};
     const added = [];
     const om = byCd.get(127);
     if (job.online && om) {
@@ -133,12 +137,36 @@
       }
     }
     // Street Preaching: tick it, let the page load the day's preaching count, keep it only if there is some.
+    const worship = r.worship ? byCd.get(r.worship) : null;
     const street = byCd.get(102);
     const preaching = mine.some((m) => m.box.checked && m.cd >= 100 && m.cd < 120);
-    if (job.autoStreet && street && !preaching && count() < 3) {
-      street.box.click();
-      if (await waitFor(() => preachCount() > 0, 8000, 300)) added.push(102);
-      else { street.box.click(); await sleep(300); }
+    if (job.autoStreet && street && !preaching) {
+      const freed = count() >= 3 && worship && worship.box.checked;
+      if (freed) { worship.box.click(); await sleep(300); }
+      if (count() < 3) {
+        street.box.click();
+        if (await waitFor(() => preachCount() > 0, 8000, 300)) added.push(102);
+        else { street.box.click(); await sleep(300); if (freed) { worship.box.click(); await sleep(300); } }
+      }
+    }
+    // Education: Anthony's box (or an education box already ticked), with each answer for the day.
+    if (r.edu) {
+      const isEdu = (cd) => cd >= 200 && cd < 210;
+      const box = mine.find((m) => m.box.checked && isEdu(m.cd)) || byCd.get(r.eduCode) || mine.find((m) => isEdu(m.cd));
+      if (box && !box.box.checked && count() < 3) { box.box.click(); await sleep(400); added.push(box.cd); }
+      if (box && box.box.checked) {
+        const answer = async (chk, field, text) => {
+          const before = ($(field) || {}).value || '';
+          const was = !!($(chk) && $(chk).checked);
+          tick(chk); await sleep(200); addText(field, text);
+          if (!was || (($(field) || {}).value || '') !== before) added.push(text);
+        };
+        if (r.edu.meeting) await answer('#chkEduMeetingYN', '#eduMeetingNM', r.edu.meeting);
+        if (r.edu.other) await answer('#chkEduEtcYN', '#eduEtcContent', r.edu.other);
+      }
+    }
+    if (worship && !worship.box.checked && count() < 3) {
+      worship.box.click(); await sleep(300); added.push(worship.cd);
     }
     return added;
   }
@@ -167,6 +195,8 @@
         const saved = await tempSave();
         if (saved) return saved;
       }
+      // A newer day that stays open: saved, looked at again tomorrow night, never Completed here.
+      if (job.fillOnly) return { ok: true, state: autoAdded.length ? 'saved' : 'unchanged', lines: job.keptLines || readBack() };
     }
     if (locked) {
       if (job.completeOnly) return { ok: true, completed: true, lines: ['(it was already completed)'] };

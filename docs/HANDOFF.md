@@ -1,6 +1,6 @@
 # Handoff: My Memo Helper
 
-Updated 2026-10-08.
+Updated 2026-10-18.
 
 ## Where things stand
 
@@ -34,6 +34,9 @@ Updated 2026-10-08.
 - **Nightly auto-submit (2026-10-08, v2.8.0):** at 9 PM the day from 2 days before (3 back counting today) is submitted by itself, no message needed: Online Mission is ticked with what the autopilot did that day, then Street Preaching is ticked for a trial and kept only if My Memo's day count (`#connectCnt` + `#no_connectCnt`, which includes records a partner entered with Anthony on the team) is above 0; then Temporary Save and Completed. My Memo only gives a count, not the type, so any preaching counts as Street (Anthony's request); a type already on the memo is kept. Only a day with neither still asks. A locked empty day reports "closed" once. First run 2026-10-08: Oct 2 and Oct 4 completed with Online Mission, Oct 5 with Street Preaching (21 unconnected) and Online Mission; Sep 28 and Oct 1 were already closed.
 
 - **Cloud runner live (2026-10-08).** Secrets `MM_ID`, `MM_PASSWORD`, `MM_COMMON_KEY` and `MM_COMMON_KEY_2` (despite the name, the 6-digit PIN; the workflow passes it as `MM_PIN`, Anthony's choice) are set. My Memo shows its PIN screen (`/chk_personal_pwd.wmc`) right after a fresh sign-in; the runner types the PIN once and stops if it is refused. Sign-in boxes pinned: `#id`, `#pass`, `#common` (number). Hand-started probe 2026-10-08 20:09 UTC: probe-ok. Schedule moved to UTC crons for both PDT and PST (the `timezone` key fired every run about 7 hours late). `MM_SCHEDULE_MODE=run` from the night of 2026-10-08; the Mac launcher moved to 3:00 AM as backup for two nights, then switch it off (the 7 AM watch stays). The Mac reads cloud results with the GitHub CLI's sign-in when there is no `mymemo-github-read` Keychain token.
+
+- **Standing week (2026-10-18, v2.9.0).** The 9 PM run now fills every day My Memo still has open: the day 2 back (Temporary Save, then Completed) and yesterday and today (Temporary Save only, looked at again each night). In order, at most 3: Online Mission (counted from the day's recorded items, even when the attendance save failed), Street Preaching (kept only when My Memo shows preaching), Education for Title/Position Holders with "education meeting: Group Education" (Tue, Wed, Thu, Sat) and "other education activity: WM Gathering" (Mon-Fri), and Weekly Worship (Tue, Fri, Sat), which gives its slot to Street Preaching. The schedule is `ROUTINE` in `companion/lib/chores.js` (or `routine` in the config). The Church Activity Record (`/worship/activityWrite.wmc?YYYYMMDD=`) is read only and shows a memo only once it is Completed, so each day appears there 2 days later.
+- **Open: the cloud run's attendance save** failed Oct 14 and 16 ("no dialog after Save") and stopped on other nights; the Mac's 3 AM run then cannot move past item 1 because the items are already done. The memo no longer depends on it, but My Memo's Online Mission attendance for those days was not saved.
 
 ## How My Memo behaves (learned)
 
