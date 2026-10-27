@@ -1,7 +1,8 @@
 'use strict';
 
 // Comment drafts for the Online Mission videos (Anthony, 2026-10-27: "a comment drafted that I
-// can paste into YouTube, 1-2 sentences about what I realized or liked about the video").
+// can paste into YouTube, 1-2 sentences about what I realized or liked about the video"; then
+// "way too complex and long. Just simple comments": now one plain sentence).
 //
 // For each video he has not ticked "I commented" on, one at a time in the background: yt-dlp
 // fetches the video's captions (no download), and the Claude command on this Mac (his own
@@ -16,12 +17,12 @@ const { execFile } = require('child_process');
 
 const RETRY_MS = 6 * 60 * 60 * 1000; // a failed video is tried again after 6 hours
 
+// Short and simple (Anthony, 2026-10-27: the first drafts were "way too complex and long").
 const SYSTEM = [
-  "You write a YouTube comment for a member of the World Mission Society Church of God (WATV) who just watched one of the church's videos.",
-  'Write 1 or 2 sentences, first person, warm and sincere, about one specific thing the viewer realized or appreciated from this video',
-  '(name a concrete point, verse or example from it). Use the church\'s own terms as the video does (for example Heavenly Father and',
-  'Heavenly Mother, Christ Ahnsahnghong, Zion, the New Covenant). No hashtags, no emojis, no quotation marks around the comment, no em dashes',
-  'or en dashes, nothing about watching for a mission or points. Reply with the comment only.',
+  "You write a short YouTube comment for a member of the World Mission Society Church of God (WATV) who just watched one of the church's videos.",
+  'One short, simple sentence, 8 to 18 words, like a real viewer would type: plain everyday words, first person, warm.',
+  'Mention one thing from the video they liked or learned. Use the church\'s words only if natural (Heavenly Mother, Zion, the Passover).',
+  'No hashtags, no emojis, no quotation marks, no dashes, no Bible verse numbers, nothing about a mission or points. Reply with the comment only.',
 ].join(' ');
 
 const videoId = (url) => (String(url || '').match(/(?:[?&]v=|youtu\.be\/|\/shorts\/)([\w-]{6,})/) || [])[1] || null;
@@ -44,7 +45,7 @@ function vttText(vtt) {
 function cleanDraft(text) {
   let t = String(text || '').replace(/\s+/g, ' ').trim().replace(/^["'\u201c\u201d]+|["'\u201c\u201d]+$/g, '').trim();
   t = t.replace(/\s*[\u2014\u2013]\s*/g, ', ');
-  if (t.length < 20 || t.length > 600 || /^(i can'?t|i cannot|sorry|error)/i.test(t)) return null;
+  if (t.length < 15 || t.length > 200 || /^(i can'?t|i cannot|sorry|error)/i.test(t)) return null;
   return t;
 }
 

@@ -55,6 +55,7 @@ test('a draft is cleaned to paste as it is, and a non-comment is refused', () =>
   assert.equal(cleanDraft('  "I loved this \u2014 thank you, Heavenly Mother."\n'), 'I loved this, thank you, Heavenly Mother.');
   assert.equal(cleanDraft("I can't help with that."), null);
   assert.equal(cleanDraft('Too short'), null);
+  assert.equal(cleanDraft('I loved it. '.repeat(20)), null); // too long to be a simple comment
 });
 
 test('drafts the newest video first from its captions, skips readings and commented videos', async () => {
