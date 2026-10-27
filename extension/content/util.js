@@ -28,11 +28,33 @@
   }
   const visible = (sel) => $$(sel).find(shown) || null;
 
+  // When the extension updates itself, a page that was already open keeps this old script, which
+  // can no longer reach the worker: its buttons would do nothing. Say so once, with a way out.
+  // Styled inline, because the old page doesn't get the new keys.css either.
+  let staleShown = false;
+  function stale() {
+    if (staleShown || !document.body) return;
+    staleShown = true;
+    const bar = document.createElement('div');
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483647;display:flex;flex-wrap:wrap;align-items:center;gap:10px;' +
+      'padding:12px 14px;border-radius:12px;background:#1a1d24;color:#fff;font:15px/1.4 -apple-system,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';
+    bar.append('The My Memo helper was just updated. Reload this page to use its buttons.');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Reload page';
+    b.style.cssText = 'min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#5b8def;color:#0b1020;font:inherit;font-weight:700;cursor:pointer';
+    b.addEventListener('click', () => location.reload());
+    bar.append(b);
+    document.body.append(bar);
+  }
+
   // Messages to the background worker. Resolves null if the extension was just reloaded.
   async function send(msg) {
     try {
       return await chrome.runtime.sendMessage(msg);
-    } catch (_) {
+    } catch (e) {
+      if (!(chrome.runtime && chrome.runtime.id) || /context invalidated/i.test((e && e.message) || '')) stale();
       return null;
     }
   }
