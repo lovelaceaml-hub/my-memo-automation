@@ -274,6 +274,7 @@ async function handle(msg, sender) {
     case 'mission': tell({ type: 'mission', ...msg.event }); return {};
     case 'mission:item': tell({ type: 'missionItem', item: msg.item }); return {};
     case 'history:get': return api('GET', `/history?days=${+msg.days || 60}`);
+    case 'history:redraft': return api('POST', '/comment-draft', { url: msg.url });
     case 'history:mark': await api('POST', '/events', { type: 'commented', url: msg.url, commented: !!msg.commented }); return { ok: true };
     case 'open:history': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/history.html') }); return {};
     case 'open:group': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/group.html') }); return {};

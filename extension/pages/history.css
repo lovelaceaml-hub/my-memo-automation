@@ -51,7 +51,19 @@ h2 { font-size: 15px; letter-spacing: .4px; text-transform: uppercase; color: va
 .mark.on { color: var(--done); font-weight: 700; }
 .note { color: var(--muted); padding: 20px 0; }
 a:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Comment draft under a video */
+.item.video { flex-wrap: wrap; }
+.draft { flex-basis: 100%; margin: 2px 0 0 82px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.draft.waiting { color: var(--muted); font-size: 14px; }
+.draft .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.draft .text { margin: 4px 0 8px; }
+.draft .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+button.small { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; }
+button.small.quiet { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+button.small:disabled { opacity: .7; cursor: default; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 560px) {
+  .draft { margin-left: 0; }
   .item { flex-wrap: wrap; }
   .kind { min-width: 0; }
   .title { flex-basis: 100%; order: -1; }

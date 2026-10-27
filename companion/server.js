@@ -27,6 +27,7 @@ const { loadSignalSettings, makeSender, makeQueueSender } = require('./lib/signa
 const { CloudSync, keychainSecret, ghToken } = require('./lib/cloudsync.js');
 const { makeQuery } = require('./lib/queue.js');
 const { pinRoute } = require('./lib/pin.js');
+const { CommentDrafts } = require('./lib/comments.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(__dirname, 'data');
@@ -120,6 +121,9 @@ const cloudSync = cs.enabled === false || !cs.repo ? null : new CloudSync({
 
 const helper = new Helper({ store, send, config: cfg, history, groupStore, evalStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
 const loginPin = pinRoute({ log });
+// Comment drafts for the Past videos page, written in the background one video at a time.
+const drafts = new CommentDrafts({ file: path.join(DATA, 'comment-drafts.json'), history, log, config: cfg.commentDrafts || {},
+  isCommented: (url) => !!helper.d.commented[url] });
 
 // ---- HTTP API for the extension ---------------------------------------------
 
@@ -178,7 +182,12 @@ const server = http.createServer(async (req, res) => {
       return reply(200, { ...helper.publicStatus(), extensionVersion: extensionVersion() });
     }
     if (req.method === 'GET' && url.pathname === '/history') {
-      return reply(200, { items: helper.historyList(Math.min(+url.searchParams.get('days') || 60, 400)) });
+      const items = helper.historyList(Math.min(+url.searchParams.get('days') || 60, 400));
+      return reply(200, { items: items.map((i) => (i.kind === 'video' ? { ...i, draft: (drafts.get(i.url) || {}).text || null } : i)) });
+    }
+    if (req.method === 'POST' && url.pathname === '/comment-draft') {
+      const body = await readBody(req);
+      return reply(200, { ok: drafts.redo(body.url) });
     }
     if (req.method === 'GET' && url.pathname === '/settings') {
       return reply(200, helper.publicSettings());
@@ -283,5 +292,6 @@ server.listen(cfg.port, '127.0.0.1', () => {
   checkInbox();
   setInterval(checkInbox, 15 * 1000);
   setInterval(tick, 60 * 1000);
+  setInterval(() => drafts.step().catch((e) => log('[comments] ' + e.message)), 60 * 1000);
   setInterval(() => heartbeat('mymemo-helper', true, 'running'), 30 * 60 * 1000);
 });
