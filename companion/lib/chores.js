@@ -301,8 +301,10 @@ const methods = {
       const auto = (date) => ({ completeOnly: true, complete: true, auto: true, autoStreet: true,
         routine: this.routineFor(date), online: this.onlineDone(date) ? { auto: true } : null });
       make(inst.subject, auto(inst.subject));
-      // Yesterday and the day before are still open in My Memo: a missed night is caught up quietly.
-      for (const date of [D.addDays(inst.date, -2), D.addDays(inst.date, -1)]) {
+      // The 6 days before, the rest of the Church Activity Record's week: a missed night is caught
+      // up quietly, and preaching entered after a day was completed is added to it then.
+      for (let back = 6; back >= 1; back--) {
+        const date = D.addDays(inst.date, -back);
         if (date !== inst.subject) make(date, { ...auto(date), catchUp: true });
       }
     } else if (c.job === 'group-record') {
@@ -322,6 +324,13 @@ const methods = {
       // An older open day: completed if anything is on it (or already was), never a question.
       if (res.ok && res.completed) this.d.filled[job.date] = true;
       this.log(`[chore ${job.chore}] ${job.date} ${res.ok ? res.state || 'ok' : 'failed: ' + (res.detail || 'no answer')}`);
+      if (res.ok && res.state === 'updated') {
+        await this.notify(`${P} Added Street Preaching to ${D.label(job.date)} (it was already completed; My Memo now shows ${res.preached} preaching that day):\n${(res.lines || []).map((l) => '• ' + l).join('\n')}`);
+      } else if (!res.ok && res.viaRecord) {
+        await this.notify(`${P} My Memo shows preaching on ${D.label(job.date)} that its memo doesn't have, but adding Street Preaching through the Church Activity Record didn't work: ${res.detail || 'no answer'}. I'll try again tomorrow night.`);
+      } else if (res.ok && res.state === 'reported') {
+        await this.once(`${job.date}:preaching-reported`, `${P} My Memo shows ${res.preached} preaching on ${D.label(job.date)}, but that day's memo has no preaching and your group's report for it is already in, so I can't add it. Ask your group leader if it needs fixing.`);
+      }
       return;
     }
     if (!res.ok) {

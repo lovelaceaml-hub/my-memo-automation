@@ -348,9 +348,11 @@ test('standing week: today is completed the same night, open older days are caug
   let j;
   const jobs = [];
   while ((j = h.claimNext())) jobs.push(j);
-  const days = jobs.filter((x) => x.kind === 'complete-check');
-  assert.deepEqual(days.map((x) => [x.date, x.complete, !!x.catchUp]),
-    [['2026-10-15', true, false], ['2026-10-13', true, true], ['2026-10-14', true, true]]);
+  const all = jobs.filter((x) => x.kind === 'complete-check');
+  // Today first, then the rest of the Church Activity Record's week, oldest first.
+  assert.deepEqual(all.map((x) => [x.date, x.complete, !!x.catchUp]),
+    [['2026-10-15', true, false], ...['09', '10', '11', '12', '13', '14'].map((d) => [`2026-10-${d}`, true, true])]);
+  const days = [all[0], ...all.slice(-2)];
   // Tuesday: Group Education and WM Gathering under the education box, and Weekly Worship.
   assert.deepEqual(days[1].routine, { eduCode: 204, edu: { meeting: 'Group Education', other: 'WM Gathering' }, worship: 301 });
   // Wednesday: both education answers, no worship. Thursday the same.
@@ -391,4 +393,39 @@ test('Online Mission counts when its items were done even though the attendance 
   while ((j = h.claimNext())) jobs.push(j);
   const check = jobs.find((x) => x.kind === 'complete-check' && x.date === '2026-10-16');
   assert.deepEqual(check.online, { youtube: true, like: false, web: true });
+});
+
+// Preaching entered after a day was completed (2026-10-27: Oct 18, 19 and 21 had preaching, the
+// memos did not): the catch-up adds Street Preaching through the Church Activity Record.
+test('catch-up: Street Preaching added to a completed day is reported; a reported day is told once', async () => {
+  const { h, sent, missionDone } = setup(lv('2026-10-22', '21:00'));
+  missionDone('2026-10-22');
+  h.d.filled['2026-10-22'] = true;
+  await h.tick();
+  let j;
+  const jobs = [];
+  while ((j = h.claimNext())) jobs.push(j);
+  const day = (d) => jobs.find((x) => x.kind === 'complete-check' && x.date === d);
+  assert.equal(day('2026-10-16').catchUp, true); // 6 days back is still checked
+
+  let before = sent.length;
+  await h.jobResult(day('2026-10-21').id, { ok: true, completed: true, state: 'updated', preached: 30, viaRecord: true,
+    lines: ['Online Mission (viewed web content)', 'Street Preaching', 'Education for Title/Position Holders'] });
+  assert.equal(sent.length, before + 1);
+  assert.match(sent.at(-1), /Added Street Preaching to Wed, Oct 21 \(it was already completed; My Memo now shows 30 preaching/);
+  assert.match(sent.at(-1), /• Street Preaching/);
+  assert.equal(h.d.filled['2026-10-21'], true);
+
+  before = sent.length;
+  await h.jobResult(day('2026-10-19').id, { ok: true, completed: true, state: 'reported', preached: 12, viaRecord: true, lines: [] });
+  assert.equal(sent.length, before + 1);
+  assert.match(sent.at(-1), /12 preaching on Mon, Oct 19.*report for it is already in/);
+  await h.jobResult(day('2026-10-19').id, { ok: true, completed: true, state: 'reported', preached: 12, viaRecord: true, lines: [] });
+  assert.equal(sent.length, before + 1); // only once
+
+  before = sent.length;
+  await h.jobResult(day('2026-10-20').id, { ok: false, viaRecord: true, detail: 'Saved, but the Completed window did not open. Press Completed by hand.' });
+  assert.match(sent.at(-1), /Tue, Oct 20.*didn't work: Saved, but the Completed window did not open/);
+  await h.jobResult(day('2026-10-18').id, { ok: true, completed: true, state: 'already', lines: [] });
+  assert.equal(sent.length, before + 1); // an ordinary completed day stays quiet
 });

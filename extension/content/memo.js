@@ -12,6 +12,10 @@
   const A = window.MMH_ACTIVITIES;
   const path = location.pathname;
   const WRITE = '/report_day_write_v2.wmc';
+  // Church Activity Record (All > Church Activity Record), one day for the unit. Its Activity Report
+  // button opens a member's memo in the leader's mode, where a completed day can still be saved
+  // until the group's report for that day is in (mapped live 2026-10-27).
+  const RECORD = '/worship/activityWrite.wmc';
   const onLogin = MMH.onLoginPage;
 
   const ONLINE_BOXES = {
@@ -117,6 +121,31 @@
 
   const preachCount = () => (+($('#connectCnt') || {}).textContent || 0) + (+($('#no_connectCnt') || {}).textContent || 0);
 
+  // The day this tab is reopening through the Church Activity Record. Kept in the tab, which
+  // only lives for the job, so the memo page can tell which way it was opened.
+  const viaRecord = {
+    get() { try { return sessionStorage.getItem('mmhViaRecord') || ''; } catch (_) { return ''; } },
+    set(date) { try { sessionStorage.setItem('mmhViaRecord', date); } catch (_) { /* no route without it */ } },
+  };
+
+  // On the Church Activity Record: Anthony's own row (the page names the signed-in member, whose
+  // id is that row's id), then its Activity Report button.
+  async function openOwnMemo(job) {
+    const want = job.date.replace(/-/g, '');
+    if (new URLSearchParams(location.search).get('YYYYMMDD') !== want) {
+      return { ok: false, detail: `The Church Activity Record opened another day than ${label(job.date)}.` };
+    }
+    const ready = await waitFor(() => $$('tr[name=person]').length > 0, 15000);
+    if (!ready) return { ok: false, detail: `The Church Activity Record showed no members for ${label(job.date)}.` };
+    const src = $$('script:not([src])').map((x) => x.textContent).join('\n');
+    const me = (/EN_USER_LIFE_SEQ_NO\s*:\s*"([0-9a-f]+)"/.exec(src) || [])[1];
+    const row = me && $$('tr[name=person]').find((tr) => tr.id === me);
+    const btn = row && row.querySelector('button.btnHistory');
+    if (!btn) return { ok: false, detail: `I couldn't find your own row on the Church Activity Record for ${label(job.date)}.` };
+    btn.click(); // opens the memo; this script carries on there
+    return null;
+  }
+
   // The nightly submit. In Anthony's order: Online Mission (what was done that day), Street
   // Preaching when My Memo shows preaching for the day, then the standing week's education box
   // (Group Education, WM Gathering: one box, two answers) and Weekly Worship while a slot is left.
@@ -188,6 +217,16 @@
     let autoAdded = [];
     if (job.auto) {
       const empty = !mine.some((m) => m.box.checked);
+      const reopened = viaRecord.get() === job.date;
+      // Preaching entered after the day was completed (by Anthony late, or by a partner with him on
+      // the team): My Memo shows the count, the memo has no preaching. Reopen it the leader's way.
+      const missed = job.autoStreet && !mine.some((m) => m.box.checked && m.cd >= 100 && m.cd < 120) && preachCount() > 0;
+      if (locked && missed && !reopened && !empty) {
+        viaRecord.set(job.date);
+        location.href = `${RECORD}?YYYYMMDD=${job.date.replace(/-/g, '')}`;
+        return null;
+      }
+      if (locked && missed && reopened) return { ok: true, completed: true, state: 'reported', preached: preachCount(), lines: [] };
       if (locked) return empty ? { ok: true, state: 'closed' } : { ok: true, completed: true, state: 'already', lines: [] };
       autoAdded = await autoFill(job, mine);
       if (!mine.some((m) => m.box.checked)) return { ok: true, state: 'empty' };
@@ -256,7 +295,9 @@
       }
       completed = !!result;
     }
-    return { ok: true, completed, state: completed ? 'completed' : 'saved', lines: job.keptLines || readBack() };
+    const lines = job.keptLines || readBack();
+    if (viaRecord.get() === job.date && completed && autoAdded.includes(102)) return { ok: true, completed, state: 'updated', preached: preachCount(), lines };
+    return { ok: true, completed, state: completed ? 'completed' : 'saved', lines };
   }
 
   // ---- Unconnected preaching records (Activity > Unconnected > Region of My Church) ----
@@ -426,7 +467,9 @@
         else result = await fillRecord(job, records[next], next, records.length);
       } else {
         memoStep = true; // every preaching record is saved; now the memo itself
-        result = path !== WRITE ? await openDay(job) : await fill(job);
+        if (path === WRITE) result = await fill(job);
+        else if (path === RECORD && viaRecord.get() === job.date) result = await openOwnMemo(job);
+        else result = await openDay(job);
       }
       // The preaching records are in even if that day's memo can't be changed (older days close).
       if (memoStep && records.length && result && !result.ok && !result.retry) {
@@ -435,6 +478,7 @@
     } catch (e) {
       result = { ok: false, detail: 'The helper hit a problem: ' + e.message };
     }
+    if (result && job.date && viaRecord.get() === job.date) result.viaRecord = true;
     if (result) send({ type: 'job:result', result });
   })();
 })();

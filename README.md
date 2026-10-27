@@ -16,7 +16,7 @@
 One app for the daily WATV My Memo site:
 
 - **Online Mission autopilot**: every night at 1:00 AM it works through Today's Content and saves Online Mission attendance. A cloud runner (GitHub Actions, `cloud/`) can do the same run at 1:07 AM without the Mac; the Mac stays as the 7 AM fallback (see the Handoff for where the switch-over stands).
-- **Nightly auto-submit**: every night the memo from 2 days before is submitted by itself with that day's Online Mission and, if My Memo shows preaching that day, Street Preaching.
+- **Nightly auto-submit**: every night today's memo is completed with the day's Online Mission, Street Preaching if My Memo shows preaching, and the standing week. The 6 days before are rechecked, and preaching that shows up after a day was completed is added through the Church Activity Record.
 - **Daily Activity Memo from a message**: send yourself `memo door to door, online` in Signal (Note to Self) and it fills in and saves that day's memo, then texts back what was saved. A 9:00 PM reminder comes if nothing was sent.
 - **Easy Keys**: single-key shortcuts and one "My Memo" panel, for fewer clicks.
 
