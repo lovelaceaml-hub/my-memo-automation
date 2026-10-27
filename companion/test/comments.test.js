@@ -76,6 +76,11 @@ test('drafts the newest video first from its captions, skips readings and commen
 
   await drafts.step();
   assert.ok(drafts.get('https://www.youtube.com/watch?v=oldVideo01'));
+  // The second request gets another style and is told to stay away from the first one's opening.
+  const asks = calls.filter((c) => c.cmd === 'claude');
+  assert.match(asks[0].input, /Style for this comment: Start with thanks/);
+  assert.match(asks[1].input, /Style for this comment: Start with the point itself/);
+  assert.match(asks[1].input, /Do not start with any of these: "i was"\./);
   assert.equal(await drafts.step(), null); // the commented video and the reading are left alone
   assert.equal(drafts.get('https://www.youtube.com/watch?v=doneVideo1'), null);
 });

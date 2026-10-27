@@ -25,6 +25,20 @@ const SYSTEM = [
   'No hashtags, no emojis, no quotation marks, no dashes, no Bible verse numbers, nothing about a mission or points. Reply with the comment only.',
 ].join(' ');
 
+// Each draft gets the next of these, so the comments don't all start "I love..." (Anthony,
+// 2026-10-27: "all the comments are too similar now").
+const STYLES = [
+  'Start with thanks, for example "Thank you for..." or "Thank you, Heavenly Mother, for...".',
+  'Start with the point itself as a statement, for example "Our true home is in heaven." then a short reaction.',
+  'Start with "Amen" or "Hallelujah", then the point.',
+  'Start with what it made you want to do, for example "This makes me want to..." or "I want to...".',
+  'Start with "So true" or "What a beautiful reminder" and then the point.',
+  'Start with "Today I learned" or "I never knew".',
+  'Start with the name of the truth or teaching from the video, for example "The Sabbath..." or "The New Covenant Passover...".',
+  'Start with "This video" or "This lesson" and say what it showed you.',
+];
+const opening = (t) => String(t || '').toLowerCase().replace(/[^a-z' ]/g, '').split(' ').filter(Boolean).slice(0, 2).join(' ');
+
 const videoId = (url) => (String(url || '').match(/(?:[?&]v=|youtu\.be\/|\/shorts\/)([\w-]{6,})/) || [])[1] || null;
 
 // WebVTT captions to plain text: cue text only, tags removed, the rolling repeats of auto
@@ -155,7 +169,12 @@ class CommentDrafts {
       words = String(await this.run(this.ytDlp, ['--skip-download', '--no-playlist', '--print', 'description', v.url], { env }).catch(() => '')).trim();
     }
     words = words.split(' ').slice(0, 6000).join(' ');
-    const input = `Title: ${v.title || ''}\n\n${from === 'captions' ? 'Transcript' : 'Description'}:\n${words || '(none)'}\n`;
+    // A different style each time, and the openings of the latest drafts to stay away from.
+    const done = Object.values(this.read()).filter((d) => d.text).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    const style = STYLES[done.length % STYLES.length];
+    const avoid = [...new Set(done.slice(0, 8).map((d) => opening(d.text)).filter(Boolean))];
+    const input = `Title: ${v.title || ''}\n\n${from === 'captions' ? 'Transcript' : 'Description'}:\n${words || '(none)'}\n\n` +
+      `Style for this comment: ${style}` + (avoid.length ? `\nDo not start with any of these: ${avoid.map((a) => `"${a}"`).join(', ')}.` : '') + '\n';
     const out = await this.run(this.claude, ['-p', '--model', this.model, '--tools', '', '--strict-mcp-config', '--no-session-persistence',
       '--system-prompt', SYSTEM], { input, env, timeout: 180000 });
     const text = cleanDraft(out);
@@ -164,4 +183,4 @@ class CommentDrafts {
   }
 }
 
-module.exports = { CommentDrafts, vttText, cleanDraft, videoId };
+module.exports = { CommentDrafts, vttText, cleanDraft, videoId, opening };
