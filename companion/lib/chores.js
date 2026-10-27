@@ -35,11 +35,13 @@ const ROUTINE = {
 // every: 'day' | [weekdays] | 'month:N'.  repeatMin: 0 = remind once, no repeats.
 const DEFAULTS = [
   { key: 'autocomplete', type: 'job', job: 'complete-check', label: "Complete today's memo", every: 'day', at: '21:00', repeatMin: 30,
-    about: "Fills today's memo and presses Completed, so it shows on the Church Activity Record that night (Anthony's choice, 2026-10-18): Online Mission, Street Preaching when My Memo shows preaching today, Education (Group Education Tue, Wed, Thu, Sat; WM Gathering Mon to Fri) and Weekly Worship (Tue, Fri, Sat) when a slot is left. Yesterday and the day before are completed too if a missed night left them open. Only a day with nothing asks you to send it." },
+    about: "Fills today's memo and presses Completed, so it shows on the Church Activity Record that night (Anthony's choice, 2026-10-18): Online Mission, Street Preaching when My Memo shows preaching today, Education (Group Education Tue, Wed, Thu, Sat; WM Gathering Mon to Fri; sermon preaching evaluation on days you presented or evaluated) and Weekly Worship (Tue, Fri, Sat) when a slot is left. The 6 days before are checked too, through the Church Activity Record: preaching or an evaluation that shows up later is added. Only a day with nothing asks you to send it." },
   { key: 'memo', type: 'memo', label: 'Daily Activity Memo reminder', every: 'day', at: '21:00', repeatMin: 30,
     about: "Reminds you when nothing has been sent for that day's Daily Activity Memo. Stops as soon as you send it." },
   { key: 'group', type: 'job', job: 'group-record', label: "Record the group's preaching", every: 'day', at: '21:00', repeatMin: 30,
     about: "Saves every member's connected and unconnected count for the last 3 days from Our Group Activity (see Group preaching record)." },
+  { key: 'evals', type: 'job', job: 'eval-record', label: 'Record preaching evaluations', every: 'day', at: '20:50', repeatMin: 30,
+    about: "Saves the last month from Search for preaching evaluation (Presenter: the ones you received; Evaluator: the ones you gave), so the 9 PM memo ticks \"sermon preaching evaluation\" on those days (see Evaluation record)." },
   { key: 'edu', type: 'job', job: 'edu-status', label: 'Education status report', every: [5], at: '18:00', repeatMin: 30,
     about: "Texts you the Present Status of Education for All Members: both rates and everyone's course, stage and marks." },
   { key: 'worship', type: 'remind', label: 'Worship attendance', every: [2, 6], at: '21:00', repeatMin: 30, words: ['attendance', 'worship'],
@@ -299,7 +301,8 @@ const methods = {
       // (when My Memo shows preaching that day) and the standing week's education and worship are
       // added first, then Completed.
       const auto = (date) => ({ completeOnly: true, complete: true, auto: true, autoStreet: true,
-        routine: this.routineFor(date), online: this.onlineDone(date) ? { auto: true } : null });
+        routine: this.routineFor(date), online: this.onlineDone(date) ? { auto: true } : null,
+        sermonEval: this.evalOn(date) });
       make(inst.subject, auto(inst.subject));
       // The 6 days before, the rest of the Church Activity Record's week: a missed night is caught
       // up quietly, and preaching entered after a day was completed is added to it then.
@@ -324,8 +327,10 @@ const methods = {
       // An older open day: completed if anything is on it (or already was), never a question.
       if (res.ok && res.completed) this.d.filled[job.date] = true;
       this.log(`[chore ${job.chore}] ${job.date} ${res.ok ? res.state || 'ok' : 'failed: ' + (res.detail || 'no answer')}`);
-      if (res.ok && res.completed && (res.added || []).includes(102)) {
-        await this.notify(`${P} Added Street Preaching to ${D.label(job.date)} (My Memo now shows ${res.preached} preaching that day) and completed it:\n${(res.lines || []).map((l) => '• ' + l).join('\n')}`);
+      const news = [(res.added || []).includes(102) && `Street Preaching (My Memo now shows ${res.preached} preaching that day)`,
+        (res.added || []).includes('sermonEval') && 'sermon preaching evaluation'].filter(Boolean);
+      if (res.ok && res.completed && news.length) {
+        await this.notify(`${P} Added ${news.join(' and ')} to ${D.label(job.date)} and completed it:\n${(res.lines || []).map((l) => '• ' + l).join('\n')}`);
       } else if (!res.ok && !res.retry) {
         // Once a night, so a page change on My Memo's side doesn't send six messages.
         await this.once(`${inst.date}:catch-up-failed`, `${P} Checking ${D.label(job.date)} through the Church Activity Record didn't work: ${res.detail || 'no answer'}. I'll try again tomorrow night.`);
@@ -368,6 +373,12 @@ const methods = {
       if (res.data) this.saveGroupDay(job.date, res.data);
       const mine = this.d.jobs.filter((j) => inst.jobIds.includes(j.id));
       if (mine.every((j) => j.status === 'saved')) { inst.status = 'done'; inst.doneAt = this.iso(); }
+      return;
+    }
+    if (job.kind === 'eval-record') {
+      if (res.data) this.saveEvals(res.data.rows || []);
+      inst.status = 'done';
+      inst.doneAt = this.iso();
       return;
     }
     if (job.kind === 'edu-status') {
@@ -417,6 +428,30 @@ const methods = {
       name: String(m.name || '').slice(0, 80), connected: +m.connected || 0, unconnected: +m.unconnected || 0,
     })) };
     this.groupStore.write(all);
+  },
+
+  // Sermon evaluations: My Memo shows only the last month, so every row seen is kept.
+  saveEvals(rows) {
+    if (!this.evalStore) return;
+    const all = this.evalStore.read();
+    const list = Array.isArray(all.rows) ? all.rows : [];
+    const key = (x) => [x.date, x.role, x.presenter, x.evaluator, x.subject].join('|');
+    const seen = new Set(list.map(key));
+    for (const x of rows) {
+      if (!/^\d{4}-\d\d-\d\d$/.test(x.date || '') || !['presenter', 'evaluator'].includes(x.role)) continue;
+      const row = { date: x.date, role: x.role };
+      for (const f of ['presenter', 'evaluator', 'subject']) row[f] = String(x[f] || '').slice(0, 120);
+      if (!seen.has(key(row))) { seen.add(key(row)); list.push(row); }
+    }
+    list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    this.evalStore.write({ at: this.iso(), rows: list });
+  },
+
+  // Did Anthony present or evaluate a sermon that day?
+  evalOn(date) {
+    if (!this.evalStore) return false;
+    const rows = this.evalStore.read().rows || [];
+    return rows.some((x) => x.date === date);
   },
 
   eduReport(data) {

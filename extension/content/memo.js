@@ -178,8 +178,9 @@
         else { street.box.click(); await sleep(300); if (freed) { worship.box.click(); await sleep(300); } }
       }
     }
-    // Education: Anthony's box (or an education box already ticked), with each answer for the day.
-    if (r.edu) {
+    // Education: Anthony's box (or an education box already ticked), with each answer for the day,
+    // and "sermon preaching evaluation" when he presented or evaluated that day.
+    if (r.edu || job.sermonEval) {
       const isEdu = (cd) => cd >= 200 && cd < 210;
       const box = mine.find((m) => m.box.checked && isEdu(m.cd)) || byCd.get(r.eduCode) || mine.find((m) => isEdu(m.cd));
       if (box && !box.box.checked && count() < 3) { box.box.click(); await sleep(400); added.push(box.cd); }
@@ -190,8 +191,13 @@
           tick(chk); await sleep(200); addText(field, text);
           if (!was || (($(field) || {}).value || '') !== before) added.push(text);
         };
-        if (r.edu.meeting) await answer('#chkEduMeetingYN', '#eduMeetingNM', r.edu.meeting);
-        if (r.edu.other) await answer('#chkEduEtcYN', '#eduEtcContent', r.edu.other);
+        const e = r.edu || {};
+        if (e.meeting) await answer('#chkEduMeetingYN', '#eduMeetingNM', e.meeting);
+        if (e.other) await answer('#chkEduEtcYN', '#eduEtcContent', e.other);
+        if (job.sermonEval && $('#chkEduSelfPracticeYN') && !$('#chkEduSelfPracticeYN').checked) {
+          tick('#chkEduSelfPracticeYN'); await sleep(200);
+          if ($('#chkEduSelfPracticeYN').checked) added.push('sermonEval');
+        }
       }
     }
     if (worship && !worship.box.checked && count() < 3) {

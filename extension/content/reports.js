@@ -3,12 +3,16 @@
 //    and unconnected count. Only names and numbers are sent, never life numbers.
 //  - Present Status of Education for All Members (worship/saintEduStatus.wmc): the two rates
 //    and each member's course, stage and this/last month status.
+//  - Search for preaching evaluation (All > Search for preaching evaluation,
+//    mobileEdu50SubjectList.wmc): the last month of sermon evaluations, Presenter tab (the ones
+//    Anthony received) and Evaluator tab (the ones he gave). Names stay masked as the page shows them.
 
 (() => {
   if (window.top !== window || !window.MMH) return;
   const { $, $$, waitFor, sleep, send } = MMH;
   const path = location.pathname;
-  if (path !== '/preach_write.wmc' && path !== '/worship/saintEduStatus.wmc') return;
+  const EVALS = '/mobileEdu50SubjectList.wmc';
+  if (path !== '/preach_write.wmc' && path !== '/worship/saintEduStatus.wmc' && path !== EVALS) return;
 
   const text = (el) => (el ? el.innerText.replace(/\s+/g, ' ').trim() : '');
   const firstLine = (el) => (el ? el.innerText.split('\n').map((l) => l.trim()).filter(Boolean)[0] || '' : '');
@@ -73,6 +77,43 @@
     return { ok: true, data: { participation: rate(/Participation Rate/i), completion: rate(/completion rate/i), months, members } };
   }
 
+  // The table only shows "MM-DD" and holds the last month, so the year is the one that puts the
+  // date on or before today.
+  function fullDate(mmdd) {
+    const m = /^(\d\d)-(\d\d)$/.exec(mmdd || '');
+    if (!m) return null;
+    const now = new Date();
+    const ymd = (y) => `${y}-${m[1]}-${m[2]}`;
+    const today = now.toLocaleDateString('en-CA');
+    return ymd(now.getFullYear()) <= today ? ymd(now.getFullYear()) : ymd(now.getFullYear() - 1);
+  }
+
+  // One tab: press its button (the page's own setTable redraws .historyTable), then read the rows.
+  async function readEvalTab(value, role) {
+    const btn = $(`button.saintGb[value="${value}"]`);
+    if (!btn) return null;
+    btn.click();
+    await sleep(600);
+    return $$('.historyTable tr').filter((tr) => tr.querySelector('td.date')).map((tr) => ({
+      date: fullDate(text(tr.querySelector('td.date'))),
+      role,
+      presenter: text(tr.querySelector('td.target1 .nameInfo1')),
+      evaluator: text(tr.querySelector('td.target')),
+      subject: text(tr.querySelector('td.subject')),
+    })).filter((x) => x.date);
+  }
+
+  async function readEvals() {
+    // The page loads the month, then presses Presenter by itself; the table gets its header row.
+    const ready = await waitFor(() => $('.historyTable tr'), 20000, 300);
+    if (!ready) return { ok: false, detail: 'The preaching evaluation page did not show its list.' };
+    await sleep(800);
+    const presenter = await readEvalTab('EXAMINEE', 'presenter');
+    const evaluator = await readEvalTab('EXAMINER', 'evaluator');
+    if (!presenter || !evaluator) return { ok: false, detail: 'The Presenter and Evaluator tabs were not on the preaching evaluation page.' };
+    return { ok: true, data: { rows: [...presenter, ...evaluator] } };
+  }
+
   (async () => {
     const r = await send({ type: 'page', signedIn: true, path });
     const job = r && r.job;
@@ -81,6 +122,7 @@
     try {
       if (job.kind === 'group-record' && path === '/preach_write.wmc') result = await readGroup(job);
       else if (job.kind === 'edu-status' && path === '/worship/saintEduStatus.wmc') result = await readEdu();
+      else if (job.kind === 'eval-record' && path === EVALS) result = await readEvals();
     } catch (e) {
       result = { ok: false, detail: 'The helper hit a problem reading the page: ' + e.message };
     }

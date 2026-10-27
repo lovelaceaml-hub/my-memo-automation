@@ -17,6 +17,7 @@ function setup(at) {
   const sent = [];
   const missions = [];
   const group = {};
+  const evals = {};
   const clock = { now: at };
   const h = new Helper({
     store: new Store(path.join(dir, 'state.json')),
@@ -25,12 +26,13 @@ function setup(at) {
     now: () => clock.now,
     launchMission: () => missions.push(clock.now),
     groupStore: { read: () => ({ ...group }), write: (all) => Object.assign(group, all) },
+    evalStore: { read: () => JSON.parse(JSON.stringify(evals)), write: (all) => Object.assign(evals, all) },
     history: new History(path.join(dir, 'online-mission.jsonl')),
   });
   const at_ = (ymd, hhmm) => { clock.now = lv(ymd, hhmm); };
   // Mark the Online Mission done for a day, so its 7 AM watch stays quiet unless a test wants it.
   const missionDone = (ymd) => { h.d.missions[ymd] = { state: 'saved', counts: null }; };
-  return { h, sent, missions, group, at: at_, missionDone };
+  return { h, sent, missions, group, evals, at: at_, missionDone };
 }
 
 // The memo reminder waits while tonight's submit fills today; these tests are about the reminder alone.
@@ -412,7 +414,7 @@ test('catch-up: Street Preaching added to a completed day is reported; a reporte
   await h.jobResult(day('2026-10-21').id, { ok: true, completed: true, state: 'completed', added: [102], preached: 30, viaRecord: true,
     lines: ['Online Mission (viewed web content)', 'Street Preaching', 'Education for Title/Position Holders'] });
   assert.equal(sent.length, before + 1);
-  assert.match(sent.at(-1), /Added Street Preaching to Wed, Oct 21 \(My Memo now shows 30 preaching that day\) and completed it/);
+  assert.match(sent.at(-1), /Added Street Preaching \(My Memo now shows 30 preaching that day\) to Wed, Oct 21 and completed it/);
   assert.match(sent.at(-1), /• Street Preaching/);
   assert.equal(h.d.filled['2026-10-21'], true);
 
@@ -430,4 +432,44 @@ test('catch-up: Street Preaching added to a completed day is reported; a reporte
   await h.jobResult(day('2026-10-18').id, { ok: true, completed: true, state: 'already', lines: [] });
   await h.jobResult(day('2026-10-16').id, { ok: true, completed: true, state: 'completed', added: ['online'], lines: ['Online Mission'] });
   assert.equal(sent.length, before + 1); // one failure message a night; ordinary days stay quiet
+});
+
+// Sermon evaluations (2026-10-27): read at 8:50 PM from Search for preaching evaluation, kept on
+// the Mac beyond My Memo's one month, and ticked on the memo of each day Anthony presented or evaluated.
+test('evaluations: recorded at 8:50 PM, kept, and the memo jobs carry the sermon evaluation', async () => {
+  const { h, sent, evals, missionDone } = setup(lv('2026-10-22', '20:50'));
+  noAutoSubmit(h);
+  await h.tick();
+  const job = h.claimNext();
+  assert.equal(job.kind, 'eval-record');
+  const rows = [
+    { date: '2026-10-20', role: 'presenter', presenter: 'A * thony Lovelace', evaluator: 'R * drigo Avalos', subject: '12 The Passover' },
+    { date: '2026-10-18', role: 'evaluator', presenter: 'J * lyn Dixon', evaluator: 'A * thony Lovelace', subject: '3 Sabbath Day' },
+    { date: 'bad', role: 'presenter' },
+  ];
+  await h.jobResult(job.id, { ok: true, data: { rows } });
+  await h.jobResult(job.id, { ok: true, data: { rows: rows.slice(0, 1) } }); // seen again: kept once
+  assert.deepEqual(evals.rows.map((x) => [x.date, x.role]), [['2026-10-20', 'presenter'], ['2026-10-18', 'evaluator']]);
+  assert.equal(h.chores()['2026-10-22:evals'].status, 'done');
+
+  // The 9 PM submit: today and the 6 days before, each with sermonEval when that day had one.
+  h.settings().chores.autocomplete = { enabled: true };
+  missionDone('2026-10-22');
+  h.d.filled['2026-10-22'] = true;
+  h.now = () => lv('2026-10-22', '21:00');
+  await h.tick();
+  let j;
+  const jobs = [];
+  while ((j = h.claimNext())) jobs.push(j);
+  const day = (d) => jobs.find((x) => x.kind === 'complete-check' && x.date === d);
+  assert.equal(day('2026-10-20').sermonEval, true);
+  assert.equal(day('2026-10-18').sermonEval, true);
+  assert.equal(day('2026-10-19').sermonEval, false);
+
+  // Added to a completed day: Anthony hears about it.
+  const before = sent.length;
+  await h.jobResult(day('2026-10-20').id, { ok: true, completed: true, state: 'completed', added: ['sermonEval'], viaRecord: true,
+    lines: ['Online Mission', 'Education for Title/Position Holders', 'Sermon preaching evaluation'] });
+  assert.equal(sent.length, before + 1);
+  assert.match(sent.at(-1), /Added sermon preaching evaluation to Tue, Oct 20 and completed it/);
 });

@@ -60,7 +60,8 @@ Good to know:
 |---|---|
 | Every day, 9 PM | **Daily Activity Memo** reminder, if nothing was sent for today |
 | Every day, 9 PM | **Auto-submit** today's memo: Online Mission, Street Preaching if My Memo shows any preaching today, and the standing week's education and worship, then Completed. The 6 days before are checked too: if preaching shows up for a day after it was completed, Street Preaching is added to it and you get a message (only possible until your group's report for that day is in). Every memo is opened through the Church Activity Record, which lists 7 days (the Daily Activity Memo list shows 3) |
-| Every day, 9 PM | **Group preaching record:** each member's connected and unconnected count for the last 3 days is saved. See it with **My Memo → Group preaching record** |
+| Every day, 8:50 PM | **Evaluation record:** your sermon preaching evaluations (Presenter: received; Evaluator: given) from Search for preaching evaluation are saved, and the 9 PM memo ticks "sermon preaching evaluation" on those days. See it with **My Memo → Evaluations** |
+| Every day, 9 PM | **Group preaching record:** each member's connected and unconnected count for the last 3 days is saved. See it with **My Memo → Group record**: this month by week, every month, then each month's days |
 | Tuesday, 9 PM | Enter **worship attendance** for the Third Day service |
 | Saturday, 9 PM | Enter **worship attendance**, **Sabbath School attendance**, and the **Church Activity Record** (last 7 days, everyone in your unit) |
 | Friday, 6 PM | **Education status** for all members, texted to you: both rates and everyone's course, stage and ● / ◐ / ✗ |

@@ -1,8 +1,19 @@
-main { max-width: 100%; overflow-x: auto; }
-table { border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-top: 18px; font-size: 14px; }
+main { max-width: 100%; }
+.scroll { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
 th, td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: center; white-space: nowrap; }
 thead th { position: sticky; top: 0; background: var(--card); font-size: 13px; color: var(--muted); }
+thead th .sub { display: block; font-weight: 400; font-size: 12px; }
 th.name, td.name { text-align: left; position: sticky; left: 0; background: var(--card); font-weight: 600; }
 td.zero { color: var(--muted); }
-td .c { color: var(--done); font-weight: 700; }
+td .c, .sum .c { color: var(--done); font-weight: 700; }
 tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
+details.month { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px 14px; }
+details.month summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+details.month summary .sum { font-weight: 400; color: var(--muted); }
+details.month table { border-radius: 10px; }
+.links { font-size: 14px; margin-bottom: 8px; }
+.links a { color: var(--accent); }
+h2 { margin-top: 24px; }
+table.evals td { text-align: left; }
+table.evals td.subject { white-space: normal; min-width: 180px; }

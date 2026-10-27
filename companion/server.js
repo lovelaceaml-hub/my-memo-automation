@@ -98,6 +98,13 @@ const groupStore = {
   write(all) { fs.writeFileSync(groupFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(groupFile + '.tmp', groupFile); },
 };
 
+// Sermon evaluations seen on Search for preaching evaluation (the page keeps one month).
+const evalFile = path.join(DATA, 'evaluations.json');
+const evalStore = {
+  read() { try { return JSON.parse(fs.readFileSync(evalFile, 'utf8')); } catch (_) { return {}; } },
+  write(all) { fs.writeFileSync(evalFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(evalFile + '.tmp', evalFile); },
+};
+
 // The same launcher the 1:00 AM timer uses (opens the Stage Map with #mmh-autorun).
 function launchMission() {
   execFile('/bin/launchctl', ['kickstart', `gui/${process.getuid()}/com.anthony.mymemo-online-mission`],
@@ -111,7 +118,7 @@ const cloudSync = cs.enabled === false || !cs.repo ? null : new CloudSync({
   getToken: () => keychainSecret(cs.keychainService || 'mymemo-github-read') || ghToken(),
 });
 
-const helper = new Helper({ store, send, config: cfg, history, groupStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
+const helper = new Helper({ store, send, config: cfg, history, groupStore, evalStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
 const loginPin = pinRoute({ log });
 
 // ---- HTTP API for the extension ---------------------------------------------
@@ -182,6 +189,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/group') {
       return reply(200, { days: groupStore.read() });
+    }
+    if (req.method === 'GET' && url.pathname === '/evaluations') {
+      return reply(200, { rows: evalStore.read().rows || [] });
     }
     if (req.method === 'POST' && url.pathname === '/login-pin') {
       const r = await loginPin(origin);

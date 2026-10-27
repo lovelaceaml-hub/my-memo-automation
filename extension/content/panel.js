@@ -81,6 +81,7 @@
           <button class="act quiet" type="button" data-page="settings">Settings</button>
           <button class="act quiet" type="button" data-page="history">Past videos</button>
           <button class="act quiet" type="button" data-page="group">Group record</button>
+          <button class="act quiet" type="button" data-page="evaluations">Evaluations</button>
         </div>
       </section>
       <footer>Press <kbd>H</kbd> to open or close this, <kbd>?</kbd> for all keys.</footer>
