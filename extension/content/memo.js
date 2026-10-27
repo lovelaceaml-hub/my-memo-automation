@@ -121,8 +121,8 @@
 
   const preachCount = () => (+($('#connectCnt') || {}).textContent || 0) + (+($('#no_connectCnt') || {}).textContent || 0);
 
-  // The day this tab is reopening through the Church Activity Record. Kept in the tab, which
-  // only lives for the job, so the memo page can tell which way it was opened.
+  // The day this tab is opening through the Church Activity Record. Kept in the tab, which only
+  // lives for the job, so the memo page can tell which way it was opened.
   const viaRecord = {
     get() { try { return sessionStorage.getItem('mmhViaRecord') || ''; } catch (_) { return ''; } },
     set(date) { try { sessionStorage.setItem('mmhViaRecord', date); } catch (_) { /* no route without it */ } },
@@ -217,16 +217,10 @@
     let autoAdded = [];
     if (job.auto) {
       const empty = !mine.some((m) => m.box.checked);
-      const reopened = viaRecord.get() === job.date;
-      // Preaching entered after the day was completed (by Anthony late, or by a partner with him on
-      // the team): My Memo shows the count, the memo has no preaching. Reopen it the leader's way.
+      // Preaching entered after the group's report for the day went in: My Memo shows the count,
+      // the memo has no preaching, and even the leader's mode can't change it now.
       const missed = job.autoStreet && !mine.some((m) => m.box.checked && m.cd >= 100 && m.cd < 120) && preachCount() > 0;
-      if (locked && missed && !reopened && !empty) {
-        viaRecord.set(job.date);
-        location.href = `${RECORD}?YYYYMMDD=${job.date.replace(/-/g, '')}`;
-        return null;
-      }
-      if (locked && missed && reopened) return { ok: true, completed: true, state: 'reported', preached: preachCount(), lines: [] };
+      if (locked && missed && !empty) return { ok: true, completed: true, state: 'reported', preached: preachCount(), lines: [] };
       if (locked) return empty ? { ok: true, state: 'closed' } : { ok: true, completed: true, state: 'already', lines: [] };
       autoAdded = await autoFill(job, mine);
       if (!mine.some((m) => m.box.checked)) return { ok: true, state: 'empty' };
@@ -295,9 +289,7 @@
       }
       completed = !!result;
     }
-    const lines = job.keptLines || readBack();
-    if (viaRecord.get() === job.date && completed && autoAdded.includes(102)) return { ok: true, completed, state: 'updated', preached: preachCount(), lines };
-    return { ok: true, completed, state: completed ? 'completed' : 'saved', lines };
+    return { ok: true, completed, state: completed ? 'completed' : 'saved', added: autoAdded, preached: preachCount(), lines: job.keptLines || readBack() };
   }
 
   // ---- Unconnected preaching records (Activity > Unconnected > Region of My Church) ----
@@ -420,8 +412,17 @@
 
   // ---- open the memo page for a date, from any My Memo page ----
 
+  // Through the Church Activity Record (Anthony's choice, 2026-10-27): it lists 7 days where the
+  // Daily Activity Memo list shows 3, and its leader's mode still saves a completed day until the
+  // group's report is in. Older days, which the record no longer shows, open the plain way.
   async function openDay(job) {
     const ymd = job.date.replace(/-/g, '');
+    const back = Math.round((Date.parse(today()) - Date.parse(job.date)) / 864e5);
+    if (back >= 0 && back <= 6 && viaRecord.get() !== job.date) { // a second time here: the record didn't open
+      viaRecord.set(job.date);
+      location.href = `${RECORD}?YYYYMMDD=${ymd}`;
+      return null;
+    }
     const r = await bridge({ fn: 'commonNewWindow', args: [WRITE, 'self', { YYYYMMDD: ymd, REPORT_YN: 'N' }] });
     if (r.error && path !== '/report_day.wmc') location.href = '/report_day.wmc';
     else if (r.error) return { ok: false, detail: "Couldn't open the Daily Activity Memo page." };

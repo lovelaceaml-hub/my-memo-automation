@@ -324,10 +324,11 @@ const methods = {
       // An older open day: completed if anything is on it (or already was), never a question.
       if (res.ok && res.completed) this.d.filled[job.date] = true;
       this.log(`[chore ${job.chore}] ${job.date} ${res.ok ? res.state || 'ok' : 'failed: ' + (res.detail || 'no answer')}`);
-      if (res.ok && res.state === 'updated') {
-        await this.notify(`${P} Added Street Preaching to ${D.label(job.date)} (it was already completed; My Memo now shows ${res.preached} preaching that day):\n${(res.lines || []).map((l) => '• ' + l).join('\n')}`);
-      } else if (!res.ok && res.viaRecord) {
-        await this.notify(`${P} My Memo shows preaching on ${D.label(job.date)} that its memo doesn't have, but adding Street Preaching through the Church Activity Record didn't work: ${res.detail || 'no answer'}. I'll try again tomorrow night.`);
+      if (res.ok && res.completed && (res.added || []).includes(102)) {
+        await this.notify(`${P} Added Street Preaching to ${D.label(job.date)} (My Memo now shows ${res.preached} preaching that day) and completed it:\n${(res.lines || []).map((l) => '• ' + l).join('\n')}`);
+      } else if (!res.ok && !res.retry) {
+        // Once a night, so a page change on My Memo's side doesn't send six messages.
+        await this.once(`${inst.date}:catch-up-failed`, `${P} Checking ${D.label(job.date)} through the Church Activity Record didn't work: ${res.detail || 'no answer'}. I'll try again tomorrow night.`);
       } else if (res.ok && res.state === 'reported') {
         await this.once(`${job.date}:preaching-reported`, `${P} My Memo shows ${res.preached} preaching on ${D.label(job.date)}, but that day's memo has no preaching and your group's report for it is already in, so I can't add it. Ask your group leader if it needs fixing.`);
       }

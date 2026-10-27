@@ -396,7 +396,7 @@ test('Online Mission counts when its items were done even though the attendance 
 });
 
 // Preaching entered after a day was completed (2026-10-27: Oct 18, 19 and 21 had preaching, the
-// memos did not): the catch-up adds Street Preaching through the Church Activity Record.
+// memos did not): every memo opens through the Church Activity Record, so the catch-up adds it.
 test('catch-up: Street Preaching added to a completed day is reported; a reported day is told once', async () => {
   const { h, sent, missionDone } = setup(lv('2026-10-22', '21:00'));
   missionDone('2026-10-22');
@@ -409,10 +409,10 @@ test('catch-up: Street Preaching added to a completed day is reported; a reporte
   assert.equal(day('2026-10-16').catchUp, true); // 6 days back is still checked
 
   let before = sent.length;
-  await h.jobResult(day('2026-10-21').id, { ok: true, completed: true, state: 'updated', preached: 30, viaRecord: true,
+  await h.jobResult(day('2026-10-21').id, { ok: true, completed: true, state: 'completed', added: [102], preached: 30, viaRecord: true,
     lines: ['Online Mission (viewed web content)', 'Street Preaching', 'Education for Title/Position Holders'] });
   assert.equal(sent.length, before + 1);
-  assert.match(sent.at(-1), /Added Street Preaching to Wed, Oct 21 \(it was already completed; My Memo now shows 30 preaching/);
+  assert.match(sent.at(-1), /Added Street Preaching to Wed, Oct 21 \(My Memo now shows 30 preaching that day\) and completed it/);
   assert.match(sent.at(-1), /• Street Preaching/);
   assert.equal(h.d.filled['2026-10-21'], true);
 
@@ -424,8 +424,10 @@ test('catch-up: Street Preaching added to a completed day is reported; a reporte
   assert.equal(sent.length, before + 1); // only once
 
   before = sent.length;
-  await h.jobResult(day('2026-10-20').id, { ok: false, viaRecord: true, detail: 'Saved, but the Completed window did not open. Press Completed by hand.' });
-  assert.match(sent.at(-1), /Tue, Oct 20.*didn't work: Saved, but the Completed window did not open/);
+  await h.jobResult(day('2026-10-20').id, { ok: false, viaRecord: true, detail: "I couldn't find your own row on the Church Activity Record for Tue, Oct 20." });
+  assert.match(sent.at(-1), /Checking Tue, Oct 20 through the Church Activity Record didn't work: I couldn't find your own row/);
+  await h.jobResult(day('2026-10-17').id, { ok: false, viaRecord: true, detail: 'no answer' });
   await h.jobResult(day('2026-10-18').id, { ok: true, completed: true, state: 'already', lines: [] });
-  assert.equal(sent.length, before + 1); // an ordinary completed day stays quiet
+  await h.jobResult(day('2026-10-16').id, { ok: true, completed: true, state: 'completed', added: ['online'], lines: ['Online Mission'] });
+  assert.equal(sent.length, before + 1); // one failure message a night; ordinary days stay quiet
 });
