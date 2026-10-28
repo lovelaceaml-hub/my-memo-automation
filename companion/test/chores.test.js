@@ -18,6 +18,7 @@ function setup(at) {
   const missions = [];
   const group = {};
   const evals = {};
+  const unit = {};
   const clock = { now: at };
   const h = new Helper({
     store: new Store(path.join(dir, 'state.json')),
@@ -27,12 +28,13 @@ function setup(at) {
     launchMission: () => missions.push(clock.now),
     groupStore: { read: () => ({ ...group }), write: (all) => Object.assign(group, all) },
     evalStore: { read: () => JSON.parse(JSON.stringify(evals)), write: (all) => Object.assign(evals, all) },
+    unitStore: { read: () => JSON.parse(JSON.stringify(unit)), write: (all) => Object.assign(unit, all) },
     history: new History(path.join(dir, 'online-mission.jsonl')),
   });
   const at_ = (ymd, hhmm) => { clock.now = lv(ymd, hhmm); };
   // Mark the Online Mission done for a day, so its 7 AM watch stays quiet unless a test wants it.
   const missionDone = (ymd) => { h.d.missions[ymd] = { state: 'saved', counts: null }; };
-  return { h, sent, missions, group, evals, at: at_, missionDone };
+  return { h, sent, missions, group, evals, unit, at: at_, missionDone };
 }
 
 // The memo reminder waits while tonight's submit fills today; these tests are about the reminder alone.
@@ -149,6 +151,7 @@ test('auto-complete: today gets Completed the same night', async () => {
 test('auto-complete finds an empty day: ask, and complete it once Anthony fills it in', async () => {
   const { h, sent, at, missionDone } = setup(lv('2026-09-30', '21:00'));
   missionDone('2026-09-30');
+  h.settings().chores['unit-activity'] = { enabled: false }; // its 9:15 jobs would queue ahead of the memo
   await h.tick();
   let j;
   const jobs = [];
@@ -186,6 +189,44 @@ test("group preaching: the last 3 days are recorded each night", async () => {
   }
   assert.deepEqual(group['2026-09-28'].members, [{ name: 'Jalyn Preston Dixon', connected: 1, unconnected: 73 }]);
   assert.equal(Object.values(h.d.chores).find((c) => c.key === 'group').status, 'done');
+});
+
+test("unit activity: the Church Activity Record's 7 days are recorded each night at 9:15", async () => {
+  const { h, sent, unit, at, missionDone } = setup(lv('2026-10-28', '21:15'));
+  missionDone('2026-10-28');
+  h.settings().chores.autocomplete = { enabled: false };
+  h.settings().chores.group = { enabled: false };
+  await h.tick();
+  const jobs = [];
+  let j;
+  while ((j = h.claimNext())) jobs.push(j);
+  const rec = jobs.filter((x) => x.kind === 'unit-activity');
+  assert.deepEqual(rec.map((x) => x.date), ['2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25', '2026-10-26', '2026-10-27', '2026-10-28']);
+  const day = { unit: 'Unit 1', members: [
+    { name: 'Anthony', me: true, completed: true, activities: [{ cd: 127, name: 'Online Mission' }, { cd: 102, name: 'Street Preaching' }] },
+    { name: 'Member B', me: false, completed: false, activities: [] },
+  ] };
+  // One day fails: told once, and the chore stays open for the retry once every day has answered.
+  await h.jobResult(rec[0].id, { ok: false, detail: 'The Church Activity Record showed no members for 2026-10-22.' });
+  for (const r of rec.slice(1)) await h.jobResult(r.id, { ok: true, data: day });
+  for (const r of rec.slice(1, 3)) await h.jobResult(r.id, { ok: false, detail: 'again' });
+  assert.equal(sent.filter((t) => /Record the unit's activities/.test(t)).length, 1);
+  const inst = Object.values(h.d.chores).find((c) => c.key === 'unit-activity');
+  assert.equal(inst.status, 'open');
+  assert.equal(unit['2026-10-22'], undefined);
+  assert.deepEqual(unit['2026-10-28'].members[0], { name: 'Anthony', me: true, completed: true,
+    activities: [{ cd: 127, name: 'Online Mission' }, { cd: 102, name: 'Street Preaching' }] });
+  assert.equal(unit['2026-10-28'].unit, 'Unit 1');
+
+  // The retry 30 minutes later reads the whole week again; all saved closes it.
+  at('2026-10-28', '21:46');
+  await h.tick();
+  const again = [];
+  while ((j = h.claimNext())) again.push(j);
+  assert.equal(again.filter((x) => x.kind === 'unit-activity').length, 7);
+  for (const r of again) await h.jobResult(r.id, { ok: true, data: day });
+  assert.equal(inst.status, 'done');
+  assert.ok(unit['2026-10-22']);
 });
 
 test('Friday 6 PM education status report, in Anthony\'s layout', async () => {

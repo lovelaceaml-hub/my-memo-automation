@@ -106,6 +106,13 @@ const evalStore = {
   write(all) { fs.writeFileSync(evalFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(evalFile + '.tmp', evalFile); },
 };
 
+// Each unit member's activities per day from the Church Activity Record, Anthony included (9:15 PM).
+const unitFile = path.join(DATA, 'unit-activity.json');
+const unitStore = {
+  read() { try { return JSON.parse(fs.readFileSync(unitFile, 'utf8')); } catch (_) { return {}; } },
+  write(all) { fs.writeFileSync(unitFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(unitFile + '.tmp', unitFile); },
+};
+
 // The same launcher the 1:00 AM timer uses (opens the Stage Map with #mmh-autorun).
 function launchMission() {
   execFile('/bin/launchctl', ['kickstart', `gui/${process.getuid()}/com.anthony.mymemo-online-mission`],
@@ -119,7 +126,7 @@ const cloudSync = cs.enabled === false || !cs.repo ? null : new CloudSync({
   getToken: () => keychainSecret(cs.keychainService || 'mymemo-github-read') || ghToken(),
 });
 
-const helper = new Helper({ store, send, config: cfg, history, groupStore, evalStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
+const helper = new Helper({ store, send, config: cfg, history, groupStore, evalStore, unitStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
 const loginPin = pinRoute({ log });
 // Comment drafts for the Past videos page, written in the background one video at a time.
 const drafts = new CommentDrafts({ file: path.join(DATA, 'comment-drafts.json'), history, log, config: cfg.commentDrafts || {},
@@ -198,6 +205,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/group') {
       return reply(200, { days: groupStore.read() });
+    }
+    if (req.method === 'GET' && url.pathname === '/unit-activity') {
+      return reply(200, { days: unitStore.read() });
     }
     if (req.method === 'GET' && url.pathname === '/evaluations') {
       return reply(200, { rows: evalStore.read().rows || [] });

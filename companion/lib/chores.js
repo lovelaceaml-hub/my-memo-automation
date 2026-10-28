@@ -42,6 +42,8 @@ const DEFAULTS = [
     about: "Saves every member's connected and unconnected count for the last 3 days from Our Group Activity (see Group preaching record)." },
   { key: 'evals', type: 'job', job: 'eval-record', label: 'Record preaching evaluations', every: 'day', at: '20:50', repeatMin: 30,
     about: "Saves the last month from Search for preaching evaluation (Presenter: the ones you received; Evaluator: the ones you gave), so the 9 PM memo ticks \"sermon preaching evaluation\" on those days (see Evaluation record)." },
+  { key: 'unit-activity', type: 'job', job: 'unit-activity', label: "Record the unit's activities", every: 'day', at: '21:15', repeatMin: 30,
+    about: "Saves what you and each member of your unit have on the Church Activity Record for the last 7 days (activities show once a memo is completed), so late entries are caught (see Unit activity record)." },
   { key: 'edu', type: 'job', job: 'edu-status', label: 'Education status report', every: [5], at: '18:00', repeatMin: 30,
     about: "Texts you the Present Status of Education for All Members: both rates and everyone's course, stage and marks." },
   { key: 'worship', type: 'remind', label: 'Worship attendance', every: [2, 6], at: '21:00', repeatMin: 30, words: ['attendance', 'worship'],
@@ -312,6 +314,9 @@ const methods = {
       }
     } else if (c.job === 'group-record') {
       for (const back of [2, 1, 0]) make(D.addDays(inst.date, -back));
+    } else if (c.job === 'unit-activity') {
+      // The Church Activity Record's week: today and the 6 days before.
+      for (let back = 6; back >= 0; back--) make(D.addDays(inst.date, -back));
     } else {
       make(inst.date);
     }
@@ -337,6 +342,18 @@ const methods = {
       } else if (res.ok && res.state === 'reported') {
         await this.once(`${job.date}:preaching-reported`, `${P} My Memo shows ${res.preached} preaching on ${D.label(job.date)}, but that day's memo has no preaching and your group's report for it is already in, so I can't add it. Ask your group leader if it needs fixing.`);
       }
+      return;
+    }
+    if (job.kind === 'unit-activity') {
+      // Seven days a night: a failure is told once a night and the whole week tried again later.
+      if (res.ok && res.data) this.saveUnitDay(job.date, res.data);
+      const mine = this.d.jobs.filter((j) => inst.jobIds.includes(j.id));
+      if (!res.ok) {
+        inst.detail = res.detail || res.reason || 'no answer';
+        await this.once(`${inst.date}:unit-activity-failed`, `${P} ${c.label} for ${D.label(job.date)} didn't work: ${inst.detail}. I'll try again in 30 minutes. (Reply "stop" to stop.)`);
+      }
+      if (mine.some((j) => ['queued', 'working', 'waiting'].includes(j.status))) return;
+      if (mine.every((j) => j.status === 'saved')) { inst.status = 'done'; inst.doneAt = this.iso(); } else { inst.status = 'open'; inst.lastAt = this.iso(); }
       return;
     }
     if (!res.ok) {
@@ -428,6 +445,18 @@ const methods = {
       name: String(m.name || '').slice(0, 80), connected: +m.connected || 0, unconnected: +m.unconnected || 0,
     })) };
     this.groupStore.write(all);
+  },
+
+  // One day of the Church Activity Record for Anthony's unit. Read again each night for a week, so
+  // the newest read of a day replaces the one before.
+  saveUnitDay(date, data) {
+    if (!this.unitStore || !(data.members || []).length) return;
+    const all = this.unitStore.read();
+    all[date] = { at: this.iso(), unit: data.unit ? String(data.unit).slice(0, 60) : null, members: data.members.map((m) => ({
+      name: String(m.name || '').slice(0, 80), me: !!m.me, completed: !!m.completed,
+      activities: (m.activities || []).slice(0, 3).map((a) => ({ cd: Number.isInteger(a.cd) ? a.cd : null, name: String(a.name || '').slice(0, 80) })),
+    })) };
+    this.unitStore.write(all);
   },
 
   // Sermon evaluations: My Memo shows only the last month, so every row seen is kept.
