@@ -6,13 +6,17 @@
 //  - Search for preaching evaluation (All > Search for preaching evaluation,
 //    mobileEdu50SubjectList.wmc): the last month of sermon evaluations, Presenter tab (the ones
 //    Anthony received) and Evaluator tab (the ones he gave). Names stay masked as the page shows them.
+//  - Church Activity Record for one day (worship/activityWrite.wmc?YYYYMMDD=...): for Anthony's
+//    unit, each member's name, whether the memo is completed, and its activities (up to 3).
+//    Life numbers are left out.
 
 (() => {
   if (window.top !== window || !window.MMH) return;
   const { $, $$, waitFor, sleep, send } = MMH;
   const path = location.pathname;
   const EVALS = '/mobileEdu50SubjectList.wmc';
-  if (path !== '/preach_write.wmc' && path !== '/worship/saintEduStatus.wmc' && path !== EVALS) return;
+  const RECORD = '/worship/activityWrite.wmc';
+  if (path !== '/preach_write.wmc' && path !== '/worship/saintEduStatus.wmc' && path !== EVALS && path !== RECORD) return;
 
   const text = (el) => (el ? el.innerText.replace(/\s+/g, ' ').trim() : '');
   const firstLine = (el) => (el ? el.innerText.split('\n').map((l) => l.trim()).filter(Boolean)[0] || '' : '');
@@ -114,6 +118,34 @@
     return { ok: true, data: { rows: [...presenter, ...evaluator] } };
   }
 
+  // Rows are tr[name=person] (id = the member's id, sgroup = the unit, reportYn = memo completed),
+  // with td.name .nameCell and three .activityDiv[cd]. Anthony's unit is the one his own row is in
+  // (his id is the page's EN_USER_LIFE_SEQ_NO). Mapped from Profile 5's cache, 2026-10-28.
+  async function readUnit(job) {
+    const want = job.date.replace(/-/g, '');
+    if (new URLSearchParams(location.search).get('YYYYMMDD') !== want) {
+      return { ok: false, detail: `The Church Activity Record opened another day than ${job.date}.` };
+    }
+    const ready = await waitFor(() => $$('tr[name=person]').length > 0, 15000);
+    if (!ready) return { ok: false, detail: `The Church Activity Record showed no members for ${job.date}.` };
+    await sleep(800);
+    const src = $$('script:not([src])').map((x) => x.textContent).join('\n');
+    const me = (/EN_USER_LIFE_SEQ_NO\s*:\s*"([0-9a-f]+)"/.exec(src) || [])[1];
+    const mine = me && $$('tr[name=person]').find((tr) => tr.id === me);
+    if (!mine) return { ok: false, detail: `I couldn't find your own row on the Church Activity Record for ${job.date}.` };
+    const sgroup = mine.getAttribute('sgroup');
+    const btn = $$('#sgroupContainer button').find((b) => b.value === sgroup);
+    const blank = (t) => !t || t === 'undefined' || t === 'null';
+    const members = $$('tr[name=person]').filter((tr) => tr.getAttribute('sgroup') === sgroup).map((tr) => ({
+      name: text(tr.querySelector('td.name .nameCell')),
+      me: tr === mine,
+      completed: tr.getAttribute('reportYn') === 'Y',
+      activities: $$('.activityDiv', tr).map((d) => ({ cd: +d.getAttribute('cd') || null, name: text(d) }))
+        .filter((a) => !blank(a.name)),
+    })).filter((m) => m.name);
+    return { ok: true, data: { unit: btn ? text(btn) : null, members } };
+  }
+
   (async () => {
     const r = await send({ type: 'page', signedIn: true, path });
     const job = r && r.job;
@@ -123,6 +155,7 @@
       if (job.kind === 'group-record' && path === '/preach_write.wmc') result = await readGroup(job);
       else if (job.kind === 'edu-status' && path === '/worship/saintEduStatus.wmc') result = await readEdu();
       else if (job.kind === 'eval-record' && path === EVALS) result = await readEvals();
+      else if (job.kind === 'unit-activity' && path === RECORD) result = await readUnit(job);
     } catch (e) {
       result = { ok: false, detail: 'The helper hit a problem reading the page: ' + e.message };
     }

@@ -17,3 +17,5 @@ details.month table { border-radius: 10px; }
 h2 { margin-top: 24px; }
 table.evals td { text-align: left; }
 table.evals td.subject { white-space: normal; min-width: 180px; }
+td.acts { text-align: left; white-space: normal; min-width: 130px; font-size: 13px; vertical-align: top; }
+td.acts div + div { margin-top: 3px; }

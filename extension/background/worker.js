@@ -107,6 +107,7 @@ function urlFor(job) {
   if (job.kind === 'group-record') return `https://mm.watv.org/preach_write.wmc?YYYYMMDD=${job.date.replace(/-/g, '')}`;
   if (job.kind === 'edu-status') return 'https://mm.watv.org/worship/saintEduStatus.wmc';
   if (job.kind === 'eval-record') return 'https://mm.watv.org/mobileEdu50SubjectList.wmc';
+  if (job.kind === 'unit-activity') return `https://mm.watv.org/worship/activityWrite.wmc?YYYYMMDD=${job.date.replace(/-/g, '')}`;
   return START_URL;
 }
 
@@ -279,7 +280,7 @@ async function handle(msg, sender) {
     case 'open:history': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/history.html') }); return {};
     case 'open:group': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/group.html') }); return {};
     case 'open:page': {
-      if (!['guide', 'settings', 'history', 'group', 'evaluations'].includes(msg.page)) return { ok: false };
+      if (!['guide', 'settings', 'history', 'group', 'evaluations', 'activity'].includes(msg.page)) return { ok: false };
       await chrome.tabs.create({ url: chrome.runtime.getURL(`pages/${msg.page}.html`) });
       return {};
     }
@@ -293,6 +294,7 @@ async function handle(msg, sender) {
     }
     case 'group:get': return api('GET', '/group');
     case 'evals:get': return api('GET', '/evaluations');
+    case 'unit:get': return api('GET', '/unit-activity');
     case 'signedOut':
       await loc.set('signedIn', false);
       tell({ type: 'signedOut', context: msg.context });
