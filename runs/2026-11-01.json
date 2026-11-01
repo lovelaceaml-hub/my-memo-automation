@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-01",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-11-01T08:17:57.564Z",
+ "finishedAt": "2026-11-01T08:28:55.552Z",
+ "counts": {
+  "readings": 9,
+  "videos": 1,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "locator.click: Timeout 10000ms exceeded.",
+ "githubRunId": "41288231470",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "Be on Guard! Be Alert!",
+   "url": "https://jerusalemmother.com/en/word/wake-up/",
+   "result": null,
+   "at": "2026-11-01T08:19:22.282Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Former Rain and Latter Rain",
+   "url": "https://churchofgod.wiki/en/Former_Rain_and_Latter_Rain",
+   "result": null,
+   "at": "2026-11-01T08:20:32.843Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "Book of Leviticus",
+   "url": "https://churchofgod.wiki/en/Book_of_Leviticus",
+   "result": null,
+   "at": "2026-11-01T08:21:41.373Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Messiah",
+   "url": "https://churchofgod.wiki/en/Messiah",
+   "result": null,
+   "at": "2026-11-01T08:22:48.925Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "Cornelius",
+   "url": "https://churchofgod.wiki/en/Cornelius",
+   "result": null,
+   "at": "2026-11-01T08:23:57.551Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "God the Mother Testified by All Creatures",
+   "url": "https://www.youtube.com/watch?v=cW-Vwkmhtu8",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-01T08:24:06.002Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "John the Baptist",
+   "url": "https://churchofgod.wiki/en/John_the_Baptist",
+   "result": null,
+   "at": "2026-11-01T08:25:12.746Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "The Spirit of Slavery and the Spirit of Sonship",
+   "url": "https://watv.org/bible_word/spirit-of-sonship/",
+   "result": null,
+   "at": "2026-11-01T08:26:22.291Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Amen",
+   "url": "https://churchofgod.wiki/en/Amen",
+   "result": null,
+   "at": "2026-11-01T08:27:29.829Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "“Our Mother” Writing and Photo Exhibition",
+   "url": "https://churchofgod.wiki/en/%E2%80%9COur_Mother%E2%80%9D_Writing_and_Photo_Exhibition",
+   "result": null,
+   "at": "2026-11-01T08:28:36.467Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 658
+}
