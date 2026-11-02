@@ -401,6 +401,7 @@ const methods = {
     if (job.kind === 'edu-status') {
       inst.status = 'done';
       inst.doneAt = this.iso();
+      if (this.eduStore && res.data) this.eduStore.write({ at: this.iso(), ...res.data });
       await this.say(this.eduReport(res.data), false);
     }
   },

@@ -1,0 +1,639 @@
+<title>Young Adult Group Status</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">
+<style>
+/* A leader's weekly ledger: one sticky week bar, then a tab per question. Goal state is carried by a
+   filled pill, so a glance down a column shows who is on track. */
+:root {
+  --bg: #f3f6f7; --panel: #ffffff; --fg: #15262b; --muted: #55686f; --line: #d5dfe2; --soft: #e8eff1;
+  --accent: #0d5f6b; --accent-fg: #ffffff; --bar: #a9c3c9;
+  --met: #d7efdf; --met-fg: #14532d; --miss: #fbdcd8; --miss-fg: #8c1d13; --behind: #fbeccb; --behind-fg: #70500a;
+  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif; --body: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f191c; --panel: #172428; --fg: #e6eef0; --muted: #9db0b6; --line: #2c3e44; --soft: #203035;
+  --accent: #58bcc9; --accent-fg: #06282d; --bar: #47626a;
+  --met: #173d27; --met-fg: #a8e6bf; --miss: #4d1f1a; --miss-fg: #f8b9b1; --behind: #443412; --behind-fg: #f2d68e; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0f191c; --panel: #172428; --fg: #e6eef0; --muted: #9db0b6; --line: #2c3e44; --soft: #203035;
+  --accent: #58bcc9; --accent-fg: #06282d; --bar: #47626a;
+  --met: #173d27; --met-fg: #a8e6bf; --miss: #4d1f1a; --miss-fg: #f8b9b1; --behind: #443412; --behind-fg: #f2d68e; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.45 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 76rem; margin-inline: auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: 1.75rem; line-height: 1.15; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; margin: 0; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: grid; gap: 10px; padding-block: 6px 8px; border-bottom: 1px solid var(--line); }
+.bar-top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.week { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tabs button { background: none; border: 0; border-radius: 6px; padding: 6px 10px; color: var(--muted); white-space: nowrap; }
+.tabs button[aria-current="page"] { background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
+button.link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-align: left; }
+button.danger { color: var(--miss-fg); }
+button:disabled { opacity: .45; cursor: default; }
+select, input[type="text"], input[type="number"] { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; max-width: 100%; }
+input[type="number"] { width: 5.5em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label.field { display: grid; gap: 3px; font-size: .875rem; color: var(--muted); min-width: 0; }
+label.check { display: flex; gap: 6px; align-items: center; font-size: .875rem; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+.big { font-family: var(--display); font-size: 2rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score { cursor: pointer; text-align: left; font: inherit; }
+.score[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.add { border-style: dashed; display: grid; place-content: center; gap: 4px; text-align: center; min-height: 8rem; color: var(--accent); font-weight: 700; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.met { background: var(--met); color: var(--met-fg); }
+.missed { background: var(--miss); color: var(--miss-fg); font-weight: 700; }
+.behind { background: var(--behind); color: var(--behind-fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: .875rem; font-weight: 700; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--soft); vertical-align: top; }
+th.n, td.n { text-align: right; }
+th button { background: none; border: 0; padding: 0; color: inherit; font-weight: 700; text-align: inherit; }
+.sticky { position: sticky; left: 0; background: var(--panel); }
+.bars text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bars rect { fill: var(--bar); }
+.bars rect.now { fill: var(--accent); }
+.bars rect.open { opacity: .55; }
+.bars line.goal { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 4 3; }
+.follow { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.editor { display: grid; gap: 10px; }
+.editor .fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); align-items: end; }
+.editor.off { opacity: .6; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; }
+details summary { cursor: pointer; color: var(--accent); }
+.people { display: grid; gap: 6px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); padding-top: 8px; }
+.status { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 4px 10px; border-radius: 6px; font-size: .875rem; }
+.note { background: var(--behind); color: var(--behind-fg); padding: 8px 12px; border-radius: 6px; }
+@media (prefers-reduced-motion: no-preference) { .bars rect { transition: fill .15s; } }
+</style>
+<div class="wrap" id="app"><p class="muted">Loading your group's numbers…</p></div>
+<div class="status" id="saved" hidden></div>
+<script>
+/*GOALS_LIB*/
+</script>
+<script>
+const G = window.GroupGoals;
+const TABS = [['overview', 'This week'], ['members', 'Members'], ['person', 'One person'], ['enter', 'Enter numbers'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names'], ['education', 'Education and evaluations']];
+const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'overview', person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
+let db = null;
+let dirty = false;
+
+// ---- small helpers ----
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden') el[k] = !!v;
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
+  return el;
+}
+const shortDay = (ymd) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
+const longDay = (ymd) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+const select = (attrs, options, value) => {
+  const el = h('select', attrs, options.map(([v, label]) => h('option', { value: v }, label)));
+  el.value = value;
+  return el;
+};
+const results = () => {
+  const today = S.status.today || S.today;
+  return G.allWeeks(S.status, S.config).map((w) => G.evaluate(S.status, S.config, w, today));
+};
+const members = () => (S.status.roster || []).map((m) => m.name);
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const shown = (c) => {
+  if (!c || c.value === null) return '';
+  return c.possible !== null ? `${c.value} of ${c.possible}` : String(c.value);
+};
+const goalWords = (cat) => {
+  if (cat.goalType === 'none' || cat.goal === null || cat.goal === '') return 'No goal set';
+  return cat.goalType === 'share' ? `Goal: ${cat.goal}% of days each` : `Goal: ${cat.goal} each per week`;
+};
+const pill = (cell) => {
+  const text = shown(cell);
+  if (!text) return '';
+  return ['met', 'missed', 'behind'].includes(cell.state) ? h('span', { class: `pill ${cell.state}` }, text) : text;
+};
+
+function save(rerender) {
+  dirty = true;
+  const note = document.getElementById('saved');
+  note.textContent = 'Saving…';
+  note.hidden = false;
+  clearTimeout(save.timer);
+  save.timer = setTimeout(async () => {
+    try {
+      if (!db) throw new Error('no store');
+      await db.doc('config/main').set(JSON.parse(JSON.stringify(S.config)));
+      dirty = false;
+      note.textContent = 'Saved';
+      setTimeout(() => { if (!dirty) note.hidden = true; }, 1500);
+    } catch (e) {
+      note.textContent = 'Not saved. Check your connection and change it again.';
+    }
+  }, 500);
+  if (rerender) render();
+}
+
+// ---- charts ----
+
+function bars(rows, { width, height, goal, label, labelDates }) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('width', '100%');
+  svg.setAttribute('class', 'bars');
+  svg.setAttribute('role', 'img');
+  const top = label ? 18 : 2;
+  const bottom = labelDates ? 20 : 2;
+  const max = Math.max(1, goal || 0, ...rows.map((r) => r.value || 0));
+  const y = (v) => top + (height - top - bottom) * (1 - v / max);
+  const step = width / Math.max(rows.length, 1);
+  const gap = Math.min(step * 0.25, 8);
+  const add = (name, attrs, text) => {
+    const el = document.createElementNS(ns, name);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (text !== undefined) el.textContent = text;
+    svg.append(el);
+    return el;
+  };
+  const skip = step < 44 ? 2 : 1;
+  rows.forEach((r, i) => {
+    const x = i * step + gap / 2;
+    const w = Math.min(step - gap, 44);
+    const cx = x + w / 2;
+    if (r.value !== null) {
+      const rect = add('rect', { x, y: y(r.value), width: w, height: Math.max(y(0) - y(r.value), 1), rx: 3, class: `${r.now ? 'now' : ''} ${r.open ? 'open' : ''}` });
+      if (r.onclick) { rect.style.cursor = 'pointer'; rect.addEventListener('click', r.onclick); }
+      if (label) add('text', { x: cx, y: y(r.value) - 5, 'text-anchor': 'middle' }, r.label);
+    }
+    if (labelDates && (rows.length - 1 - i) % skip === 0) add('text', { x: cx, y: height - 5, 'text-anchor': 'middle' }, shortDay(r.week));
+  });
+  if (goal) add('line', { x1: 0, x2: width, y1: y(goal), y2: y(goal), class: 'goal' });
+  return svg;
+}
+
+const trendRows = (all, catId) => all.map((r) => {
+  const g = r.groups.find((x) => x.cat.id === catId);
+  if (!g || !g.counted) return { week: r.week, value: null, open: !r.complete, now: r.week === S.week };
+  const share = g.possible > 0;
+  const value = share ? pct(g.total, g.possible) : g.total;
+  return { week: r.week, value, label: share ? `${value}%` : String(value), open: !r.complete, now: r.week === S.week, onclick: () => { S.week = r.week; render(); } };
+});
+
+// ---- This week ----
+
+function overview(all, now) {
+  const follow = now.members.filter((m) => m.followUp.length);
+  const prevIdx = all.findIndex((r) => r.week === now.week) - 1;
+  const prev = prevIdx >= 0 ? all[prevIdx] : null;
+  if (!S.chart || !now.cats.some((c) => c.id === S.chart)) S.chart = now.cats[0] && now.cats[0].id;
+  const cards = now.groups.map((g) => {
+    const share = g.possible > 0;
+    const before = prev && prev.groups.find((x) => x.cat.id === g.cat.id);
+    const value = share ? pct(g.total, g.possible) : g.total;
+    const was = before && before.counted ? (before.possible > 0 ? pct(before.total, before.possible) : before.total) : null;
+    const change = was === null ? '' : value === was ? 'Same as the week before' : `${value > was ? '+' : ''}${value - was}${share ? ' points' : ''} from the week before`;
+    return h('button', { class: 'card score', 'aria-pressed': String(S.chart === g.cat.id), onclick: () => { S.chart = g.cat.id; render(); } },
+      h('h3', null, g.cat.name),
+      h('div', { class: 'big' }, g.counted ? (share ? `${value}%` : String(g.total)) : ''),
+      g.counted ? h('p', { class: 'small muted' }, share ? `${g.total} of ${g.possible} days. ` : '', g.withGoal ? `${g.atGoal} of ${g.withGoal} members at goal.` : goalWords(g.cat) + '.') : h('p', { class: 'small muted' }, g.cat.source === 'manual' ? 'Nothing entered for this week yet.' : 'No records for this week.'),
+      g.groupGoal !== null ? h('p', { class: 'small' }, h('span', { class: `pill ${g.groupState}` }, `Group goal ${g.groupGoal}${g.cat.goalType === 'share' ? '%' : ''}`)) : null,
+      change ? h('p', { class: 'small muted' }, change) : null,
+    );
+  });
+  const chartBox = h('div', { id: 'chart-box' });
+  const chartGroup = now.groups.find((g) => g.cat.id === S.chart);
+  after.push(() => {
+    if (!chartGroup) return;
+    chartBox.replaceChildren(bars(trendRows(all, S.chart), { width: Math.max(chartBox.clientWidth, 260), height: 210, goal: chartGroup.groupGoal, label: true, labelDates: true }));
+  });
+  return [
+    h('section', { id: 'takeaway' },
+      h('h2', null, !now.complete ? 'This week is still going. Nothing counts as missed until Saturday ends.' : follow.length ? `${follow.length} of ${now.members.length} members need follow-up.` : 'Everyone is on track.'),
+    ),
+    h('section', { class: 'grid', 'aria-label': 'Categories' }, cards,
+      h('button', { class: 'card add', onclick: () => go('goals', 'new-name') }, '+ Add a category or goal')),
+    h('section', { class: 'two' },
+      h('div', { class: 'card' },
+        h('h2', null, chartGroup ? `${chartGroup.cat.name}, week by week` : 'Week by week'),
+        h('p', { class: 'small muted' }, 'Tap a card above to change this chart, or a bar to open that week. The lighter bar is a week still in progress.', chartGroup && chartGroup.groupGoal !== null ? ' The dashed line is the group goal.' : ''),
+        chartBox),
+      h('div', { class: 'card', id: 'follow-up' },
+        h('h2', null, 'Follow up'),
+        follow.length
+          ? h('ul', { class: 'follow' }, follow.map((m) => h('li', null, h('button', { class: 'link', onclick: () => openPerson(m.name) }, m.name), h('div', { class: 'small muted' }, m.followUp.join(', ')))))
+          : h('p', { class: 'muted' }, now.complete ? 'Nobody this week.' : 'Shows once the week is over.'),
+        h('p', { class: 'small muted' }, 'You choose what counts here under Goals and categories.')),
+    ),
+  ];
+}
+
+// ---- Members ----
+
+function memberTable(now) {
+  const rows = now.members.slice();
+  const value = (m) => {
+    if (!S.sort) return m.followUp.length;
+    if (S.sort === '__name') return m.name;
+    const c = m.cells[S.sort];
+    if (!c || c.value === null) return -1;
+    return c.possible ? c.value / c.possible : c.value;
+  };
+  rows.sort((a, b) => {
+    const x = value(a);
+    const y = value(b);
+    const d = typeof x === 'string' ? x.localeCompare(y) : x - y;
+    return (S.sortUp ? d : -d) || a.name.localeCompare(b.name);
+  });
+  const head = (id, label, cls) => h('th', { class: cls, 'aria-sort': S.sort === id ? (S.sortUp ? 'ascending' : 'descending') : null },
+    h('button', { onclick: () => { if (S.sort === id) S.sortUp = !S.sortUp; else { S.sort = id; S.sortUp = id === '__name'; } render(); } }, label));
+  return h('section', { class: 'card', id: 'members' },
+    h('h2', null, 'Members this week'),
+    h('div', { class: 'legend small muted' },
+      h('span', { class: 'pill met' }, 'At goal'), h('span', { class: 'pill missed' }, 'Missed'), h('span', { class: 'pill behind' }, 'Not there yet'),
+      h('span', null, 'A blank means no record for that person. Tap a heading to sort, a name to open the person.')),
+    h('div', { class: 'scroll' }, h('table', null,
+      h('thead', null, h('tr', null, head('__name', 'Member', 'sticky'), now.cats.map((c) => head(c.id, c.name, 'n')), h('th', null, 'Follow up'))),
+      h('tbody', null, rows.map((m) => h('tr', null,
+        h('td', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openPerson(m.name) }, m.name)),
+        now.cats.map((c) => h('td', { class: 'n' }, pill(m.cells[c.id]))),
+        h('td', { class: 'small' }, m.followUp.join(', ')))))))
+  );
+}
+
+// ---- One person ----
+
+function personView(all, now) {
+  const names = now.members.map((m) => m.name);
+  if (!names.includes(S.person)) S.person = names[0];
+  const me = now.members.find((m) => m.name === S.person);
+  if (!me) return h('p', { class: 'muted' }, 'No members yet.');
+  const daily = G.linkedDaily(S.status, S.config).filter((d) => d.name === me.name && d.date >= now.week && d.date <= now.weekEnd);
+  const cards = now.cats.map((cat) => {
+    const cell = me.cells[cat.id];
+    const box = h('div');
+    const rows = all.map((r) => {
+      const c = (r.members.find((m) => m.name === me.name) || { cells: {} }).cells[cat.id];
+      const v = !c || c.value === null ? null : c.possible ? pct(c.value, c.possible) : c.value;
+      return { week: r.week, value: v, open: !r.complete, now: r.week === now.week, onclick: () => { S.week = r.week; render(); } };
+    });
+    after.push(() => box.replaceChildren(bars(rows, { width: Math.max(box.clientWidth, 160), height: 48 })));
+    const custom = (cat.overrides || {})[me.name];
+    return h('div', { class: 'card' },
+      h('h3', null, cat.name),
+      h('div', { class: 'big' }, pill(cell) || h('span', { class: 'muted small' }, 'No record')),
+      box,
+      cat.goalType === 'none' ? h('p', { class: 'small muted' }, 'No goal set') : h('label', { class: 'field' },
+        `Personal goal${cat.goalType === 'share' ? ' (% of days)' : ''}`,
+        h('input', { type: 'number', min: 0, step: 'any', value: custom === undefined || custom === null ? '' : custom, placeholder: String(cat.goal ?? ''), 'aria-label': `Personal goal for ${cat.name}`, onchange: (e) => {
+          cat.overrides = cat.overrides || {};
+          if (e.target.value === '') delete cat.overrides[me.name]; else cat.overrides[me.name] = +e.target.value;
+          save(false);
+        } })),
+    );
+  });
+  return [
+    h('div', { class: 'row' }, h('label', { class: 'field' }, 'Member', select({ id: 'person-pick', onchange: (e) => { S.person = e.target.value; render(); } }, names.map((n) => [n, n]), me.name))),
+    me.followUp.length ? h('p', null, h('strong', null, 'Follow up: '), me.followUp.join(', ')) : null,
+    h('section', { class: 'grid' }, cards),
+    h('section', { class: 'card', id: 'days' }, h('h2', null, 'Day by day'),
+      daily.length ? h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, ['Date', 'Connected', 'Unconnected', 'Memo', 'Activities', 'Prayer', 'Minutes'].map((t, i) => h('th', { class: [1, 2, 6].includes(i) ? 'n' : null }, t)))),
+        h('tbody', null, daily.map((d) => h('tr', null,
+          h('td', null, longDay(d.date)), h('td', { class: 'n' }, d.connected ?? ''), h('td', { class: 'n' }, d.unconnected ?? ''),
+          h('td', null, d.memo ?? ''), h('td', null, (d.acts || []).join(', ')), h('td', null, d.prayer ?? ''), h('td', { class: 'n' }, d.prayerMinutes ?? '')))))) : h('p', { class: 'muted' }, 'No days on record for this week.')),
+  ];
+}
+
+// ---- Enter numbers ----
+
+function enterView(now) {
+  const cats = S.config.categories.filter((c) => c.source === 'manual' && !c.hidden);
+  if (!cats.length) {
+    return h('section', { class: 'card' }, h('h2', null, 'Nothing to enter yet'),
+      h('p', null, 'This is where you type numbers My Memo and Zoom can\'t supply, such as visits or Bible studies. Add a category and choose "I enter it by hand".'),
+      h('div', null, h('button', { class: 'primary', onclick: () => go('goals', 'new-name') }, 'Add a category')));
+  }
+  const put = (catId, name, value) => {
+    const e = S.config.entries;
+    e[now.week] = e[now.week] || {};
+    e[now.week][catId] = e[now.week][catId] || {};
+    if (value === null) delete e[now.week][catId][name]; else e[now.week][catId][name] = value;
+    save(false);
+  };
+  return h('section', { class: 'card', id: 'enter' },
+    h('h2', null, `Numbers for ${shortDay(now.week)} to ${shortDay(now.weekEnd)}`),
+    h('p', { class: 'small muted' }, 'Leave a box empty if you have no number for that person. An empty box never counts against anyone.'),
+    h('div', { class: 'scroll' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', { class: 'sticky' }, 'Member'), cats.map((c) => h('th', null, c.name)))),
+      h('tbody', null, now.members.map((m) => h('tr', null,
+        h('td', { class: 'sticky' }, m.name),
+        cats.map((c) => {
+          const v = (((S.config.entries[now.week] || {})[c.id]) || {})[m.name];
+          const id = `e-${c.id}-${m.name}`.replace(/\W/g, '_');
+          return h('td', null, c.manualKind === 'yesno'
+            ? h('input', { type: 'checkbox', id, checked: v === 1, 'aria-label': `${c.name} for ${m.name}`, onchange: (e) => put(c.id, m.name, e.target.checked ? 1 : 0) })
+            : h('input', { type: 'number', id, min: 0, step: 'any', value: v ?? '', 'aria-label': `${c.name} for ${m.name}`, onchange: (e) => put(c.id, m.name, e.target.value === '' ? null : +e.target.value) }));
+        })))))));
+}
+
+// ---- Goals and categories ----
+
+function newId(name) {
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'category';
+  const taken = new Set(S.config.categories.map((c) => c.id));
+  let id = base;
+  for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
+  return id;
+}
+
+function goalFields(cat, sources, onchange) {
+  const src = sources.find((s) => s.id === cat.source);
+  const kinds = [['none', 'No goal'], ['count', 'A number each week']];
+  if (src && src.days) kinds.push(['share', 'A share of the days']);
+  return [
+    h('label', { class: 'field' }, 'Goal for each person', select({ onchange: (e) => {
+      cat.goalType = e.target.value;
+      if (cat.goalType !== 'none' && (cat.goal === null || cat.goal === undefined)) cat.goal = cat.goalType === 'share' ? 50 : 1;
+      onchange();
+    } }, kinds, cat.goalType)),
+    cat.goalType === 'none' ? null : h('label', { class: 'field' }, cat.goalType === 'share' ? 'Percent of days' : 'Number each week',
+      h('input', { type: 'number', min: 0, step: 'any', value: cat.goal ?? '', onchange: (e) => { cat.goal = e.target.value === '' ? null : +e.target.value; save(false); } })),
+    h('label', { class: 'field' }, cat.goalType === 'share' ? 'Group goal (percent)' : 'Group goal (total each week)',
+      h('input', { type: 'number', min: 0, step: 'any', value: cat.groupGoal ?? '', placeholder: 'None', onchange: (e) => { cat.groupGoal = e.target.value === '' ? null : +e.target.value; save(false); } })),
+  ];
+}
+
+function categoryEditor(cat, i, sources) {
+  const list = S.config.categories;
+  const move = (d) => { const j = i + d; [list[i], list[j]] = [list[j], list[i]]; save(true); };
+  const srcOptions = sources.map((s) => [s.id, s.label]);
+  if (!sources.some((s) => s.id === cat.source)) srcOptions.push([cat.source, cat.source]);
+  const custom = Object.keys(cat.overrides || {}).length;
+  return h('div', { class: `card editor ${cat.hidden ? 'off' : ''}`, id: `cat-${cat.id}` },
+    h('div', { class: 'fields' },
+      h('label', { class: 'field' }, 'Name', h('input', { type: 'text', value: cat.name, onchange: (e) => { cat.name = e.target.value.trim() || cat.name; save(false); } })),
+      h('label', { class: 'field' }, 'Where the number comes from', select({ onchange: (e) => {
+        cat.source = e.target.value;
+        const s = sources.find((x) => x.id === cat.source);
+        if (cat.goalType === 'share' && !(s && s.days)) cat.goalType = 'count';
+        save(true);
+      } }, srcOptions, cat.source)),
+      cat.source === 'manual' ? h('label', { class: 'field' }, 'What you enter', select({ onchange: (e) => { cat.manualKind = e.target.value; save(true); } }, [['number', 'A number'], ['yesno', 'Yes or no']], cat.manualKind || 'number')) : null,
+      goalFields(cat, sources, () => save(true))),
+    h('div', { class: 'tools' },
+      h('div', { class: 'row' },
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: cat.followUp, onchange: (e) => { cat.followUp = e.target.checked; save(false); } }), 'Missing the goal means follow-up'),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !cat.hidden, onchange: (e) => { cat.hidden = !e.target.checked; save(true); } }), 'Show on the page')),
+      h('div', { class: 'row' },
+        h('button', { disabled: i === 0, onclick: () => move(-1), 'aria-label': `Move ${cat.name} up` }, 'Up'),
+        h('button', { disabled: i === list.length - 1, onclick: () => move(1), 'aria-label': `Move ${cat.name} down` }, 'Down'),
+        S.confirm === cat.id
+          ? [h('span', { class: 'small' }, cat.source === 'manual' ? 'Remove it? Numbers you entered stay saved.' : 'Remove it?'),
+            h('button', { class: 'danger', onclick: () => { list.splice(i, 1); S.confirm = null; save(true); } }, 'Remove'),
+            h('button', { onclick: () => { S.confirm = null; render(); } }, 'Keep')]
+          : h('button', { class: 'danger', onclick: () => { S.confirm = cat.id; render(); } }, 'Remove'))),
+    cat.goalType === 'none' ? null : h('details', { open: custom > 0 ? true : null },
+      h('summary', { class: 'small' }, `Personal goals${custom ? ` (${custom})` : ''}`),
+      h('div', { class: 'people' }, members().map((n) => h('label', { class: 'field' }, n,
+        h('input', { type: 'number', min: 0, step: 'any', value: (cat.overrides || {})[n] ?? '', placeholder: String(cat.goal ?? ''), onchange: (e) => {
+          cat.overrides = cat.overrides || {};
+          if (e.target.value === '') delete cat.overrides[n]; else cat.overrides[n] = +e.target.value;
+          save(false);
+        } }))))),
+  );
+}
+
+function goalsView() {
+  const sources = G.sources(S.status);
+  const draft = S.draft || (S.draft = { name: '', source: 'manual', goalType: 'count', goal: 1, groupGoal: null, followUp: false, hidden: false, overrides: {} });
+  const nameInput = h('input', { type: 'text', id: 'new-name', value: draft.name, placeholder: 'For example, Bible studies', oninput: (e) => { draft.name = e.target.value; } });
+  const addIt = () => {
+    const name = draft.name.trim();
+    if (!name) { nameInput.focus(); return; }
+    S.config.categories.push({ ...draft, name, id: newId(name) });
+    S.draft = null;
+    save(true);
+  };
+  const hidden = new Set(S.config.hiddenMembers || []);
+  const added = S.config.addMembers || [];
+  let person = '';
+  return [
+    h('section', { class: 'card editor', id: 'new-category' },
+      h('h2', null, 'Add a category'),
+      h('div', { class: 'fields' },
+        h('label', { class: 'field' }, 'Name', nameInput),
+        h('label', { class: 'field' }, 'Where the number comes from', select({ id: 'new-source', onchange: (e) => {
+          draft.source = e.target.value;
+          const s = sources.find((x) => x.id === draft.source);
+          if (draft.goalType === 'share' && !(s && s.days)) draft.goalType = 'count';
+          render();
+        } }, sources.map((s) => [s.id, s.label]), draft.source)),
+        draft.source === 'manual' ? h('label', { class: 'field' }, 'What you enter', select({ onchange: (e) => { draft.manualKind = e.target.value; } }, [['number', 'A number'], ['yesno', 'Yes or no']], draft.manualKind || 'number')) : null,
+        goalFields(draft, sources, () => render())),
+      h('div', { class: 'tools' },
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: draft.followUp, onchange: (e) => { draft.followUp = e.target.checked; } }), 'Missing the goal means follow-up'),
+        h('button', { class: 'primary', onclick: addIt }, 'Add category'))),
+    h('section', { class: 'stack', id: 'categories' },
+      h('h2', null, 'Your categories'),
+      h('p', { class: 'small muted' }, 'Changes save by themselves and show here right away. The Sunday text picks them up after the next nightly update. A new activity in My Memo appears in the "Where the number comes from" list by itself.'),
+      S.config.categories.map((c, i) => categoryEditor(c, i, sources))),
+    h('section', { class: 'card', id: 'people' },
+      h('h2', null, 'People in the group'),
+      h('p', { class: 'small muted' }, 'Untick someone to leave them off the page. Someone you add appears after the next nightly update, and only their prayer attendance shows unless they are on your My Memo list.'),
+      h('div', { class: 'people' }, members().map((n) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !hidden.has(n), onchange: (e) => {
+        S.config.hiddenMembers = (S.config.hiddenMembers || []).filter((x) => x !== n);
+        if (!e.target.checked) S.config.hiddenMembers.push(n);
+        save(false);
+      } }), n))),
+      added.filter((n) => !members().includes(n)).length ? h('p', { class: 'small muted' }, `Waiting for the next update: ${added.filter((n) => !members().includes(n)).join(', ')}`) : null,
+      h('div', { class: 'row' },
+        h('label', { class: 'field' }, 'Add a person (full name)', h('input', { type: 'text', id: 'new-person', oninput: (e) => { person = e.target.value; } })),
+        h('button', { onclick: () => {
+          const n = person.trim();
+          if (!n) return;
+          S.config.addMembers = [...added.filter((x) => x !== n), n];
+          save(true);
+        } }, 'Add person'))),
+  ];
+}
+
+// ---- Zoom names ----
+
+function zoomView() {
+  const aliases = S.config.aliases || {};
+  const ignored = new Set(S.config.zoomIgnored || []);
+  const byName = new Map();
+  for (const z of S.status.zoom || []) {
+    const row = byName.get(z.name) || { name: z.name, times: 0, last: '' };
+    row.times++;
+    if (z.date > row.last) row.last = z.date;
+    byName.set(z.name, row);
+  }
+  const all = [...byName.values()].sort((a, b) => b.times - a.times || a.name.localeCompare(b.name));
+  const open = all.filter((r) => !aliases[r.name] && !ignored.has(r.name));
+  const linked = Object.entries(aliases);
+  const people = [['', 'Link to…'], ...members().map((n) => [n, n])];
+  return [
+    h('section', { class: 'card', id: 'zoom-open' },
+      h('h2', null, 'Zoom names nobody in the group matches'),
+      h('p', { class: 'small muted' }, 'If one of these is your member under a nickname, link them and their attendance counts right away. People from outside your group can be set aside.'),
+      open.length ? h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Zoom name'), h('th', { class: 'n' }, 'Gatherings'), h('th', null, 'Last seen'), h('th', null, ''))),
+        h('tbody', null, open.map((r) => h('tr', null,
+          h('td', null, r.name), h('td', { class: 'n' }, r.times), h('td', null, shortDay(r.last)),
+          h('td', null, h('div', { class: 'row' },
+            select({ 'aria-label': `Link ${r.name} to a member`, onchange: (e) => { if (e.target.value) { S.config.aliases = { ...aliases, [r.name]: e.target.value }; save(true); } } }, people, ''),
+            h('button', { onclick: () => { S.config.zoomIgnored = [...(S.config.zoomIgnored || []), r.name]; save(true); } }, 'Not in my group')))))))) : h('p', { class: 'muted' }, 'All sorted.')),
+    linked.length ? h('section', { class: 'card', id: 'zoom-linked' }, h('h2', null, 'Linked names'),
+      h('ul', { class: 'follow' }, linked.map(([z, m]) => h('li', { class: 'row' }, h('span', null, `${z} counts as ${m}`), h('button', { onclick: () => {
+        const next = { ...aliases }; delete next[z]; S.config.aliases = next; save(true);
+      } }, 'Unlink'))))) : null,
+    ignored.size ? h('section', { class: 'card', id: 'zoom-ignored' }, h('details', null, h('summary', null, `Set aside (${ignored.size})`),
+      h('ul', { class: 'follow' }, [...ignored].sort().map((z) => h('li', { class: 'row' }, h('span', null, z), h('button', { onclick: () => {
+        S.config.zoomIgnored = S.config.zoomIgnored.filter((x) => x !== z); save(true);
+      } }, 'Bring back')))))) : null,
+  ];
+}
+
+// ---- Education and evaluations ----
+
+function educationView() {
+  const table = (cols, rows) => h('div', { class: 'scroll' }, h('table', null,
+    h('thead', null, h('tr', null, cols.map(([, t]) => h('th', null, t)))),
+    h('tbody', null, rows.map((r) => h('tr', null, cols.map(([f]) => h('td', null, r[f] ?? '')))))));
+  const edu = S.status.education || [];
+  const evals = S.status.evaluations || [];
+  return h('section', { class: 'two' },
+    h('div', { class: 'card', id: 'education' }, h('h2', null, 'Education'),
+      edu.length ? table([['name', 'Member'], ['course', 'Course'], ['stage', 'Stage'], ['current', 'This month'], ['previous', 'Last month']], edu)
+        : h('p', { class: 'muted' }, 'Fills in after the next Friday 6 PM education report.')),
+    h('div', { class: 'card', id: 'evaluations' }, h('h2', null, 'Sermon evaluations you gave'),
+      h('p', { class: 'small muted' }, 'Only the ones on your own My Memo account. Other leaders\' evaluations aren\'t visible to you.'),
+      evals.length ? table([['date', 'Date'], ['presenter', 'Presenter'], ['subject', 'Subject']], evals) : h('p', { class: 'muted' }, 'None yet.')));
+}
+
+// ---- the page ----
+
+let after = [];
+function openPerson(name) { S.person = name; go('person'); }
+function go(tab, focusId) {
+  S.tab = tab;
+  try { history.replaceState(null, '', `#${tab}`); } catch (_) { /* the frame may refuse; the tab still changes */ }
+  render();
+  window.scrollTo(0, 0);
+  if (focusId) { const el = document.getElementById(focusId); if (el) el.focus(); }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (S.error) { app.replaceChildren(h('h1', null, 'Young Adult Group Status'), h('p', { class: 'note' }, S.error)); return; }
+  if (!S.status) return;
+  after = [];
+  const all = results();
+  if (!all.length) { app.replaceChildren(h('h1', null, 'Young Adult Group Status'), h('p', { class: 'muted' }, 'No records yet. The first ones arrive with the next nightly update.')); return; }
+  const weeks = all.map((r) => r.week);
+  if (!weeks.includes(S.week)) {
+    const done = all.filter((r) => r.complete);
+    S.week = (done.length ? done[done.length - 1] : all[all.length - 1]).week;
+  }
+  const at = weeks.indexOf(S.week);
+  const now = all[at];
+  const stale = S.status.today && S.today && (Date.parse(S.today) - Date.parse(S.status.today)) / 86400000 >= 2;
+  const views = {
+    overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
+    enter: () => enterView(now), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(),
+  };
+  const zoomOpen = new Set((S.status.zoom || []).map((z) => z.name).filter((n) => !(S.config.aliases || {})[n] && !(S.config.zoomIgnored || []).includes(n))).size;
+  app.replaceChildren(...[
+    h('header', { id: 'top' }, h('h1', null, 'Young Adult Group Status'),
+      h('p', { class: 'small muted' }, S.status.today ? `Records through ${longDay(S.status.today)}. Updates every night.` : '')),
+    stale ? h('p', { class: 'note' }, `The last update was ${shortDay(S.status.today)}. The nightly update may have stopped, so these numbers can be behind.`) : null,
+    S.readonly ? h('p', { class: 'note' }, 'You can look at this page here, but changes can\'t be saved from this view.') : null,
+    h('nav', { class: 'bar', 'aria-label': 'Week and sections' },
+      h('div', { class: 'bar-top' },
+        h('div', { class: 'week' },
+          h('button', { disabled: at === 0, 'aria-label': 'Week before', onclick: () => { S.week = weeks[at - 1]; render(); } }, '‹'),
+          select({ id: 'week-pick', 'aria-label': 'Week', onchange: (e) => { S.week = e.target.value; render(); } },
+            all.slice().reverse().map((r) => [r.week, `${shortDay(r.week)} to ${shortDay(r.weekEnd)}${r.complete ? '' : ' (so far)'}`]), S.week),
+          h('button', { disabled: at === weeks.length - 1, 'aria-label': 'Week after', onclick: () => { S.week = weeks[at + 1]; render(); } }, '›'))),
+      h('div', { class: 'tabs' }, TABS.map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, id === 'zoom' && zoomOpen ? `${label} (${zoomOpen})` : label)))),
+    views[S.tab](),
+  ].flat(Infinity).filter(Boolean));
+  for (const fn of after) fn();
+}
+
+function fail(message) { S.error = message; render(); }
+
+async function loadStatus(url) {
+  if (!url) { fail('No records yet. The first ones arrive with the next nightly update.'); return; }
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(String(res.status));
+    S.status = await res.json();
+    S.error = '';
+    render();
+  } catch (e) {
+    fail('The group\'s numbers didn\'t load. Reload the page; if this keeps happening, tell Claude.');
+  }
+}
+
+async function start() {
+  S.today = new Date().toISOString().slice(0, 10);
+  const hash = location.hash.slice(1);
+  if (TABS.some(([id]) => id === hash)) S.tab = hash;
+  db = window.claude ? await window.claude.use('db') : null;
+  const user = window.claude ? await window.claude.use('user') : null;
+  const can = user && user.can ? await user.can('data.write') : null;
+  S.readonly = !db || can === false;
+  if (!db) { fail('This view can\'t reach the group\'s numbers. Open the page from its link in Claude.'); return; }
+  let current = null;
+  db.doc('config/main').onSnapshot((snap) => {
+    if (dirty) return;
+    const next = G.normalize(snap.exists ? snap.data() : null);
+    if (JSON.stringify(next) === JSON.stringify(S.config)) return;
+    S.config = next;
+    const typing = document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName);
+    if (!typing) render();
+  }, () => {});
+  db.doc('source/current').onSnapshot((snap) => {
+    const url = snap.exists ? snap.data().url : null;
+    if (url === current && S.status) return;
+    current = url;
+    loadStatus(url);
+  }, () => fail('The group\'s numbers didn\'t load. Reload the page; if this keeps happening, tell Claude.'));
+}
+
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => {
+  const typing = document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName);
+  if (!typing) render();
+}, 200); });
+start();
+</script>

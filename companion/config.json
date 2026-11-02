@@ -23,5 +23,14 @@
     "branch": "mm-runs",
     "keychainService": "mymemo-github-read",
     "everyMin": 10
+  },
+  "groupStatus": {
+    "enabled": true,
+    "repo": "lovelaceaml-hub/my-memo-automation",
+    "branch": "group-status", "goalsBranch": "claude/group-goals",
+    "exportAt": "21:45",
+    "summaryDay": 0,
+    "summaryAt": "18:00",
+    "prayerFolder": "~/Library/CloudStorage/GoogleDrive-lovelace.aml@gmail.com/My Drive/Automation/Zoom Reports/New WM Prayer Gathering Reports"
   }
 }
