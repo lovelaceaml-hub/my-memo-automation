@@ -30,9 +30,9 @@ const LOGIN_REASONS = {
 };
 
 class Helper {
-  constructor({ store, send, config, history = null, groupStore = null, evalStore = null, unitStore = null, now = () => new Date(), random = Math.random,
+  constructor({ store, send, config, history = null, groupStore = null, evalStore = null, unitStore = null, eduStore = null, now = () => new Date(), random = Math.random,
     launchChrome = () => {}, launchMission = () => {}, beat = () => {}, cloudSync = null, log = () => {} }) {
-    Object.assign(this, { store, send, config, history, groupStore, evalStore, unitStore, now, random, launchChrome, launchMission, beat, cloudSync, log });
+    Object.assign(this, { store, send, config, history, groupStore, evalStore, unitStore, eduStore, now, random, launchChrome, launchMission, beat, cloudSync, log });
   }
 
   get d() { return this.store.data; }

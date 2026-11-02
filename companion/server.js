@@ -28,6 +28,7 @@ const { CloudSync, keychainSecret, ghToken } = require('./lib/cloudsync.js');
 const { makeQuery } = require('./lib/queue.js');
 const { pinRoute } = require('./lib/pin.js');
 const { CommentDrafts } = require('./lib/comments.js');
+const { GroupStatus, readZoomFolder } = require('./lib/groupstatus.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(__dirname, 'data');
@@ -113,6 +114,13 @@ const unitStore = {
   write(all) { fs.writeFileSync(unitFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(unitFile + '.tmp', unitFile); },
 };
 
+// The last education status read (Friday 6 PM), kept for the group status.
+const eduFile = path.join(DATA, 'education-status.json');
+const eduStore = {
+  read() { try { return JSON.parse(fs.readFileSync(eduFile, 'utf8')); } catch (_) { return {}; } },
+  write(all) { fs.writeFileSync(eduFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(eduFile + '.tmp', eduFile); },
+};
+
 // The same launcher the 1:00 AM timer uses (opens the Stage Map with #mmh-autorun).
 function launchMission() {
   execFile('/bin/launchctl', ['kickstart', `gui/${process.getuid()}/com.anthony.mymemo-online-mission`],
@@ -126,7 +134,7 @@ const cloudSync = cs.enabled === false || !cs.repo ? null : new CloudSync({
   getToken: () => keychainSecret(cs.keychainService || 'mymemo-github-read') || ghToken(),
 });
 
-const helper = new Helper({ store, send, config: cfg, history, groupStore, evalStore, unitStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
+const helper = new Helper({ store, send, config: cfg, history, groupStore, evalStore, unitStore, eduStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
 const loginPin = pinRoute({ log });
 // Comment drafts for the Past videos page, written in the background one video at a time.
 const drafts = new CommentDrafts({ file: path.join(DATA, 'comment-drafts.json'), history, log, config: cfg.commentDrafts || {},
@@ -295,6 +303,22 @@ server.on('error', (e) => {
   process.exit(1);
 });
 
+// The group status: built and pushed nightly, texted on Sunday evening (lib/groupstatus.js).
+const groupStatusFile = path.join(DATA, 'group-status-state.json');
+const gsCfg = cfg.groupStatus || {};
+const groupStatus = !gsCfg.enabled ? null : new GroupStatus({
+  config: gsCfg, helper, beat: heartbeat, log, getToken: () => ghToken(),
+  readStores: () => ({
+    groupDays: groupStore.read(), unitDays: unitStore.read(), evals: evalStore.read().rows || [],
+    education: eduStore.read(), extras: cfg.groupExtraMembers || [],
+  }),
+  readPrayer: () => readZoomFolder(home(gsCfg.prayerFolder)),
+  stateStore: {
+    read() { try { return JSON.parse(fs.readFileSync(groupStatusFile, 'utf8')); } catch (_) { return {}; } },
+    write(all) { fs.writeFileSync(groupStatusFile + '.tmp', JSON.stringify(all)); fs.renameSync(groupStatusFile + '.tmp', groupStatusFile); },
+  },
+});
+
 server.listen(cfg.port, '127.0.0.1', () => {
   log(`My Memo Helper companion listening on 127.0.0.1:${cfg.port}${dryRun ? ' (dry run: Signal messages are only logged)' : ''}` +
     `; Signal: ${queryQueue ? 'cloud queue' : 'files'}; cloud run sync: ${cloudSync ? 'on' : 'off'}`);
@@ -304,4 +328,5 @@ server.listen(cfg.port, '127.0.0.1', () => {
   setInterval(tick, 60 * 1000);
   setInterval(() => drafts.step().catch((e) => log('[comments] ' + e.message)), 60 * 1000);
   setInterval(() => heartbeat('mymemo-helper', true, 'running'), 30 * 60 * 1000);
+  if (groupStatus) setInterval(() => groupStatus.step().catch((e) => log('[group-status] ' + e.message)), 60 * 1000);
 });
