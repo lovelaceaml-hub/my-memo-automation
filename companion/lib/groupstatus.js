@@ -13,6 +13,7 @@ const D = require('./dates.js');
 // When a member shows up as needing follow-up (Sunday to Saturday).
 const FOLLOW_UP = { minMemoShare: 0.5, minPrayerShare: 0.5 };
 const PRAYER_MINUTES = 5; // the same line the attendance sheet uses: 5 minutes or more counts
+const EDU_WORDS = { full: 'Completed', half: 'Took part', x: 'Did not take part' };
 
 // ---- names ----
 
@@ -162,7 +163,7 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
   for (const e of evals) {
     const who = matchMasked(e.presenter, roster);
     if (!who) continue;
-    evalRows.push({ date: e.date, presenter: who.name, evaluator: shortName(String(e.evaluator || '').replace(/\s*\*\s*/g, '*')), subject: e.subject });
+    evalRows.push({ date: e.date, presenter: who.name, subject: e.subject });
     const key = `${weekOf(e.date)}|${who.name}`;
     presented.set(key, (presented.get(key) || 0) + 1);
   }
@@ -199,7 +200,7 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
   const eduRows = [];
   for (const row of (education && education.members) || []) {
     const m = byFull.get(row.name) || matchMember(row.name, roster);
-    if (m) eduRows.push({ name: m.name, course: row.course || '', stage: row.stage || '', current: row.current || '', previous: row.previous || '' });
+    if (m) eduRows.push({ name: m.name, course: row.course || '', stage: row.stage || '', current: EDU_WORDS[row.current] || '', previous: EDU_WORDS[row.previous] || '' });
   }
 
   return { roster, daily, weekly, education: eduRows, evaluations: evalRows, unmatched: [...unmatched].sort() };
