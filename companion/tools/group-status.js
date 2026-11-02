@@ -20,14 +20,16 @@ const today = D.ymdIn(cfg.timezone);
 
 let prayer = [];
 try { prayer = G.readZoomFolder(c.prayerFolder.replace(/^~/, os.homedir())); } catch (e) { console.error('Prayer reports not read:', e.message); }
+const goals = data('group-status-state.json').goals || {};
 const status = G.buildStatus({
   groupDays: data('group-activity.json'), unitDays: data('unit-activity.json'), evals: data('evaluations.json').rows || [],
-  education: data('education-status.json'), extras: cfg.groupExtraMembers || [], prayer, today,
+  education: data('education-status.json'), extras: [...(cfg.groupExtraMembers || []), ...(goals.addMembers || [])],
+  aliases: goals.aliases || {}, prayer, today,
 });
 
 (async () => {
-  console.log(`Members: ${status.roster.length}; days: ${new Set(status.daily.map((r) => r.date)).size}; Zoom names outside the group: ${status.unmatched.length}`);
-  console.log(G.weeklySummary(status, D.addDays(G.weekOf(today), -7)));
+  console.log(`Members: ${status.roster.length}; days: ${new Set(status.daily.map((r) => r.date)).size}; Zoom names outside the group: ${new Set(status.zoom.map((z) => z.name)).size}`);
+  console.log(G.weeklySummary(status, D.addDays(G.weekOf(today), -7), goals));
   if (process.argv.includes('--publish')) {
     const changed = await G.publish({ repo: c.repo, branch: c.branch, files: G.statusFiles(status), token: ghToken() });
     console.log(`Pushed: ${changed} file(s) changed`);

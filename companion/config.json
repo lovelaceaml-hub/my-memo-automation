@@ -27,7 +27,7 @@
   "groupStatus": {
     "enabled": true,
     "repo": "lovelaceaml-hub/my-memo-automation",
-    "branch": "group-status",
+    "branch": "group-status", "goalsBranch": "claude/group-goals",
     "exportAt": "21:45",
     "summaryDay": 0,
     "summaryAt": "18:00",

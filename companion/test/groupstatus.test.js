@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const G = require('../lib/groupstatus.js');
+const Goals = require('../lib/groupgoals.js');
 
 const roster = [
   { full: 'Amy Marie Stone', name: 'Amy Stone' },
@@ -55,30 +56,77 @@ const build = () => G.buildStatus({
   extras: ['Gia Rowe', 'Ben Carter'],
 });
 
-test('week rows add up and say who needs follow-up', () => {
+const W = '2026-10-25';
+const cellsOf = (result) => Object.fromEntries(result.members.map((m) => [m.name, m]));
+
+test('the default goals give each member their numbers and who needs follow-up', () => {
   const s = build();
   assert.deepEqual(s.roster.map((m) => [m.name, m.inMyMemo]), [['Amy Stone', true], ['Ben Carter', true], ['Gia Rowe', false]]);
-  const week = Object.fromEntries(s.weekly.filter((r) => r.week === '2026-10-25').map((r) => [r.name, r]));
-  assert.equal(week['Amy Stone'].preaching, 7);
-  assert.equal(week['Amy Stone'].memosDone, 2);
-  assert.equal(week['Amy Stone'].prayerAttended, 1);
-  assert.equal(week['Amy Stone'].evaluations, 1);
-  assert.equal(week['Amy Stone'].followUp, '');
-  assert.equal(week['Ben Carter'].followUp, 'no preaching, memos 0 of 2, prayer 0 of 1');
-  assert.equal(week['Gia Rowe'].preaching, null); // not in My Memo: unknown, not zero
-  assert.equal(week['Gia Rowe'].followUp, 'prayer 0 of 1');
-  assert.equal(week['Amy Stone'].complete, true);
-  assert.deepEqual(s.unmatched, ['Gia Moss']);
+  const m = cellsOf(Goals.evaluate(s, null, W, '2026-11-01'));
+  assert.equal(m['Amy Stone'].cells.preaching.value, 7);
+  assert.equal(m['Amy Stone'].cells.memos.value, 2);
+  assert.equal(m['Amy Stone'].cells.prayer.value, 1);
+  assert.equal(m['Amy Stone'].cells.evaluations.value, 1);
+  assert.deepEqual(m['Amy Stone'].followUp, []);
+  assert.deepEqual(m['Ben Carter'].followUp, ['Preaching 0 of 1', 'Daily memos 0 of 2 days', 'Prayer gatherings 0 of 1 days']);
+  assert.equal(m['Gia Rowe'].cells.preaching.value, null); // not in My Memo: unknown, not zero
+  assert.deepEqual(m['Gia Rowe'].followUp, ['Prayer gatherings 0 of 1 days']);
+  assert.deepEqual(s.zoom, [{ date: '2026-10-26', name: 'Gia Moss', minutes: 30 }]);
   assert.deepEqual(s.education.map((r) => r.name), ['Ben Carter']);
   assert.equal(s.evaluations[0].presenter, 'Amy Stone');
 });
 
+test('a new activity, a hand-entered category and a personal goal all work like the built-in ones', () => {
+  const s = build();
+  assert.ok(Goals.sources(s).some((x) => x.id === 'activity:Online Mission'));
+  const config = {
+    categories: [
+      { id: 'om', name: 'Online Mission', source: 'activity:Online Mission', goalType: 'count', goal: 2, followUp: true },
+      { id: 'visits', name: 'Visits', source: 'manual', goalType: 'count', goal: 3, groupGoal: 5, followUp: true, overrides: { 'Ben Carter': 1 } },
+    ],
+    entries: { [W]: { visits: { 'Amy Stone': 4, 'Ben Carter': 1 } } },
+  };
+  const r = Goals.evaluate(s, config, W, '2026-11-01');
+  const m = cellsOf(r);
+  assert.equal(m['Amy Stone'].cells.om.value, 1);
+  assert.deepEqual(m['Amy Stone'].followUp, ['Online Mission 1 of 2']);
+  assert.equal(m['Ben Carter'].cells.visits.state, 'met'); // his own goal is 1
+  assert.equal(m['Gia Rowe'].cells.visits.state, 'blank'); // nothing entered: no flag
+  assert.equal(r.groups[1].total, 5);
+  assert.equal(r.groups[1].groupState, 'met');
+});
+
+test('a week in progress is behind, never missed, and hidden categories and people drop out', () => {
+  const s = build();
+  const live = cellsOf(Goals.evaluate(s, null, W, '2026-10-27'));
+  assert.equal(live['Ben Carter'].cells.preaching.state, 'behind');
+  assert.deepEqual(live['Ben Carter'].followUp, []);
+  const config = Goals.normalize(null);
+  config.categories.find((c) => c.id === 'prayer').hidden = true;
+  config.hiddenMembers = ['Gia Rowe'];
+  const r = Goals.evaluate(s, config, W, '2026-11-01');
+  assert.equal(r.cats.some((c) => c.id === 'prayer'), false);
+  assert.equal(r.members.some((m) => m.name === 'Gia Rowe'), false);
+});
+
+test('linking a Zoom name counts its minutes, on the page and in the nightly build', () => {
+  const config = { aliases: { 'Gia Moss': 'Gia Rowe' } };
+  const onPage = cellsOf(Goals.evaluate(build(), config, W, '2026-11-01'));
+  assert.equal(onPage['Gia Rowe'].cells.prayer.value, 1);
+  const built = G.buildStatus({
+    today: '2026-11-01', extras: ['Gia Rowe'], aliases: config.aliases,
+    prayer: [{ date: '2026-10-26', name: 'Gia Moss', minutes: 30 }],
+  });
+  assert.deepEqual(built.zoom, []);
+  assert.equal(built.daily.find((d) => d.name === 'Gia Rowe').prayer, 'Attended');
+});
+
 test('the Sunday text', () => {
-  const text = G.weeklySummary(build(), '2026-10-25');
-  assert.match(text, /Preaching: 7 \(1 of 2 members\)/);
-  assert.match(text, /Memos completed: 2 of 4/);
-  assert.match(text, /Prayer attendance: 1 of 3/);
-  assert.match(text, /Ben Carter: no preaching/);
+  const text = G.weeklySummary(build(), W);
+  assert.match(text, /Preaching: 7 \(1 of 2 members at goal\)/);
+  assert.match(text, /Daily memos: 2 of 4 \(1 of 2 members at goal\)/);
+  assert.match(text, /Prayer gatherings: 1 of 3 \(1 of 3 members at goal\)/);
+  assert.match(text, /Ben Carter: Preaching 0 of 1/);
   assert.equal(G.weeklySummary(build(), '2020-01-05'), null);
 });
 
@@ -104,7 +152,7 @@ test('publish makes the branch once and skips files that did not change', async 
   assert.ok(!calls.includes('PUT /contents/status/a.json'));
 });
 
-function stepper(at) {
+function stepper(at, goalsDown = false) {
   const clock = { now: new Date(at) };
   const sent = [];
   let pushes = 0;
@@ -119,8 +167,9 @@ function stepper(at) {
     readStores: () => ({ groupDays: { '2026-11-02': { members: [{ name: 'Amy Stone', connected: 0, unconnected: 3 }] } } }),
     readPrayer: () => { throw new Error('Drive asleep'); },
     getToken: () => 't',
+    getGoals: async () => { if (goalsDown) throw new Error('offline'); return { categories: [{ id: 'p', name: 'Preaching', source: 'preaching', goalType: 'count', goal: 9, followUp: true }] }; },
     stateStore: { read: () => state, write: () => {} },
-    publish: async () => { pushes++; return 4; },
+    publish: async () => { pushes++; return 1; },
   });
   return { gs, clock, sent, pushes: () => pushes };
 }
@@ -147,4 +196,11 @@ test('the summary goes out once, on Sunday evening, and never for weeks before i
   await gs.step();
   assert.equal(sent.length, 1);
   assert.match(sent[0], /Nov 1 to Sat, Nov 7/);
+});
+
+test('the Sunday text follows the goals from the page, and the last copy if GitHub is down', async () => {
+  const { gs } = stepper('2026-11-08T18:00:00-08:00');
+  assert.equal((await gs.refreshGoals()).categories[0].goal, 9);
+  const down = stepper('2026-11-08T18:00:00-08:00', true);
+  assert.equal(await down.gs.refreshGoals(), null); // no copy yet: the defaults apply
 });

@@ -1,18 +1,18 @@
 'use strict';
 
 // The group status: every member's preaching, daily memos, education and prayer attendance in one
-// place. Each night the companion builds four row files from what it already records, adds the
-// prayer attendance from the Zoom reports in Drive, and pushes them to the branch group-status of
-// the private repo. A cloud routine copies them into Anthony's private dashboard. On Sunday evening
-// it also texts him the week that just ended, in the My Memo chat.
+// place. Each night the companion builds one file from what it already records, adds the prayer
+// attendance from the Zoom reports in Drive, and pushes it to the branch group-status of the private
+// repo. A cloud routine copies it into Anthony's private status page, and copies the categories and
+// goals he set there back to the branch claude/group-goals. On Sunday evening the companion texts
+// him the week that just ended, in the My Memo chat, by those same goals (lib/groupgoals.js).
 
 const fs = require('fs');
 const path = require('path');
 const D = require('./dates.js');
+const Goals = require('./groupgoals.js');
 
-// When a member shows up as needing follow-up (Sunday to Saturday).
-const FOLLOW_UP = { minMemoShare: 0.5, minPrayerShare: 0.5 };
-const PRAYER_MINUTES = 5; // the same line the attendance sheet uses: 5 minutes or more counts
+const { PRAYER_MINUTES } = Goals;
 const EDU_WORDS = { full: 'Completed', half: 'Took part', x: 'Did not take part' };
 
 // ---- names ----
@@ -120,17 +120,24 @@ function buildRoster(groupDays, extras) {
 }
 
 // groupDays and unitDays are the companion's own records; prayer is readZoomFolder's rows; evals
-// the kept evaluation rows; education the last status read; extras the members My Memo doesn't list.
-function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = null, prayer = [], extras = [], today }) {
+// the kept evaluation rows; education the last status read; extras the members My Memo doesn't list;
+// aliases the Zoom names Anthony linked to a member on the page.
+function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = null, prayer = [], extras = [], aliases = {}, today }) {
   const roster = buildRoster(groupDays, extras);
   const byFull = new Map(roster.map((m) => [m.full, m]));
 
   const prayerDays = new Set(prayer.map((p) => p.date));
   const minutes = new Map(); // "date|name" -> minutes
-  const unmatched = new Set();
+  const zoom = new Map(); // "date|name" -> a row for a name that is nobody in the group
   for (const p of prayer) {
-    const m = matchMember(p.name, roster);
-    if (!m) { unmatched.add(p.name); continue; }
+    const linked = aliases[p.name] ? roster.find((r) => r.name === aliases[p.name]) : null;
+    const m = linked || matchMember(p.name, roster);
+    if (!m) {
+      const z = zoom.get(`${p.date}|${p.name}`) || { date: p.date, name: p.name, minutes: 0 };
+      z.minutes += p.minutes;
+      zoom.set(`${p.date}|${p.name}`, z);
+      continue;
+    }
     const key = `${p.date}|${m.name}`;
     minutes.set(key, (minutes.get(key) || 0) + p.minutes);
   }
@@ -151,7 +158,7 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
         connected: gm ? gm.connected : null,
         unconnected: gm ? gm.unconnected : null,
         memo: um ? (um.completed ? 'Completed' : 'Not completed') : null,
-        activities: um ? (um.activities || []).map((a) => a.name).join(', ') : null,
+        acts: um ? (um.activities || []).map((a) => a.name) : null,
         prayer: held ? (mins >= PRAYER_MINUTES ? 'Attended' : 'Absent') : null,
         prayerMinutes: held ? mins : null,
       });
@@ -159,42 +166,9 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
   }
 
   const evalRows = [];
-  const presented = new Map(); // "week|name" -> count
   for (const e of evals) {
     const who = matchMasked(e.presenter, roster);
-    if (!who) continue;
-    evalRows.push({ date: e.date, presenter: who.name, subject: e.subject });
-    const key = `${weekOf(e.date)}|${who.name}`;
-    presented.set(key, (presented.get(key) || 0) + 1);
-  }
-
-  const weekly = [];
-  for (const week of [...new Set(dates.map(weekOf))].sort()) {
-    const end = D.addDays(week, 6);
-    for (const m of roster) {
-      const days = daily.filter((r) => r.name === m.name && weekOf(r.date) === week);
-      const known = (f) => days.filter((r) => r[f] !== null);
-      const sum = (f) => known(f).reduce((n, r) => n + r[f], 0);
-      const connected = known('connected').length ? sum('connected') : null;
-      const unconnected = known('unconnected').length ? sum('unconnected') : null;
-      const memoDays = known('memo').length;
-      const memosDone = days.filter((r) => r.memo === 'Completed').length;
-      const prayerHeld = known('prayer').length;
-      const prayerAttended = days.filter((r) => r.prayer === 'Attended').length;
-      const preaching = connected === null ? null : connected + unconnected;
-      const needs = [];
-      if (preaching === 0) needs.push('no preaching');
-      if (memoDays && memosDone / memoDays < FOLLOW_UP.minMemoShare) needs.push(`memos ${memosDone} of ${memoDays}`);
-      if (prayerHeld && prayerAttended / prayerHeld < FOLLOW_UP.minPrayerShare) needs.push(`prayer ${prayerAttended} of ${prayerHeld}`);
-      weekly.push({
-        week, weekEnd: end, complete: end < today, name: m.name, inMyMemo: m.inMyMemo,
-        connected, unconnected, preaching,
-        memosDone: memoDays ? memosDone : null, memoDays: memoDays || null,
-        prayerAttended: prayerHeld ? prayerAttended : null, prayerDays: prayerHeld || null,
-        evaluations: presented.get(`${week}|${m.name}`) || 0,
-        followUp: needs.join(', '),
-      });
-    }
+    if (who) evalRows.push({ date: e.date, presenter: who.name, subject: e.subject });
   }
 
   const eduRows = [];
@@ -203,33 +177,27 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
     if (m) eduRows.push({ name: m.name, course: row.course || '', stage: row.stage || '', current: EDU_WORDS[row.current] || '', previous: EDU_WORDS[row.previous] || '' });
   }
 
-  return { roster, daily, weekly, education: eduRows, evaluations: evalRows, unmatched: [...unmatched].sort() };
+  return { today, roster: roster.map((m) => ({ name: m.name, inMyMemo: m.inMyMemo })), daily, education: eduRows, evaluations: evalRows, zoom: [...zoom.values()] };
 }
 
 // ---- the Sunday text ----
 
-function weeklySummary(status, week) {
-  const rows = status.weekly.filter((r) => r.week === week);
-  if (!rows.length) return null;
-  const total = (f) => rows.reduce((n, r) => n + (r[f] || 0), 0);
-  const known = (f) => rows.filter((r) => r[f] !== null);
-  const lines = [`[My Memo] Group status, ${D.label(week)} to ${D.label(D.addDays(week, 6))}`];
-  lines.push(`Preaching: ${total('preaching')} (${known('preaching').filter((r) => r.preaching > 0).length} of ${known('preaching').length} members)`);
-  if (known('memosDone').length) lines.push(`Memos completed: ${total('memosDone')} of ${total('memoDays')}`);
-  if (known('prayerAttended').length) lines.push(`Prayer attendance: ${total('prayerAttended')} of ${total('prayerDays')}`);
-  const follow = rows.filter((r) => r.followUp);
-  lines.push('');
+function weeklySummary(status, week, config) {
+  if (!status.daily.some((d) => weekOf(d.date) === week)) return null;
+  const result = Goals.evaluate(status, config, week, status.today);
+  const lines = [`[My Memo] Group status, ${D.label(week)} to ${D.label(D.addDays(week, 6))}`, ...Goals.summaryLines(result), ''];
+  const follow = result.members.filter((m) => m.followUp.length);
   if (follow.length) {
     lines.push('Follow up:');
-    for (const r of follow) lines.push(`${r.name}: ${r.followUp}`);
+    for (const m of follow) lines.push(`${m.name}: ${m.followUp.join(', ')}`);
   } else lines.push('Nobody needs follow-up this week.');
   return lines.join('\n');
 }
 
 // ---- the push to GitHub ----
 
-async function publish({ repo, branch, files, token, fetch = globalThis.fetch, apiBase = 'https://api.github.com' }) {
-  const call = async (method, route, body) => {
+function github({ repo, token, fetch = globalThis.fetch, apiBase = 'https://api.github.com' }) {
+  return async (method, route, body) => {
     const res = await fetch(`${apiBase}/repos/${repo}${route}`, {
       method,
       headers: {
@@ -243,6 +211,19 @@ async function publish({ repo, branch, files, token, fetch = globalThis.fetch, a
     if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${method} ${route.split('?')[0]}`);
     return res.json();
   };
+}
+
+// The categories and goals the routine copied from the page; null while it hasn't copied any.
+async function fetchGoals({ repo, branch, token, fetch, apiBase }) {
+  const call = github({ repo, token, fetch, apiBase });
+  const file = await call('GET', `/contents/status/goals.json?ref=${encodeURIComponent(branch)}`);
+  if (!file) return null;
+  const doc = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+  return doc.data || doc;
+}
+
+async function publish({ repo, branch, files, token, fetch, apiBase }) {
+  const call = github({ repo, token, fetch, apiBase });
   if (!await call('GET', `/git/ref/heads/${branch}`)) {
     const info = await call('GET', '');
     const base = await call('GET', `/git/ref/heads/${info.default_branch}`);
@@ -261,32 +242,38 @@ async function publish({ repo, branch, files, token, fetch = globalThis.fetch, a
 }
 
 function statusFiles(status) {
-  const file = (rows) => JSON.stringify(rows);
-  return {
-    'weekly.json': file(status.weekly),
-    'daily.json': file(status.daily),
-    'education.json': file(status.education),
-    'evaluations.json': file(status.evaluations),
-  };
+  return { 'status.json': JSON.stringify(status) };
 }
 
 // ---- nightly run, called every minute from the companion ----
 
 class GroupStatus {
-  constructor({ config, helper, readStores, readPrayer, getToken, stateStore, publish: push = publish, beat = () => {}, log = () => {} }) {
-    Object.assign(this, { config, helper, readStores, readPrayer, getToken, stateStore, push, beat, log });
+  constructor({ config, helper, readStores, readPrayer, getToken, stateStore, publish: push = publish, getGoals = fetchGoals, beat = () => {}, log = () => {} }) {
+    Object.assign(this, { config, helper, readStores, readPrayer, getToken, stateStore, push, getGoals, beat, log });
   }
 
-  build(today) {
+  // The latest goals from the page. If GitHub can't be reached, the last copy still counts.
+  async refreshGoals() {
+    const state = this.stateStore.read();
+    try {
+      const goals = await this.getGoals({ repo: this.config.repo, branch: this.config.goalsBranch || 'claude/group-goals', token: this.getToken() });
+      if (goals) { state.goals = goals; this.stateStore.write(state); }
+    } catch (e) { this.log(`[group-status] goals not read: ${e.message}`); }
+    return state.goals || null;
+  }
+
+  build(today, goals) {
     let prayer = [];
     try { prayer = this.readPrayer(); } catch (e) { this.log(`[group-status] prayer reports not read: ${e.message}`); }
-    return buildStatus({ ...this.readStores(), prayer, today });
+    const stores = this.readStores();
+    const c = goals || {};
+    return buildStatus({ ...stores, extras: [...(stores.extras || []), ...(c.addMembers || [])], aliases: c.aliases || {}, prayer, today });
   }
 
   async publishNow(today) {
     const token = this.getToken();
     if (!token) throw new Error('no GitHub sign-in on this Mac');
-    const status = this.build(today);
+    const status = this.build(today, await this.refreshGoals());
     const changed = await this.push({ repo: this.config.repo, branch: this.config.branch, files: statusFiles(status), token });
     return { status, changed };
   }
@@ -297,7 +284,7 @@ class GroupStatus {
     const today = h.today();
     const minute = D.minutesIn(h.config.timezone, h.now());
     const mins = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
-    const state = this.stateStore.read();
+    let state = this.stateStore.read();
     const save = () => this.stateStore.write(state);
 
     // Tried once per half hour after the nightly records are in, until it works.
@@ -307,6 +294,7 @@ class GroupStatus {
       state.tried = h.now().getTime();
       try {
         const { changed } = await this.publishNow(today);
+        state = this.stateStore.read();
         state.exported = today;
         this.beat('group-status', true, `${changed} file(s) updated`);
         this.log(`[group-status] published, ${changed} file(s) changed`);
@@ -321,7 +309,9 @@ class GroupStatus {
     const lastWeek = D.addDays(weekOf(today), -7);
     const ready = D.weekday(today) !== c.summaryDay || minute >= mins(c.summaryAt);
     if (ready && state.summaryWeek !== lastWeek && state.summaryWeek !== undefined && !h.quiet()) {
-      const text = weeklySummary(this.build(today), lastWeek);
+      const goals = await this.refreshGoals();
+      state = this.stateStore.read();
+      const text = weeklySummary(this.build(today, goals), lastWeek, goals);
       if (text) await h.say(text, false);
       state.summaryWeek = lastWeek;
       save();
@@ -335,6 +325,6 @@ class GroupStatus {
 }
 
 module.exports = {
-  FOLLOW_UP, shortName, cleanZoomName, matchMember, matchMasked, parseCsv, readZoomFolder, weekOf,
-  buildRoster, buildStatus, weeklySummary, statusFiles, publish, GroupStatus,
+  shortName, cleanZoomName, matchMember, matchMasked, parseCsv, readZoomFolder, weekOf,
+  buildRoster, buildStatus, weeklySummary, statusFiles, publish, fetchGoals, GroupStatus,
 };
