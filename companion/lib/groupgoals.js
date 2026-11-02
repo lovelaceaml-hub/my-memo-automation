@@ -35,6 +35,7 @@
   }
 
   const personInfo = (config, name) => ({ status: 'established', unit: null, ...(config.people || {})[name] });
+  const statusRank = (status) => (status === 'inactive' ? 2 : status === 'new' ? 1 : 0); // lists run established, then new, then inactive
 
   const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
   const weekOf = (ymd) => addDays(ymd, -new Date(`${ymd}T12:00:00Z`).getUTCDay()); // the Sunday it starts on
@@ -170,7 +171,7 @@
         if (cat.followUp && state === 'missed') followUp.push(needsLine(cat, got, target));
       }
       return { name: m.name, inMyMemo: m.inMyMemo, status: info.status, unit: info.unit, cells, followUp };
-    });
+    }).sort((a, b) => statusRank(a.status) - statusRank(b.status));
     const active = members.filter((m) => m.status !== 'inactive');
     const groups = totals(cats, active, complete, true);
     const units = config.units.map((unit) => ({
@@ -202,5 +203,5 @@
     return lines;
   }
 
-  return { PRAYER_MINUTES, DEFAULT_CONFIG, normalize, personInfo, addDays, weekOf, sources, linkedDaily, targetFor, evaluate, allWeeks, summaryLines };
+  return { PRAYER_MINUTES, DEFAULT_CONFIG, normalize, personInfo, statusRank, addDays, weekOf, sources, linkedDaily, targetFor, evaluate, allWeeks, summaryLines };
 });

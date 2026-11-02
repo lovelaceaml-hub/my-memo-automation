@@ -140,8 +140,9 @@ test('units total on their own, and someone inactive is not held to a goal', () 
   assert.equal(r.units[1].members.length, 1);
   const text = G.weeklySummary(build(), W, config);
   assert.match(text, /Unit 2\nGia Rowe \(new\): Prayer gatherings 0 of 1 days/);
-  assert.match(text, /Not counted: 1 inactive\./);
-  assert.doesNotMatch(text, /Ben Carter:/);
+  assert.doesNotMatch(text, /inactive/i);
+  assert.doesNotMatch(text, /Ben Carter/);
+  assert.deepEqual(r.members.map((x) => x.status), ['established', 'new', 'inactive']); // new members and then inactive ones come last
 });
 
 test('the Sunday text', () => {
