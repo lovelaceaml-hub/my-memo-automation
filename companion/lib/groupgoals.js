@@ -148,11 +148,14 @@
 
   // Everything one week shows: each member's cell per category, and the totals for the group and each
   // unit. Someone inactive keeps their numbers but isn't held to a goal, flagged or counted in a total.
+  // Prayer counts only people who have joined a gathering at least once; the rest stay blank.
   function evaluate(status, rawConfig, week, today) {
     const config = normalize(rawConfig);
     const end = addDays(week, 6);
     const complete = end < today;
-    const daily = linkedDaily(status, config).filter((d) => d.date >= week && d.date <= end);
+    const everyDay = linkedDaily(status, config);
+    const joined = new Set(everyDay.filter((d) => d.prayer === 'Attended').map((d) => d.name));
+    const daily = everyDay.filter((d) => d.date >= week && d.date <= end);
     const hidden = new Set(config.hiddenMembers || []);
     const roster = (status.roster || []).filter((m) => !hidden.has(m.name));
     const cats = config.categories.filter((c) => !c.hidden);
@@ -163,7 +166,7 @@
       const cells = {};
       const followUp = [];
       for (const cat of cats) {
-        const got = weekValue(cat, m.name, week, days, status, config);
+        const got = cat.source === 'prayer' && !joined.has(m.name) ? null : weekValue(cat, m.name, week, days, status, config);
         const target = targetFor(cat, m.name);
         const worked = cellState(cat, got, target, complete);
         const state = inactive && worked !== 'blank' ? 'none' : worked;

@@ -238,6 +238,7 @@ function overview(all, now) {
       h('div', { class: 'big' }, g.counted ? (share ? `${value}%` : String(g.total)) : ''),
       g.counted ? h('p', { class: 'small muted' }, share ? `${g.total} of ${g.possible} days. ` : '', g.withGoal ? `${g.atGoal} of ${g.withGoal} members at goal.` : goalWords(g.cat) + '.') : h('p', { class: 'small muted' }, g.cat.source === 'manual' ? 'Nothing entered for this week yet.' : 'No records for this week.'),
       g.groupGoal !== null ? h('p', { class: 'small' }, h('span', { class: `pill ${g.groupState}` }, `Group goal ${g.groupGoal}${g.cat.goalType === 'share' ? '%' : ''}`)) : null,
+      g.cat.source === 'prayer' ? h('p', { class: 'small muted' }, 'Only people who have joined a gathering.') : null,
       change ? h('p', { class: 'small muted' }, change) : null,
     );
   });
