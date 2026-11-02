@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-02",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-11-02T08:21:40.700Z",
+ "finishedAt": "2026-11-02T08:30:41.172Z",
+ "counts": {
+  "readings": 7,
+  "videos": 3,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "locator.click: Timeout 10000ms exceeded.",
+ "githubRunId": "41412424843",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "[Christ Ahnsahnghong] Chapter 7 In Studying the Soul",
+   "url": "https://www.youtube.com/watch?v=ntYuKWMf16E",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-02T08:22:04.412Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Satan (Devil)",
+   "url": "https://churchofgod.wiki/en/Satan_(Devil)",
+   "result": null,
+   "at": "2026-11-02T08:23:14.714Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "Joel",
+   "url": "https://churchofgod.wiki/en/Joel",
+   "result": null,
+   "at": "2026-11-02T08:24:24.321Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Six-Day Creation",
+   "url": "https://churchofgod.wiki/en/Six-Day_Creation",
+   "result": null,
+   "at": "2026-11-02T08:25:32.973Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "The Spirit and the Bride",
+   "url": "https://churchofgod.wiki/en/The_Spirit_and_the_Bride",
+   "result": null,
+   "at": "2026-11-02T08:26:41.534Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "Zion and God’s Feasts | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=BZo8-tcipV8",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-02T08:26:49.725Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "Church Established by God Almighty",
+   "url": "https://namibiawmscog.org/beliefs/christian-essential/church-established-by-god-almighty/",
+   "result": null,
+   "at": "2026-11-02T08:27:56.408Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "From a Selfish Heart to a Loving Heart | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=SzZPsChe1es",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-02T08:28:04.606Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "The True Meaning of the Prophecy in the Bible, “The Water of Life Flows Out From Jerusalem”",
+   "url": "https://jerusalemmother.com/en/living-water-bible/",
+   "result": null,
+   "at": "2026-11-02T08:29:15.223Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "Motherhood: The Science Behind It and the Will of God",
+   "url": "https://phwmscog.org/beliefs/motherhood-the-science-behind-it-and-the-will-of-god/",
+   "result": null,
+   "at": "2026-11-02T08:30:21.894Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 540
+}
