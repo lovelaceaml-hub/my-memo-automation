@@ -197,8 +197,6 @@ function weeklySummary(status, week, config) {
     const known = new Set(result.units.map((u) => u.unit.id));
     lines.push(...follow.filter((m) => !known.has(m.unit)).map(line));
   } else lines.push('Nobody needs follow-up this week.');
-  const inactive = result.members.filter((m) => m.status === 'inactive').length;
-  if (inactive) lines.push('', `Not counted: ${inactive} inactive.`);
   return lines.join('\n');
 }
 

@@ -35,6 +35,7 @@
   }
 
   const personInfo = (config, name) => ({ status: 'established', unit: null, ...(config.people || {})[name] });
+  const statusRank = (status) => (status === 'inactive' ? 2 : status === 'new' ? 1 : 0); // lists run established, then new, then inactive
 
   const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
   const weekOf = (ymd) => addDays(ymd, -new Date(`${ymd}T12:00:00Z`).getUTCDay()); // the Sunday it starts on
@@ -147,11 +148,14 @@
 
   // Everything one week shows: each member's cell per category, and the totals for the group and each
   // unit. Someone inactive keeps their numbers but isn't held to a goal, flagged or counted in a total.
+  // Prayer counts only people who have joined a gathering at least once; the rest stay blank.
   function evaluate(status, rawConfig, week, today) {
     const config = normalize(rawConfig);
     const end = addDays(week, 6);
     const complete = end < today;
-    const daily = linkedDaily(status, config).filter((d) => d.date >= week && d.date <= end);
+    const everyDay = linkedDaily(status, config);
+    const joined = new Set(everyDay.filter((d) => d.prayer === 'Attended').map((d) => d.name));
+    const daily = everyDay.filter((d) => d.date >= week && d.date <= end);
     const hidden = new Set(config.hiddenMembers || []);
     const roster = (status.roster || []).filter((m) => !hidden.has(m.name));
     const cats = config.categories.filter((c) => !c.hidden);
@@ -162,7 +166,7 @@
       const cells = {};
       const followUp = [];
       for (const cat of cats) {
-        const got = weekValue(cat, m.name, week, days, status, config);
+        const got = cat.source === 'prayer' && !joined.has(m.name) ? null : weekValue(cat, m.name, week, days, status, config);
         const target = targetFor(cat, m.name);
         const worked = cellState(cat, got, target, complete);
         const state = inactive && worked !== 'blank' ? 'none' : worked;
@@ -170,7 +174,7 @@
         if (cat.followUp && state === 'missed') followUp.push(needsLine(cat, got, target));
       }
       return { name: m.name, inMyMemo: m.inMyMemo, status: info.status, unit: info.unit, cells, followUp };
-    });
+    }).sort((a, b) => statusRank(a.status) - statusRank(b.status));
     const active = members.filter((m) => m.status !== 'inactive');
     const groups = totals(cats, active, complete, true);
     const units = config.units.map((unit) => ({
@@ -202,5 +206,5 @@
     return lines;
   }
 
-  return { PRAYER_MINUTES, DEFAULT_CONFIG, normalize, personInfo, addDays, weekOf, sources, linkedDaily, targetFor, evaluate, allWeeks, summaryLines };
+  return { PRAYER_MINUTES, DEFAULT_CONFIG, normalize, personInfo, statusRank, addDays, weekOf, sources, linkedDaily, targetFor, evaluate, allWeeks, summaryLines };
 });
