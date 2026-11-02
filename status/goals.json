@@ -1,0 +1,53 @@
+{
+  "addMembers": [],
+  "aliases": {},
+  "categories": [
+    {
+      "followUp": true,
+      "goal": 1,
+      "goalType": "count",
+      "groupGoal": null,
+      "hidden": false,
+      "id": "preaching",
+      "name": "Preaching",
+      "overrides": {},
+      "source": "preaching"
+    },
+    {
+      "followUp": true,
+      "goal": 50,
+      "goalType": "share",
+      "groupGoal": null,
+      "hidden": false,
+      "id": "memos",
+      "name": "Daily memos",
+      "overrides": {},
+      "source": "memos"
+    },
+    {
+      "followUp": true,
+      "goal": 50,
+      "goalType": "share",
+      "groupGoal": null,
+      "hidden": false,
+      "id": "prayer",
+      "name": "Prayer gatherings",
+      "overrides": {},
+      "source": "prayer"
+    },
+    {
+      "followUp": false,
+      "goal": null,
+      "goalType": "none",
+      "groupGoal": null,
+      "hidden": false,
+      "id": "evaluations",
+      "name": "Sermon evaluations",
+      "overrides": {},
+      "source": "evaluations"
+    }
+  ],
+  "entries": {},
+  "hiddenMembers": [],
+  "zoomIgnored": []
+}
