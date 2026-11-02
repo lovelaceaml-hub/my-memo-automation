@@ -3,9 +3,9 @@
  "runner": "cloud",
  "mode": "run",
  "status": "stopped",
- "attempts": 1,
- "startedAt": "2026-11-02T08:21:40.700Z",
- "finishedAt": "2026-11-02T08:30:41.172Z",
+ "attempts": 2,
+ "startedAt": "2026-11-02T09:20:55.297Z",
+ "finishedAt": "2026-11-02T09:21:30.896Z",
  "counts": {
   "readings": 7,
   "videos": 3,
@@ -15,8 +15,8 @@
  "attendanceSaved": false,
  "attendanceConfirmed": null,
  "attendanceText": null,
- "detail": "locator.click: Timeout 10000ms exceeded.",
- "githubRunId": "41412424843",
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "41419792073",
  "items": [
   {
    "n": 1,
@@ -101,5 +101,5 @@
  ],
  "pcNotice": false,
  "visibility": "visible",
- "durationS": 540
+ "durationS": 36
 }
