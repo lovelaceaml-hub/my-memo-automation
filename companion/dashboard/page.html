@@ -83,6 +83,9 @@ th button { background: none; border: 0; padding: 0; color: inherit; font-weight
 details summary { cursor: pointer; color: var(--accent); }
 .people { display: grid; gap: 6px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); padding-top: 8px; }
 .status { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 4px 10px; border-radius: 6px; font-size: .875rem; }
+.tag { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-left: 6px; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.tag.new { border-color: var(--accent); color: var(--accent); }
+tr.inactive td, tr.inactive button.link { color: var(--muted); }
 .note { background: var(--behind); color: var(--behind-fg); padding: 8px 12px; border-radius: 6px; }
 @media (prefers-reduced-motion: no-preference) { .bars rect { transition: fill .15s; } }
 </style>
@@ -93,8 +96,8 @@ details summary { cursor: pointer; color: var(--accent); }
 </script>
 <script>
 const G = window.GroupGoals;
-const TABS = [['overview', 'This week'], ['members', 'Members'], ['person', 'One person'], ['enter', 'Enter numbers'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names'], ['education', 'Education and evaluations']];
-const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'overview', person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
+const TABS = [['overview', 'This week'], ['members', 'Members'], ['person', 'One person'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names'], ['education', 'Education and evaluations']];
+const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'overview', unit: 'all', statusShown: 'all', person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
 let db = null;
 let dirty = false;
 
@@ -122,8 +125,15 @@ const select = (attrs, options, value) => {
 };
 const results = () => {
   const today = S.status.today || S.today;
-  return G.allWeeks(S.status, S.config).map((w) => G.evaluate(S.status, S.config, w, today));
+  return G.allWeeks(S.status, S.config).map((w) => {
+    const r = G.evaluate(S.status, S.config, w, today);
+    const u = r.units.find((x) => x.unit.id === S.unit);
+    return u ? { ...r, members: u.members, groups: u.groups } : r;
+  });
 };
+const unitName = (id) => (S.config.units.find((u) => u.id === id) || {}).name || '';
+const STATUS_WORDS = { established: 'Established', new: 'New', inactive: 'Inactive' };
+const statusTag = (m) => (m.status === 'established' ? null : h('span', { class: `tag ${m.status}` }, STATUS_WORDS[m.status] || m.status));
 const members = () => (S.status.roster || []).map((m) => m.name);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const shown = (c) => {
@@ -210,6 +220,9 @@ const trendRows = (all, catId) => all.map((r) => {
 
 function overview(all, now) {
   const follow = now.members.filter((m) => m.followUp.length);
+  const active = now.members.filter((m) => m.status !== 'inactive');
+  const inactive = now.members.length - active.length;
+  const newOnes = now.members.filter((m) => m.status === 'new');
   const prevIdx = all.findIndex((r) => r.week === now.week) - 1;
   const prev = prevIdx >= 0 ? all[prevIdx] : null;
   if (!S.chart || !now.cats.some((c) => c.id === S.chart)) S.chart = now.cats[0] && now.cats[0].id;
@@ -235,10 +248,12 @@ function overview(all, now) {
   });
   return [
     h('section', { id: 'takeaway' },
-      h('h2', null, !now.complete ? 'This week is still going. Nothing counts as missed until Saturday ends.' : follow.length ? `${follow.length} of ${now.members.length} members need follow-up.` : 'Everyone is on track.'),
+      h('h2', null, !now.complete ? 'This week is still going. Nothing counts as missed until Saturday ends.' : follow.length ? `${follow.length} of ${active.length} members need follow-up.` : 'Everyone is on track.'),
+      inactive ? h('p', { class: 'small muted' }, `${inactive} inactive ${inactive === 1 ? 'member is' : 'members are'} not counted in these numbers.`) : null,
     ),
     h('section', { class: 'grid', 'aria-label': 'Categories' }, cards,
       h('button', { class: 'card add', onclick: () => go('goals', 'new-name') }, '+ Add a category or goal')),
+    S.unit === 'all' ? unitsCard(now) : null,
     h('section', { class: 'two' },
       h('div', { class: 'card' },
         h('h2', null, chartGroup ? `${chartGroup.cat.name}, week by week` : 'Week by week'),
@@ -251,21 +266,49 @@ function overview(all, now) {
           : h('p', { class: 'muted' }, now.complete ? 'Nobody this week.' : 'Shows once the week is over.'),
         h('p', { class: 'small muted' }, 'You choose what counts here under Goals and categories.')),
     ),
+    newOnes.length ? h('section', { class: 'card', id: 'new-members' },
+      h('h2', null, 'New members'),
+      h('ul', { class: 'follow' }, newOnes.map((m) => h('li', null,
+        h('button', { class: 'link', onclick: () => openPerson(m.name) }, m.name),
+        h('div', { class: 'small muted' }, [unitName(m.unit), ...now.cats.filter((c) => shown(m.cells[c.id])).map((c) => `${c.name} ${shown(m.cells[c.id])}`)].filter(Boolean).join(', ') || 'No records this week')))))
+      : null,
   ];
+}
+
+function unitsCard(now) {
+  if (!now.units.length) return null;
+  const figure = (g) => (!g.counted ? '' : g.possible > 0 ? `${pct(g.total, g.possible)}%` : String(g.total));
+  return h('section', { class: 'card', id: 'units' },
+    h('h2', null, 'Units side by side'),
+    h('p', { class: 'small muted' }, 'Tap a unit to see only its members. Inactive members are not in the numbers.'),
+    h('div', { class: 'scroll' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', { class: 'sticky' }, 'Unit'), h('th', null, 'Leader'), h('th', { class: 'n' }, 'Active'), h('th', { class: 'n' }, 'New'), h('th', { class: 'n' }, 'Inactive'), now.cats.map((c) => h('th', { class: 'n' }, c.name)), h('th', { class: 'n' }, 'Follow up'))),
+      h('tbody', null, now.units.map((u) => h('tr', null,
+        h('td', { class: 'sticky' }, h('button', { class: 'link', onclick: () => { S.unit = u.unit.id; render(); } }, u.unit.name)),
+        h('td', null, u.unit.leader || ''),
+        h('td', { class: 'n' }, u.members.filter((m) => m.status !== 'inactive').length),
+        h('td', { class: 'n' }, u.members.filter((m) => m.status === 'new').length),
+        h('td', { class: 'n' }, u.members.filter((m) => m.status === 'inactive').length),
+        u.groups.map((g) => h('td', { class: 'n' }, figure(g))),
+        h('td', { class: 'n' }, u.members.filter((m) => m.followUp.length).length))))))
+  );
 }
 
 // ---- Members ----
 
 function memberTable(now) {
-  const rows = now.members.slice();
+  const rows = now.members.filter((m) => S.statusShown === 'all' || m.status === S.statusShown);
   const value = (m) => {
     if (!S.sort) return m.followUp.length;
     if (S.sort === '__name') return m.name;
+    if (S.sort === '__unit') return unitName(m.unit);
     const c = m.cells[S.sort];
     if (!c || c.value === null) return -1;
     return c.possible ? c.value / c.possible : c.value;
   };
   rows.sort((a, b) => {
+    const out = (a.status === 'inactive') - (b.status === 'inactive'); // inactive members stay at the bottom
+    if (out) return out;
     const x = value(a);
     const y = value(b);
     const d = typeof x === 'string' ? x.localeCompare(y) : x - y;
@@ -278,10 +321,12 @@ function memberTable(now) {
     h('div', { class: 'legend small muted' },
       h('span', { class: 'pill met' }, 'At goal'), h('span', { class: 'pill missed' }, 'Missed'), h('span', { class: 'pill behind' }, 'Not there yet'),
       h('span', null, 'A blank means no record for that person. Tap a heading to sort, a name to open the person.')),
+    h('div', { class: 'row' }, h('label', { class: 'field' }, 'Show', select({ id: 'status-shown', onchange: (e) => { S.statusShown = e.target.value; render(); } }, [['all', 'Everyone'], ['established', 'Established'], ['new', 'New'], ['inactive', 'Inactive']], S.statusShown))),
     h('div', { class: 'scroll' }, h('table', null,
-      h('thead', null, h('tr', null, head('__name', 'Member', 'sticky'), now.cats.map((c) => head(c.id, c.name, 'n')), h('th', null, 'Follow up'))),
-      h('tbody', null, rows.map((m) => h('tr', null,
-        h('td', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openPerson(m.name) }, m.name)),
+      h('thead', null, h('tr', null, head('__name', 'Member', 'sticky'), S.config.units.length ? head('__unit', 'Unit') : null, now.cats.map((c) => head(c.id, c.name, 'n')), h('th', null, 'Follow up'))),
+      h('tbody', null, rows.map((m) => h('tr', { class: m.status === 'inactive' ? 'inactive' : null },
+        h('td', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openPerson(m.name) }, m.name), statusTag(m)),
+        S.config.units.length ? h('td', { class: 'small' }, unitName(m.unit)) : null,
         now.cats.map((c) => h('td', { class: 'n' }, pill(m.cells[c.id]))),
         h('td', { class: 'small' }, m.followUp.join(', ')))))))
   );
@@ -320,6 +365,7 @@ function personView(all, now) {
   });
   return [
     h('div', { class: 'row' }, h('label', { class: 'field' }, 'Member', select({ id: 'person-pick', onchange: (e) => { S.person = e.target.value; render(); } }, names.map((n) => [n, n]), me.name))),
+    h('p', { class: 'small muted' }, [unitName(me.unit), STATUS_WORDS[me.status]].filter(Boolean).join(', ')),
     me.followUp.length ? h('p', null, h('strong', null, 'Follow up: '), me.followUp.join(', ')) : null,
     h('section', { class: 'grid' }, cards),
     h('section', { class: 'card', id: 'days' }, h('h2', null, 'Day by day'),
@@ -352,7 +398,7 @@ function enterView(now) {
     h('p', { class: 'small muted' }, 'Leave a box empty if you have no number for that person. An empty box never counts against anyone.'),
     h('div', { class: 'scroll' }, h('table', null,
       h('thead', null, h('tr', null, h('th', { class: 'sticky' }, 'Member'), cats.map((c) => h('th', null, c.name)))),
-      h('tbody', null, now.members.map((m) => h('tr', null,
+      h('tbody', null, now.members.filter((m) => m.status !== 'inactive').map((m) => h('tr', null,
         h('td', { class: 'sticky' }, m.name),
         cats.map((c) => {
           const v = (((S.config.entries[now.week] || {})[c.id]) || {})[m.name];
@@ -441,9 +487,6 @@ function goalsView() {
     S.draft = null;
     save(true);
   };
-  const hidden = new Set(S.config.hiddenMembers || []);
-  const added = S.config.addMembers || [];
-  let person = '';
   return [
     h('section', { class: 'card editor', id: 'new-category' },
       h('h2', null, 'Add a category'),
@@ -464,14 +507,71 @@ function goalsView() {
       h('h2', null, 'Your categories'),
       h('p', { class: 'small muted' }, 'Changes save by themselves and show here right away. The Sunday text picks them up after the next nightly update. A new activity in My Memo appears in the "Where the number comes from" list by itself.'),
       S.config.categories.map((c, i) => categoryEditor(c, i, sources))),
+  ];
+}
+
+// ---- People and units ----
+
+function peopleView() {
+  const hidden = new Set(S.config.hiddenMembers || []);
+  const added = S.config.addMembers || [];
+  const units = S.config.units;
+  let person = '';
+  const change = (name, field, value) => {
+    S.config.people[name] = { ...G.personInfo(S.config, name), [field]: value };
+    save(true);
+  };
+  const keepFocus = (e, fn) => {
+    const id = e.target.id;
+    fn();
+    const el = document.getElementById(id);
+    if (el) el.focus();
+  };
+  const info = members().map((n) => G.personInfo(S.config, n));
+  const count = (s) => info.filter((p) => p.status === s).length;
+  const fieldId = (kind, n) => `${kind}-${n}`.replace(/\W/g, '_');
+  return [
+    h('section', { class: 'card', id: 'unit-list' },
+      h('h2', null, 'Units'),
+      h('div', { class: 'stack' }, units.map((u, i) => h('div', { class: 'row' },
+        h('label', { class: 'field' }, 'Name', h('input', { type: 'text', value: u.name, onchange: (e) => { u.name = e.target.value.trim() || u.name; save(true); } })),
+        h('label', { class: 'field' }, 'Leader', select({ onchange: (e) => { u.leader = e.target.value; save(true); } }, [['', 'None yet'], ...members().map((n) => [n, n])], u.leader || '')),
+        h('span', { class: 'small muted' }, `${info.filter((p) => p.unit === u.id).length} people`),
+        S.confirm === u.id
+          ? [h('span', { class: 'small' }, 'Remove it? Its people stay in the group with no unit.'),
+            h('button', { class: 'danger', onclick: () => {
+              units.splice(i, 1);
+              for (const p of Object.values(S.config.people)) if (p.unit === u.id) p.unit = null;
+              S.confirm = null;
+              save(true);
+            } }, 'Remove'),
+            h('button', { onclick: () => { S.confirm = null; render(); } }, 'Keep')]
+          : h('button', { class: 'danger', onclick: () => { S.confirm = u.id; render(); } }, 'Remove')))),
+      h('div', null, h('button', { onclick: () => {
+        const taken = new Set(units.map((u) => u.id));
+        let n = units.length + 1;
+        while (taken.has(`unit-${n}`)) n++;
+        units.push({ id: `unit-${n}`, name: `Unit ${n}`, leader: '' });
+        save(true);
+      } }, 'Add a unit'))),
     h('section', { class: 'card', id: 'people' },
       h('h2', null, 'People in the group'),
-      h('p', { class: 'small muted' }, 'Untick someone to leave them off the page. Someone you add appears after the next nightly update, and only their prayer attendance shows unless they are on your My Memo list.'),
-      h('div', { class: 'people' }, members().map((n) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !hidden.has(n), onchange: (e) => {
-        S.config.hiddenMembers = (S.config.hiddenMembers || []).filter((x) => x !== n);
-        if (!e.target.checked) S.config.hiddenMembers.push(n);
-        save(false);
-      } }), n))),
+      h('p', { class: 'small muted' }, `${count('established')} established, ${count('new')} new, ${count('inactive')} inactive. Inactive people keep their numbers but are left out of totals, goals and follow-up. Untick "On the page" to leave someone off completely.`),
+      h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', { class: 'sticky' }, 'Member'), h('th', null, 'Status'), h('th', null, 'Unit'), h('th', null, 'On the page'))),
+        h('tbody', null, members().slice().sort((a, b) => a.localeCompare(b)).map((n) => {
+          const p = G.personInfo(S.config, n);
+          return h('tr', { class: p.status === 'inactive' ? 'inactive' : null },
+            h('td', { class: 'sticky' }, n),
+            h('td', null, select({ id: fieldId('status', n), 'aria-label': `Status for ${n}`, onchange: (e) => keepFocus(e, () => change(n, 'status', e.target.value)) }, Object.entries(STATUS_WORDS), p.status)),
+            h('td', null, select({ id: fieldId('unit', n), 'aria-label': `Unit for ${n}`, onchange: (e) => keepFocus(e, () => change(n, 'unit', e.target.value || null)) }, [['', 'No unit'], ...units.map((u) => [u.id, u.name])], p.unit || '')),
+            h('td', null, h('input', { type: 'checkbox', checked: !hidden.has(n), 'aria-label': `Show ${n} on the page`, onchange: (e) => {
+              S.config.hiddenMembers = (S.config.hiddenMembers || []).filter((x) => x !== n);
+              if (!e.target.checked) S.config.hiddenMembers.push(n);
+              save(false);
+            } })));
+        })))),
+      h('p', { class: 'small muted' }, 'Someone you add appears after the next nightly update, and only their prayer attendance shows unless they are on your My Memo list.'),
       added.filter((n) => !members().includes(n)).length ? h('p', { class: 'small muted' }, `Waiting for the next update: ${added.filter((n) => !members().includes(n)).join(', ')}`) : null,
       h('div', { class: 'row' },
         h('label', { class: 'field' }, 'Add a person (full name)', h('input', { type: 'text', id: 'new-person', oninput: (e) => { person = e.target.value; } })),
@@ -556,6 +656,7 @@ function render() {
   if (S.error) { app.replaceChildren(h('h1', null, 'Young Adult Group Status'), h('p', { class: 'note' }, S.error)); return; }
   if (!S.status) return;
   after = [];
+  if (S.unit !== 'all' && !S.config.units.some((u) => u.id === S.unit)) S.unit = 'all';
   const all = results();
   if (!all.length) { app.replaceChildren(h('h1', null, 'Young Adult Group Status'), h('p', { class: 'muted' }, 'No records yet. The first ones arrive with the next nightly update.')); return; }
   const weeks = all.map((r) => r.week);
@@ -568,7 +669,7 @@ function render() {
   const stale = S.status.today && S.today && (Date.parse(S.today) - Date.parse(S.status.today)) / 86400000 >= 2;
   const views = {
     overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
-    enter: () => enterView(now), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(),
+    enter: () => enterView(now), people: () => peopleView(), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(),
   };
   const zoomOpen = new Set((S.status.zoom || []).map((z) => z.name).filter((n) => !(S.config.aliases || {})[n] && !(S.config.zoomIgnored || []).includes(n))).size;
   app.replaceChildren(...[
@@ -582,7 +683,10 @@ function render() {
           h('button', { disabled: at === 0, 'aria-label': 'Week before', onclick: () => { S.week = weeks[at - 1]; render(); } }, '‹'),
           select({ id: 'week-pick', 'aria-label': 'Week', onchange: (e) => { S.week = e.target.value; render(); } },
             all.slice().reverse().map((r) => [r.week, `${shortDay(r.week)} to ${shortDay(r.weekEnd)}${r.complete ? '' : ' (so far)'}`]), S.week),
-          h('button', { disabled: at === weeks.length - 1, 'aria-label': 'Week after', onclick: () => { S.week = weeks[at + 1]; render(); } }, '›'))),
+          h('button', { disabled: at === weeks.length - 1, 'aria-label': 'Week after', onclick: () => { S.week = weeks[at + 1]; render(); } }, '›')),
+        S.config.units.length && ['overview', 'members', 'person', 'enter'].includes(S.tab)
+          ? select({ id: 'unit-pick', 'aria-label': 'Unit', onchange: (e) => { S.unit = e.target.value; render(); } }, [['all', 'Whole group'], ...S.config.units.map((u) => [u.id, u.name])], S.unit)
+          : null),
       h('div', { class: 'tabs' }, TABS.map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, id === 'zoom' && zoomOpen ? `${label} (${zoomOpen})` : label)))),
     views[S.tab](),
   ].flat(Infinity).filter(Boolean));

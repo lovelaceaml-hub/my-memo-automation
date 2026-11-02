@@ -187,10 +187,18 @@ function weeklySummary(status, week, config) {
   const result = Goals.evaluate(status, config, week, status.today);
   const lines = [`[My Memo] Group status, ${D.label(week)} to ${D.label(D.addDays(week, 6))}`, ...Goals.summaryLines(result), ''];
   const follow = result.members.filter((m) => m.followUp.length);
+  const line = (m) => `${m.name}${m.status === 'new' ? ' (new)' : ''}: ${m.followUp.join(', ')}`;
   if (follow.length) {
     lines.push('Follow up:');
-    for (const m of follow) lines.push(`${m.name}: ${m.followUp.join(', ')}`);
+    for (const u of result.units) {
+      const here = follow.filter((m) => m.unit === u.unit.id);
+      if (here.length) lines.push(u.unit.name, ...here.map(line));
+    }
+    const known = new Set(result.units.map((u) => u.unit.id));
+    lines.push(...follow.filter((m) => !known.has(m.unit)).map(line));
   } else lines.push('Nobody needs follow-up this week.');
+  const inactive = result.members.filter((m) => m.status === 'inactive').length;
+  if (inactive) lines.push('', `Not counted: ${inactive} inactive.`);
   return lines.join('\n');
 }
 
