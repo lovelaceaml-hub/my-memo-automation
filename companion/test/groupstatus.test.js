@@ -121,6 +121,29 @@ test('linking a Zoom name counts its minutes, on the page and in the nightly bui
   assert.equal(built.daily.find((d) => d.name === 'Gia Rowe').prayer, 'Attended');
 });
 
+test('units total on their own, and someone inactive is not held to a goal', () => {
+  const config = {
+    units: [{ id: 'u1', name: 'Unit 1', leader: 'Amy Stone' }, { id: 'u2', name: 'Unit 2', leader: 'Gia Rowe' }],
+    people: { 'Amy Stone': { status: 'established', unit: 'u1' }, 'Ben Carter': { status: 'inactive', unit: 'u1' }, 'Gia Rowe': { status: 'new', unit: 'u2' } },
+  };
+  const r = Goals.evaluate(build(), config, W, '2026-11-01');
+  const m = cellsOf(r);
+  assert.deepEqual(m['Ben Carter'].followUp, []);
+  assert.equal(m['Ben Carter'].cells.preaching.state, 'none');
+  assert.equal(m['Ben Carter'].cells.preaching.value, 0); // the number stays visible
+  assert.equal(m['Gia Rowe'].status, 'new');
+  assert.deepEqual(m['Gia Rowe'].followUp, ['Prayer gatherings 0 of 1 days']); // new members are still followed up
+  const memos = (g) => g.find((x) => x.cat.id === 'memos');
+  assert.equal(memos(r.groups).possible, 2); // Ben's days are out of the group total
+  assert.equal(memos(r.units[0].groups).total, 2);
+  assert.equal(r.units[0].members.length, 2);
+  assert.equal(r.units[1].members.length, 1);
+  const text = G.weeklySummary(build(), W, config);
+  assert.match(text, /Unit 2\nGia Rowe \(new\): Prayer gatherings 0 of 1 days/);
+  assert.match(text, /Not counted: 1 inactive\./);
+  assert.doesNotMatch(text, /Ben Carter:/);
+});
+
 test('the Sunday text', () => {
   const text = G.weeklySummary(build(), W);
   assert.match(text, /Preaching: 7 \(1 of 2 members at goal\)/);

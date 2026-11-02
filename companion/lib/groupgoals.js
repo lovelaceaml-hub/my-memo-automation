@@ -18,6 +18,8 @@
     zoomIgnored: [], // Zoom names that are not in this group
     addMembers: [],
     hiddenMembers: [],
+    units: [], // { id, name, leader }
+    people: {}, // member name -> { status: established, new or inactive; unit: a unit's id }
     entries: {}, // week -> category id -> member name -> number, for hand-entered categories
   };
 
@@ -27,8 +29,12 @@
     const out = { ...copy, ...c };
     if (!Array.isArray(out.categories)) out.categories = copy.categories;
     out.categories = out.categories.map((k) => ({ groupGoal: null, followUp: false, hidden: false, overrides: {}, goalType: 'none', goal: null, ...k }));
+    if (!Array.isArray(out.units)) out.units = [];
+    if (!out.people || typeof out.people !== 'object') out.people = {};
     return out;
   }
+
+  const personInfo = (config, name) => ({ status: 'established', unit: null, ...(config.people || {})[name] });
 
   const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
   const weekOf = (ymd) => addDays(ymd, -new Date(`${ymd}T12:00:00Z`).getUTCDay()); // the Sunday it starts on
@@ -122,7 +128,25 @@
     return `${cat.name} ${got.value} of ${target}`;
   }
 
-  // Everything one week shows: each member's cell per category, and the group's totals.
+  // The totals for one set of members. Group goals only apply to the whole group, not to a unit.
+  function totals(cats, members, complete, withGroupGoal) {
+    return cats.map((cat) => {
+      const cs = members.map((m) => m.cells[cat.id]).filter((c) => c.value !== null);
+      const total = cs.reduce((n, c) => n + c.value, 0);
+      const possible = cs.reduce((n, c) => n + (c.possible || 0), 0);
+      const withGoal = cs.filter((c) => c.state !== 'none' && c.state !== 'blank');
+      const groupGoal = withGroupGoal && has(cat.groupGoal) && cat.groupGoal !== '' ? +cat.groupGoal : null;
+      let groupState = 'none';
+      if (groupGoal !== null && cs.length) {
+        const reached = cat.goalType === 'share' ? (possible ? (total / possible) * 100 >= groupGoal : false) : total >= groupGoal;
+        groupState = reached ? 'met' : (complete ? 'missed' : 'behind');
+      }
+      return { cat, total, possible, counted: cs.length, withGoal: withGoal.length, atGoal: withGoal.filter((c) => c.state === 'met').length, groupGoal, groupState };
+    });
+  }
+
+  // Everything one week shows: each member's cell per category, and the totals for the group and each
+  // unit. Someone inactive keeps their numbers but isn't held to a goal, flagged or counted in a total.
   function evaluate(status, rawConfig, week, today) {
     const config = normalize(rawConfig);
     const end = addDays(week, 6);
@@ -133,31 +157,28 @@
     const cats = config.categories.filter((c) => !c.hidden);
     const members = roster.map((m) => {
       const days = daily.filter((d) => d.name === m.name);
+      const info = personInfo(config, m.name);
+      const inactive = info.status === 'inactive';
       const cells = {};
       const followUp = [];
       for (const cat of cats) {
         const got = weekValue(cat, m.name, week, days, status, config);
         const target = targetFor(cat, m.name);
-        const state = cellState(cat, got, target, complete);
+        const worked = cellState(cat, got, target, complete);
+        const state = inactive && worked !== 'blank' ? 'none' : worked;
         cells[cat.id] = { value: got ? got.value : null, possible: got && has(got.possible) ? got.possible : null, target, state };
         if (cat.followUp && state === 'missed') followUp.push(needsLine(cat, got, target));
       }
-      return { name: m.name, inMyMemo: m.inMyMemo, cells, followUp };
+      return { name: m.name, inMyMemo: m.inMyMemo, status: info.status, unit: info.unit, cells, followUp };
     });
-    const groups = cats.map((cat) => {
-      const cs = members.map((m) => m.cells[cat.id]).filter((c) => c.value !== null);
-      const total = cs.reduce((n, c) => n + c.value, 0);
-      const possible = cs.reduce((n, c) => n + (c.possible || 0), 0);
-      const withGoal = cs.filter((c) => c.state !== 'none' && c.state !== 'blank');
-      const groupGoal = has(cat.groupGoal) && cat.groupGoal !== '' ? +cat.groupGoal : null;
-      let groupState = 'none';
-      if (groupGoal !== null && cs.length) {
-        const reached = cat.goalType === 'share' ? (possible ? (total / possible) * 100 >= groupGoal : false) : total >= groupGoal;
-        groupState = reached ? 'met' : (complete ? 'missed' : 'behind');
-      }
-      return { cat, total, possible, counted: cs.length, withGoal: withGoal.length, atGoal: withGoal.filter((c) => c.state === 'met').length, groupGoal, groupState };
-    });
-    return { week, weekEnd: end, complete, members, groups, cats };
+    const active = members.filter((m) => m.status !== 'inactive');
+    const groups = totals(cats, active, complete, true);
+    const units = config.units.map((unit) => ({
+      unit,
+      members: members.filter((m) => m.unit === unit.id),
+      groups: totals(cats, active.filter((m) => m.unit === unit.id), complete, false),
+    }));
+    return { week, weekEnd: end, complete, members, groups, units, cats };
   }
 
   function allWeeks(status, rawConfig) {
@@ -181,5 +202,5 @@
     return lines;
   }
 
-  return { PRAYER_MINUTES, DEFAULT_CONFIG, normalize, addDays, weekOf, sources, linkedDaily, targetFor, evaluate, allWeeks, summaryLines };
+  return { PRAYER_MINUTES, DEFAULT_CONFIG, normalize, personInfo, addDays, weekOf, sources, linkedDaily, targetFor, evaluate, allWeeks, summaryLines };
 });
