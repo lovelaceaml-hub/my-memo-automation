@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-03",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-03T08:19:39.880Z",
+ "finishedAt": "2026-11-03T08:30:35.229Z",
+ "counts": {
+  "readings": 9,
+  "videos": 1,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "41602385802",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "God the Mother Has Come to the Earth",
+   "url": "https://phwmscog.org/beliefs/god-the-mother/god-the-mother/",
+   "result": null,
+   "at": "2026-11-03T08:20:59.487Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Moses",
+   "url": "https://churchofgod.wiki/en/Moses",
+   "result": null,
+   "at": "2026-11-03T08:22:11.223Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "In Search of Heavenly Mother",
+   "url": "https://watv.org/bible_word/search-heavenly-mother/",
+   "result": null,
+   "at": "2026-11-03T08:23:21.775Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Miracles of Jesus",
+   "url": "https://churchofgod.wiki/en/Miracles_of_Jesus",
+   "result": null,
+   "at": "2026-11-03T08:24:30.306Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "The New Covenant Passover",
+   "url": "https://churchofgod.wiki/en/The_New_Covenant_Passover",
+   "result": null,
+   "at": "2026-11-03T08:25:38.882Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "Five Facts About the Soul From the Bible",
+   "url": "https://ahnsahnghong.com/en/teaching/soul-bible/",
+   "result": null,
+   "at": "2026-11-03T08:26:49.451Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "Earthquake Recovery Efforts by the Church of God in Nepal",
+   "url": "https://churchofgod.wiki/en/Earthquake_Recovery_Efforts_by_the_Church_of_God_in_Nepal",
+   "result": null,
+   "at": "2026-11-03T08:27:56.113Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "WMSCOG Shorts | Why Can’t Kiwi Birds Fly? | Christ Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=Lukpf5DXbA4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-03T08:28:04.670Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "The way of humility",
+   "url": "https://watv.org/bible_word/humility/",
+   "result": null,
+   "at": "2026-11-03T08:29:14.217Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "The Church of God Emergency Relief",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_Emergency_Relief",
+   "result": null,
+   "at": "2026-11-03T08:30:22.892Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 655
+}
