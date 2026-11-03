@@ -49,5 +49,111 @@
   ],
   "entries": {},
   "hiddenMembers": [],
-  "zoomIgnored": []
+  "people": {
+    "Anthony Lovelace": {
+      "status": "established",
+      "unit": "unit-1"
+    },
+    "Christopher Johnson": {
+      "status": "new",
+      "unit": "unit-2"
+    },
+    "Christopher Usigbe": {
+      "status": "inactive",
+      "unit": "unit-1"
+    },
+    "Damian Hegwood": {
+      "status": "established",
+      "unit": "unit-1"
+    },
+    "Enrique Barragan": {
+      "status": "inactive",
+      "unit": "unit-1"
+    },
+    "Gabriel Floyd": {
+      "status": "established",
+      "unit": "unit-1"
+    },
+    "George Toutoulos": {
+      "status": "established",
+      "unit": "unit-2"
+    },
+    "Jose Jimenez": {
+      "status": "inactive",
+      "unit": "unit-1"
+    },
+    "Joshua Harris": {
+      "status": "new",
+      "unit": "unit-1"
+    },
+    "Kaison Inouye": {
+      "status": "inactive",
+      "unit": "unit-1"
+    },
+    "Kristopher Simmons": {
+      "status": "established",
+      "unit": "unit-2"
+    },
+    "Rodrigo Avalos": {
+      "status": "established",
+      "unit": "unit-1"
+    },
+    "Samuel Salazar": {
+      "status": "inactive",
+      "unit": "unit-1"
+    },
+    "Shahiem Robinson": {
+      "status": "established",
+      "unit": "unit-2"
+    },
+    "Ta'Ltaj Irisoanga": {
+      "status": "inactive",
+      "unit": "unit-1"
+    },
+    "Travis Gondrezick": {
+      "status": "established",
+      "unit": "unit-1"
+    }
+  },
+  "units": [
+    {
+      "id": "unit-1",
+      "leader": "Anthony Lovelace",
+      "name": "Unit 1"
+    },
+    {
+      "id": "unit-2",
+      "leader": "Shahiem Robinson",
+      "name": "Unit 2"
+    }
+  ],
+  "zoomIgnored": [
+    "APena",
+    "Anthone Allison",
+    "Artus Woodberry",
+    "B. Jason Solis | Las Vegas",
+    "Brother Kenneth",
+    "Cesar Yair Orozco",
+    "D. Aaron",
+    "Daniel Cho",
+    "Delvin Davis",
+    "Drew Harbinson",
+    "Eli Bey",
+    "Giomar Diez | Las Vegas",
+    "Horanghae",
+    "Jalyn Dixon",
+    "James Dixon",
+    "James Samuels",
+    "Jarviss McDuffie",
+    "Jonathan Solis-Quisehuatl",
+    "Joshua Furlough",
+    "Kenneth M",
+    "Luis Echevarria",
+    "Luis Echevarria, Reno",
+    "Marquetta Boyd",
+    "Paul Jasinto",
+    "Shanece Crosby",
+    "Youngjae Kim",
+    "Zoom user"
+  ]
 }
