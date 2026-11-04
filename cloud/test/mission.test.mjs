@@ -139,6 +139,28 @@ test('My Memo answers "Save failed": not saved, red, says what My Memo said', { 
   }
 });
 
+test('Save gets no answer: stopped, and the record says what was on screen', { skip, timeout: 120000 }, async () => {
+  const site = await startSite({ done: 10, silentSave: true });
+  try {
+    const { code, rec } = await go(site);
+    assert.equal(code, 1);
+    assert.equal(rec.status, 'stopped');
+    assert.match(rec.detail, /no dialog after Save/);
+    assert.equal(site.state.attendTries, 1, 'Save pressed once, never twice');
+    const a = rec.afterSave;
+    assert.ok(a, 'afterSave is in the record');
+    assert.equal(a.path, '/onlineMission_v2.wmc');
+    assert.equal(a.saveButton.visible, true);
+    assert.equal(a.saveButton.coveredBy, null);
+    assert.equal(a.purposeOpen, false);
+    assert.match(a.nearSave, /Already registered today/);
+    assert.ok(a.buttons.some((b) => /Save to Online Mission Attendance/.test(b)));
+    assert.ok(JSON.stringify(a).length < 2000, 'kept short');
+  } finally {
+    await site.close();
+  }
+});
+
 test('wrong Common Key: red, signed-out-failed, sign-in boxes masked, no items touched', { skip, timeout: 120000 }, async () => {
   const site = await startSite();
   try {

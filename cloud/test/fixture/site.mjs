@@ -135,13 +135,15 @@ function attendancePage(state) {
 if (!/(?:^|; )onlinePurposeView_v1=Y/.test(document.cookie)) document.querySelector('.page-purpose').style.display = 'block';
 document.querySelectorAll('.purpose-close').forEach((b) => b.onclick = () => {
   document.querySelector('.page-purpose').style.display = 'none'; document.cookie = 'onlinePurposeView_v1=Y; path=/'; });
-btnOnlineAct.onclick = async () => { const r = await (await fetch('/api/attend', { method: 'POST' })).json(); said.textContent = r.ok ? 'Saved' : 'Save failed'; dlg.classList.add('uk-open'); };
+btnOnlineAct.onclick = async () => { const r = await (await fetch('/api/attend', { method: 'POST' })).json();
+  if (r.silent) { st.textContent = 'Already registered today'; return; }
+  said.textContent = r.ok ? 'Saved' : 'Save failed'; dlg.classList.add('uk-open'); };
 document.querySelector('.uk-modal-close').onclick = () => dlg.classList.remove('uk-open');`);
 }
 
 // stuck: that item never completes on the first Stage Map load (a first run cut short, for catch-ups).
-export function startSite({ timerMs = 400, done = 0, giftbox = false, saveFails = false, stuck = 0 } = {}) {
-  const state = { timerMs, done, giftbox, saveFails, stuck, boxOpened: false, attended: false, attendTries: 0, swaps: 0, finishedRefreshes: 0, hearts: 0, replies: 0, logins: 0, badLogins: 0, sessions: new Set() };
+export function startSite({ timerMs = 400, done = 0, giftbox = false, saveFails = false, silentSave = false, stuck = 0 } = {}) {
+  const state = { timerMs, done, giftbox, saveFails, silentSave, stuck, boxOpened: false, attended: false, attendTries: 0, swaps: 0, finishedRefreshes: 0, hearts: 0, replies: 0, logins: 0, badLogins: 0, sessions: new Set() };
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     const sid = /(?:^|; )sid=(\w+)/.exec(req.headers.cookie || '');
@@ -177,7 +179,7 @@ export function startSite({ timerMs = 400, done = 0, giftbox = false, saveFails 
       if (req.method === 'POST' && url.pathname === '/api/attend') {
         state.attendTries++;
         if (!state.saveFails) state.attended = true;
-        return send(200, JSON.stringify({ ok: !state.saveFails }), { 'content-type': 'application/json' });
+        return send(200, JSON.stringify({ ok: !state.saveFails, silent: state.silentSave }), { 'content-type': 'application/json' });
       }
       if (url.pathname === '/main.wmc') return send(200, page('Home', '<a href="/onlineMissionStageMap.wmc">Online Mission</a> <a href="/logout.wmc">Logout</a>'));
       if (url.pathname === '/onlineMissionStageMap.wmc') { const html = stageMapPage(state); state.stuck = 0; return send(200, html); }
