@@ -1,5 +1,7 @@
 # Run: my-memo-helper
 
+> Historical (noted 2026-11-04): this run record was set up on 2026-09-30 and never updated. The lane states below are out of date. Sections 1 and 2 are done, Section 3 is partly done (unconnected records yes, connected contacts no); the current state is in [docs/HANDOFF.md](../../HANDOFF.md) and the plan's Build log.
+
 Plan ID: my-memo-helper
 Plan file: docs/PLAN-my-memo-helper.md
 Runner: pending
