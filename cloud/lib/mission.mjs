@@ -405,6 +405,8 @@ export class MissionRunner {
       // stopped with "locator.click: Timeout"). Press its Ok and try Save once more.
       await this.pressOk();
       await save.click({ timeout: 10000 }).catch(async (e) => {
+        // If My Memo already answered (the click did land), never press Save a second time.
+        if (this.dialogs.length > before || (await this.visible(SEL.attendanceOk, 1000))) return;
         this.log(`Save click did not land (${String(e.message).split('\n')[0].slice(0, 80)}); pressing pop-up Oks and trying once more`);
         await this.pressOk();
         await this.closePurpose();
