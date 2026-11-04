@@ -401,15 +401,29 @@ export class MissionRunner {
     this.acceptConfirm = true;
     let text = '';
     try {
-      await save.click({ timeout: 10000 });
-      const ok = await this.visible(SEL.attendanceOk, 10000);
+      // A late "Mission 10 completed" pop-up can still cover Save (2026-11-01 and 11-02: the first run
+      // stopped with "locator.click: Timeout"). Press its Ok and try Save once more.
+      await this.pressOk();
+      await save.click({ timeout: 10000 }).catch(async (e) => {
+        // If My Memo already answered (the click did land), never press Save a second time.
+        if (this.dialogs.length > before || (await this.visible(SEL.attendanceOk, 1000))) return;
+        this.log(`Save click did not land (${String(e.message).split('\n')[0].slice(0, 80)}); pressing pop-up Oks and trying once more`);
+        await this.pressOk();
+        await this.closePurpose();
+        await save.click({ timeout: 10000 });
+      });
+      const ok = await this.visible(SEL.attendanceOk, 20000);
       if (ok) {
         text = await this.page.evaluate(({ open, content }) => {
           const d = [...document.querySelectorAll(open)].find((x) => x.getClientRects().length);
           const c = d && (d.querySelector(content) || d);
           return c ? c.innerText.trim().slice(0, 200) : '';
         }, { open: SEL.openDialog, content: SEL.dialogContent }).catch(() => '');
-        await ok.click({ timeout: 10000 });
+        // The answer is read before Ok is pressed, so a stuck Ok never loses a "Saved".
+        await ok.click({ timeout: 10000 }).catch(async () => {
+          this.log('the Ok of the Save answer did not take a click; pressing it on the page');
+          await ok.evaluate((el) => el.click()).catch(() => {});
+        });
       } else {
         const native = this.dialogs.slice(before);
         if (!native.length) throw new Stop('stopped', 'attendance not confirmed (no dialog after Save)');

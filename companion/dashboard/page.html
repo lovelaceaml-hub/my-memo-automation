@@ -713,7 +713,8 @@ async function loadStatus(url) {
 }
 
 async function start() {
-  S.today = new Date().toISOString().slice(0, 10);
+  // Las Vegas date, not UTC: after 4 PM (5 PM in summer) UTC is already tomorrow (review 2026-11-03).
+  S.today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
   const hash = location.hash.slice(1);
   if (TABS.some(([id]) => id === hash)) S.tab = hash;
   db = window.claude ? await window.claude.use('db') : null;
