@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-04",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-11-04T08:19:31.672Z",
+ "finishedAt": "2026-11-04T08:30:47.942Z",
+ "counts": {
+  "readings": 9,
+  "videos": 1,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "41798562472",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "Prophecy of King David’s Throne",
+   "url": "https://churchofgod.wiki/en/Prophecy_of_King_David%E2%80%99s_Throne",
+   "result": null,
+   "at": "2026-11-04T08:20:58.833Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "In Revelation 19:7, Isn’t the ‘Bride of the Lamb’ the Church (Saints)?",
+   "url": "https://jerusalemmother.com/en/special/bride-of-the-lamb/",
+   "result": null,
+   "at": "2026-11-04T08:22:08.532Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "Jesus Proclaims the New Covenant",
+   "url": "https://ahnsahnghong.com/en/christ/jesus-proclaimed-new-covenant/",
+   "result": null,
+   "at": "2026-11-04T08:23:19.129Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "THE TREE OF THE KNOWLEDGE OF GOOD AND EVIL, AND THE GOSPEL",
+   "url": "https://ahnsahnghong.com/en/teaching/the-tree-of-the-knowledge-of-good-and-evil-and-the-gospel/",
+   "result": null,
+   "at": "2026-11-04T08:24:27.694Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "God’s Creation of Heaven and Earth: Meaning, Interpretation, and Fulfillment of Prophecy",
+   "url": "https://ahnsahnghong.com/en/christ/creation-of-god/",
+   "result": null,
+   "at": "2026-11-04T08:25:37.273Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "The Ten Commandments",
+   "url": "https://churchofgod.wiki/en/The_Ten_Commandments",
+   "result": null,
+   "at": "2026-11-04T08:26:46.822Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "Why Did They Fail to Receive Jesus Christ?",
+   "url": "https://ahnsahnghong.com/en/christ/incarnation-of-jesus/",
+   "result": null,
+   "at": "2026-11-04T08:27:54.522Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "Why Did God Give Us Talents? | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=VJ0sdxHBles",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-04T08:28:03.249Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Hagar",
+   "url": "https://churchofgod.wiki/en/Hagar",
+   "result": null,
+   "at": "2026-11-04T08:29:11.804Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "Second Coming Jesus (Second Coming Christ)",
+   "url": "https://churchofgod.wiki/en/Second_Coming_Jesus_(Second_Coming_Christ)",
+   "result": null,
+   "at": "2026-11-04T08:30:18.599Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 676
+}
