@@ -124,6 +124,19 @@ table.heat th.sticky { font-weight: 400; color: var(--fg); white-space: nowrap; 
 .contacts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; }
 .contact summary { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--fg); font-weight: 400; }
 .contact .cname { font-weight: 700; }
+.week-grid th { text-align: center; white-space: nowrap; }
+.week-grid th, .week-grid td { vertical-align: middle; }
+.week-grid td.hc { text-align: center; font-weight: 700; }
+.week-grid th.sticky { text-align: left; font-weight: 400; color: var(--fg); }
+.week-grid td.day { text-align: center; vertical-align: middle; border: 2px solid var(--panel); border-radius: 6px; min-width: 5.5rem; padding: 4px; font-weight: 700; }
+td.day.good { background: #eaf7ef; } td.day.zero { background: #f9d6d0; color: #8c1d13; font-size: .85rem; }
+td.day.none { background: var(--soft); color: var(--muted); font-weight: 400; } td.day.later { background: none; }
+.acts { display: grid; gap: 2px; }
+.act { display: inline-block; border-radius: 4px; padding: 1px 6px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.k-online { background: #d6e8fb; color: #154a85; } .k-preach { background: #d4f0de; color: #14532d; } .k-edu { background: #ece0fa; color: #4c2a84; }
+.k-worship { background: #fbecc5; color: #6b4a06; } .k-other { background: var(--soft); color: var(--muted); }
+.legend .act { margin-right: 4px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) td.day.good { background: #173d27; } :root:not([data-theme="light"]) td.day.zero { background: #4d1f1a; color: #f8b9b1; } }
 .subj { margin: 6px 0 0; padding-left: 18px; font-size: .9rem; display: grid; gap: 2px; }
 .note { background: var(--behind); color: var(--behind-fg); padding: 8px 12px; border-radius: 6px; }
 @media (prefers-reduced-motion: no-preference) { .bars rect { transition: fill .15s; } }
@@ -135,9 +148,9 @@ table.heat th.sticky { font-weight: 400; color: var(--fg); white-space: nowrap; 
 </script>
 <script>
 const G = window.GroupGoals;
-const TABS = [['summary', 'Summary'], ['stats', 'Members'], ['subjects', 'Subjects'], ['contacts', 'My contacts'], ['records', 'Records'], ['overview', 'Goals'], ['members', 'Goal table'], ['person', 'Day by day'], ['education', 'EDU LMS and evaluations'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names']];
+const TABS = [['summary', 'Summary'], ['stats', 'Members'], ['activity', 'Activity'], ['subjects', 'Subjects'], ['contacts', 'My contacts'], ['records', 'Records'], ['overview', 'Goals'], ['members', 'Goal table'], ['person', 'Day by day'], ['education', 'EDU LMS and evaluations'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names']];
 // The first five are the main tabs; the rest sit in a "More" list to keep the bar short.
-const MAIN = ['summary', 'stats', 'subjects', 'contacts', 'records'];
+const MAIN = ['summary', 'stats', 'activity', 'subjects', 'contacts', 'records'];
 const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'summary', range: 'week', compare: 'same', unit: 'all', statusShown: 'all', showInactive: false, person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
 let db = null;
 let dirty = false;
@@ -824,6 +837,9 @@ function memberView(now) {
         h('div', { class: 'tile-row' }, h('div', { class: 'big' }, cellText(a)), spark(trend.map((t) => t[mt.id].value))),
         h('div', { class: 'small' }, delta(a, prev[mt.id]) || h('span', { class: 'muted' }, a.known ? '' : 'no record'), prev[mt.id].known ? h('span', { class: 'muted' }, ` vs ${cellText(prev[mt.id])}`) : null));
     })),
+    recordedDays(name, now.week) ? h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Activity this week'), h('span', { class: 'small muted' }, `${enteredDays(name, now.week)} of ${recordedDays(name, now.week)} days entered`)),
+      h('div', { class: 'scroll' }, h('table', { class: 'week-grid' }, h('thead', null, h('tr', null, weekDays(now.week).map((d) => h('th', null, new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }))))),
+        h('tbody', null, h('tr', null, weekDays(now.week).map((d) => dayCell(name, d, false))))))) : null,
     h('div', { class: 'two' },
       h('div', { class: 'card' }, h('h2', null, 'EDU LMS'),
         e ? h('div', { class: 'stack' }, h('p', null, h('b', null, e.course), e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''),
@@ -834,6 +850,51 @@ function memberView(now) {
           bar('P·A listened', heardN(subj.pa), subj.pa.length, 'listen'), bar('P·A evaluated', evalN(subj.pa), subj.pa.filter((s) => s.canEvaluate).length, 'eval'))
           : h('p', { class: 'muted' }, 'No subject details in My Memo.'))),
     h('div', { class: 'row' }, h('button', { onclick: () => { S.person = name; go('person'); } }, 'Day by day'), mine ? h('button', { onclick: () => go('contacts') }, 'My contacts and their subjects') : null));
+}
+
+// ---- Activity: was each day's memo entered, and its up to 3 activities ----
+
+const ACT_SHORT = { 'Online Mission': 'Online', 'Street Preaching': 'Street', 'Door-to-Door Preaching': 'Door', 'Work Mission': 'Work', 'Family Mission': 'Family',
+  'Campus Mission': 'Campus', 'Acquaintance Preaching': 'Acquaint.', 'Weekly Worship': 'Worship', 'Education for Title/Position Holders': 'Edu (title)',
+  'Education for Evangelists': 'Edu (evang.)', 'Education for New Members': 'Edu (new)', 'Other Education': 'Edu (other)' };
+const actShort = (a) => ACT_SHORT[a] || (a.length > 12 ? `${a.slice(0, 11)}.` : a);
+const actKind = (a) => (/Online/.test(a) ? 'k-online' : /Preach|Mission/.test(a) ? 'k-preach' : /Educ/.test(a) ? 'k-edu' : /Worship/.test(a) ? 'k-worship' : 'k-other');
+const weekDays = (week) => [0, 1, 2, 3, 4, 5, 6].map((i) => addDay(week, i));
+const dayRow = (name, date) => everyDay().find((d) => d.name === name && d.date === date);
+
+// One day's cell: entered (with its activities), not entered, no record, or still to come.
+function dayCell(name, date, compact) {
+  if (date > todayIs()) return h('td', { class: 'day later' }, '');
+  const d = dayRow(name, date);
+  if (!d || d.memo === null || d.memo === undefined) return h('td', { class: 'day none', title: 'No record' }, '–');
+  if (d.memo !== 'Completed') return h('td', { class: 'day zero', title: 'Memo not entered' }, compact ? '✕' : 'Not entered');
+  const acts = (d.acts || []).slice(0, 3);
+  return h('td', { class: 'day good', title: acts.join(', ') || 'Entered' }, acts.length
+    ? h('div', { class: 'acts' }, acts.map((a) => h('span', { class: `act ${actKind(a)}` }, actShort(a)))) : '✓');
+}
+const enteredDays = (name, week) => weekDays(week).filter((date) => { const d = dayRow(name, date); return d && d.memo === 'Completed'; }).length;
+const recordedDays = (name, week) => weekDays(week).filter((date) => date <= todayIs() && (dayRow(name, date) || {}).memo != null).length;
+
+function activityView(now) {
+  const names = now.members.map((m) => m.name);
+  const days = weekDays(now.week);
+  const withRecord = names.filter((n) => recordedDays(n, now.week));
+  const allIn = withRecord.filter((n) => enteredDays(n, now.week) === recordedDays(n, now.week));
+  return h('section', { class: 'stack' },
+    h('div', null, h('h2', null, `Activity, week of ${rangeLabel([now.week, now.weekEnd])}`),
+      h('p', { class: 'small muted' }, withRecord.length ? `${allIn.length} of ${withRecord.length} members entered every day so far. Each day can hold up to 3 activities.` : 'No activity record for this week.')),
+    h('div', { class: 'card' }, h('div', { class: 'scroll' }, h('table', { class: 'week-grid' },
+      h('thead', null, h('tr', null, h('th', { class: 'sticky' }, ''), days.map((d) => h('th', null, new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }), h('br'), h('span', { class: 'small muted' }, shortDay(d)))), h('th', null, 'Entered'))),
+      h('tbody', null, names.map((n) => {
+        const rec = recordedDays(n, now.week);
+        const got = enteredDays(n, now.week);
+        return h('tr', null, h('th', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openMember(n) }, n)),
+          days.map((d) => dayCell(n, d, false)),
+          h('td', { class: `hc ${!rec ? 'none' : got === rec ? 'good' : got ? 'some' : 'zero'}` }, rec ? `${got}/${rec}` : '–'));
+      }))))),
+    h('div', { class: 'legend small' }, h('span', { class: 'act k-online' }, 'Online Mission'), h('span', { class: 'act k-preach' }, 'Preaching'), h('span', { class: 'act k-edu' }, 'Education'),
+      h('span', { class: 'act k-worship' }, 'Worship'), h('span', { class: 'act k-other' }, 'Other'), h('span', { class: 'sw zero' }), 'not entered', h('span', { class: 'sw none' }), 'no record'),
+    h('p', { class: 'small muted' }, 'From the Church Activity Record, read every night for the last 7 days. The helper sees your unit only, from Oct 22.'));
 }
 
 function contactsView() {
@@ -989,7 +1050,7 @@ function render() {
   const now = all[at];
   const stale = S.status.today && S.today && (Date.parse(S.today) - Date.parse(S.status.today)) / 86400000 >= 2;
   const views = {
-    summary: () => summaryView(now), stats: () => memberView(now), contacts: () => contactsView(), overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
+    summary: () => summaryView(now), stats: () => memberView(now), contacts: () => contactsView(), activity: () => activityView(now), overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
     enter: () => enterView(now), people: () => peopleView(), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(), subjects: () => subjectsView(), records: () => recordsView(),
   };
   const zoomOpen = new Set((S.status.zoom || []).map((z) => z.name).filter((n) => !(S.config.aliases || {})[n] && !(S.config.zoomIgnored || []).includes(n))).size;
@@ -1005,7 +1066,7 @@ function render() {
           select({ id: 'week-pick', 'aria-label': 'Week', onchange: (e) => { S.week = e.target.value; render(); } },
             all.slice().reverse().map((r) => [r.week, `${shortDay(r.week)} to ${shortDay(r.weekEnd)}${r.complete ? '' : ' (so far)'}`]), S.week),
           h('button', { disabled: at === weeks.length - 1, 'aria-label': 'Week after', onclick: () => { S.week = weeks[at + 1]; render(); } }, '›')),
-        S.config.units.length && ['summary', 'stats', 'overview', 'members', 'enter'].includes(S.tab)
+        S.config.units.length && ['summary', 'stats', 'activity', 'overview', 'members', 'enter'].includes(S.tab)
           ? select({ id: 'unit-pick', 'aria-label': 'Unit', onchange: (e) => { S.unit = e.target.value; render(); } }, [['all', 'Whole group'], ...S.config.units.map((u) => [u.id, u.name])], S.unit)
           : null),
       h('div', { class: 'tabs' }, TABS.filter(([id]) => MAIN.includes(id)).map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, label)),
