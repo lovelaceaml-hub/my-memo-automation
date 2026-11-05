@@ -7,11 +7,20 @@
   <link rel="stylesheet" href="history.css">
   <link rel="stylesheet" href="group.css">
   <style>
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-    .controls input, .controls select { font: inherit; padding: 6px 8px; }
+    #person { margin-top: 24px; scroll-margin-top: 12px; }
+    #person h3 { margin: 20px 0 8px; }
+    #person h3 .sum { font-weight: 400; font-size: 14px; color: var(--muted); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .filter { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+    .filter.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    button.person, button.count { font: inherit; background: none; border: 0; padding: 4px 6px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    button.person { font-weight: 600; text-align: left; }
+    tr.picked td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
     td.done { font-weight: 600; }
-    td.none { color: #9aa0a6; }
+    td.none { color: var(--muted); }
+    td.missing { color: #c4453a; }
     td.subject { white-space: normal; min-width: 240px; }
+    @media (prefers-color-scheme: dark) { td.missing { color: #f0897f; } button.person, button.count { color: #8fb4ff; } }
   </style>
 </head>
 <body>
