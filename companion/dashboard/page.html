@@ -89,6 +89,14 @@ tr.inactive td, tr.inactive button.link { color: var(--muted); }
 .linkish { background: none; border: 0; padding: 2px 4px; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
 .card summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .card code { font-size: .875rem; white-space: nowrap; }
+.tabs.settings { align-items: center; font-size: .875rem; }
+.tabs.settings button { padding: 3px 8px; }
+.tile { gap: 4px; }
+.chg { font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.chg.up { color: var(--met-fg); } .chg.down { color: var(--miss-fg); } .chg.flat { color: var(--muted); font-weight: 400; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 700; }
 .note { background: var(--behind); color: var(--behind-fg); padding: 8px 12px; border-radius: 6px; }
 @media (prefers-reduced-motion: no-preference) { .bars rect { transition: fill .15s; } }
 </style>
@@ -99,8 +107,10 @@ tr.inactive td, tr.inactive button.link { color: var(--muted); }
 </script>
 <script>
 const G = window.GroupGoals;
-const TABS = [['overview', 'This week'], ['members', 'Members'], ['person', 'One person'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names'], ['education', 'Education and evaluations'], ['subjects', 'Subjects'], ['records', 'More records']];
-const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'overview', unit: 'all', statusShown: 'all', showInactive: false, person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
+const TABS = [['summary', 'Summary'], ['stats', 'Member stats'], ['overview', 'Goals'], ['members', 'Goal table'], ['person', 'Day by day'], ['subjects', 'Subjects'], ['education', 'EDU LMS and evaluations'], ['records', 'More records'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names']];
+// The tabs that change settings sit in their own smaller row.
+const SETTINGS = ['enter', 'people', 'goals', 'zoom'];
+const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'summary', range: 'week', compare: 'same', unit: 'all', statusShown: 'all', showInactive: false, person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
 let db = null;
 let dirty = false;
 
@@ -638,12 +648,173 @@ function educationView() {
   const edu = (S.status.education || []).filter((r) => rank(r.name) < 2).sort((a, b) => rank(a.name) - rank(b.name));
   const evals = (S.status.evaluations || []).filter((r) => rank(r.presenter) < 2);
   return h('section', { class: 'two' },
-    h('div', { class: 'card', id: 'education' }, h('h2', null, 'Education'),
+    h('div', { class: 'card', id: 'education' }, h('h2', null, 'EDU LMS status'),
       edu.length ? table([['name', 'Member'], ['course', 'Course'], ['stage', 'Stage'], ['current', 'This month'], ['previous', 'Last month']], edu)
         : h('p', { class: 'muted' }, 'Fills in after the next Friday 6 PM education report.')),
     h('div', { class: 'card', id: 'evaluations' }, h('h2', null, 'Sermon evaluations you gave'),
       h('p', { class: 'small muted' }, 'Only the ones on your own My Memo account. Other leaders\' evaluations aren\'t visible to you.'),
       evals.length ? table([['date', 'Date'], ['presenter', 'Presenter'], ['subject', 'Subject']], evals) : h('p', { class: 'muted' }, 'None yet.')));
+}
+
+// ---- Summary and member stats: the five numbers for a week or a month, against the range before ----
+
+const METRICS = [
+  { id: 'online', name: 'Online Mission', unit: 'days', note: 'Days Online Mission is on a completed memo' },
+  { id: 'prayer', name: 'Prayer gatherings', unit: 'attended', note: 'Gatherings attended (5 minutes or more)' },
+  { id: 'preaching', name: 'Preaching', unit: 'people', note: 'Connected and unconnected' },
+  { id: 'studied', name: 'Contacts who studied', unit: 'contacts', note: 'Connected contacts' },
+  { id: 'evaluations', name: 'Evaluations', unit: 'given', note: 'Sermon evaluations on your My Memo record' },
+];
+const addDay = (ymd, n) => G.addDays(ymd, n);
+const monthStart = (ymd) => `${ymd.slice(0, 8)}01`;
+const monthEnd = (ymd) => { const d = new Date(`${ymd.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0); return d.toISOString().slice(0, 10); };
+const prevMonthDay = (ymd) => { const d = new Date(`${ymd.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() - 1); const last = monthEnd(d.toISOString().slice(0, 10)); const want = `${last.slice(0, 8)}${ymd.slice(8)}`; return want > last ? last : want; };
+const rangeLabel = ([a, b]) => (a === b ? shortDay(a) : a.slice(0, 7) === b.slice(0, 7) ? `${shortDay(a)} to ${+b.slice(8)}` : `${shortDay(a)} to ${shortDay(b)}`);
+
+// The two ranges shown: the chosen one, and the one it is compared with.
+function ranges(now) {
+  const today = S.status.today || S.today;
+  const cap = (d) => (d > today ? today : d);
+  if (S.range === 'month') {
+    const anchor = cap(now.weekEnd);
+    const cur = [monthStart(anchor), anchor];
+    const prevStart = monthStart(prevMonthDay(anchor));
+    const prev = S.compare === 'full' ? [prevStart, monthEnd(prevStart)] : [prevStart, prevMonthDay(anchor)];
+    const label = new Date(`${anchor}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long' });
+    return { cur, prev, title: anchor < monthEnd(anchor) ? `${label} so far` : label, prevTitle: S.compare === 'full' ? 'all of last month' : 'the same days last month' };
+  }
+  return { cur: [now.week, cap(now.weekEnd)], prev: [addDay(now.week, -7), addDay(now.week, -1)], title: now.complete ? 'Week' : 'This week so far', prevTitle: 'the week before' };
+}
+
+// One member's five numbers in a date range. `possible` is how many days could have counted.
+function statsFor(name, [from, to]) {
+  const days = G.linkedDaily(S.status, S.config).filter((d) => d.name === name && d.date >= from && d.date <= to);
+  const sum = (f) => days.reduce((n, d) => n + (d[f] || 0), 0);
+  const memoDays = days.filter((d) => d.acts !== null);
+  // Prayer counts only for people who have joined a gathering at least once, as on the Goals tab.
+  const joined = G.linkedDaily(S.status, S.config).some((d) => d.name === name && d.prayer === 'Attended');
+  const held = joined ? days.filter((d) => d.prayer !== null) : [];
+  return {
+    online: { value: memoDays.filter((d) => (d.acts || []).includes('Online Mission')).length, possible: memoDays.length, known: memoDays.length > 0 },
+    prayer: { value: held.filter((d) => d.prayer === 'Attended').length, possible: held.length, known: held.length > 0 },
+    preaching: { value: sum('connected') + sum('unconnected'), known: days.some((d) => d.connected !== null) },
+    studied: { value: sum('connected'), known: days.some((d) => d.connected !== null) },
+    evaluations: { value: (S.status.evaluations || []).filter((e) => e.presenter === name && e.date >= from && e.date <= to).length, known: true },
+  };
+}
+const addUp = (list, id) => list.reduce((acc, s) => ({ value: acc.value + s[id].value, possible: acc.possible + (s[id].possible || 0), known: acc.known || s[id].known }), { value: 0, possible: 0, known: false });
+
+function change(value, was) {
+  if (was === null || was === undefined) return null;
+  const diff = value - was;
+  return h('span', { class: `chg ${diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat'}` }, diff > 0 ? `▲ ${diff}` : diff < 0 ? `▼ ${-diff}` : '= same');
+}
+const lmsWord = { 'Completed': 'met', 'Took part': 'behind', 'Did not take part': 'missed', 'Not yet': 'missed' };
+function lmsCell(name) {
+  const e = (S.status.education || []).find((r) => r.name === name);
+  if (!e) return h('span', { class: 'muted small' }, 'Not enrolled');
+  return h('span', null, h('span', { class: 'small' }, `${e.course}${e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''} `), e.current ? h('span', { class: `pill ${lmsWord[e.current] || ''}` }, e.current) : null);
+}
+
+function rangeBar() {
+  return h('div', { class: 'row' },
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Range' },
+      [['week', 'Week'], ['month', 'Month']].map(([id, t]) => h('button', { 'aria-pressed': String((S.range || 'week') === id), onclick: () => { S.range = id; render(); } }, t))),
+    S.range === 'month' ? select({ 'aria-label': 'Compare with', onchange: (e) => { S.compare = e.target.value; render(); } }, [['same', 'Compare with the same days last month'], ['full', 'Compare with all of last month']], S.compare || 'same') : null);
+}
+
+function summaryView(now) {
+  const R = ranges(now);
+  const names = now.members.map((m) => m.name);
+  const cur = names.map((n) => statsFor(n, R.cur));
+  const prev = names.map((n) => statsFor(n, R.prev));
+  const tiles = METRICS.map((m) => {
+    const a = addUp(cur, m.id);
+    const b = addUp(prev, m.id);
+    return h('div', { class: 'card tile' },
+      h('h3', null, m.name),
+      h('div', { class: 'big' }, a.known ? String(a.value) : '-'),
+      h('p', { class: 'small muted' }, a.possible ? `${pct(a.value, a.possible)}% of ${a.possible} possible (all members)` : m.note),
+      h('p', { class: 'small' }, b.known ? [change(a.value, b.value), ` vs ${b.value} ${R.prevTitle}`] : h('span', { class: 'muted' }, `No record for ${R.prevTitle}`)));
+  });
+  // Who has nothing yet in this range, for the three numbers everyone is asked to do.
+  const zero = (id) => names.filter((n, i) => cur[i][id].known && cur[i][id].value === 0);
+  const follow = [['preaching', 'No preaching'], ['prayer', 'No prayer gathering'], ['online', 'No Online Mission']].map(([id, t]) => [t, zero(id)]).filter(([, l]) => l.length);
+  const lmsBehind = (S.status.education || []).filter((e) => names.includes(e.name) && e.current && e.current !== 'Completed');
+  return h('section', { class: 'stack' },
+    h('div', { class: 'tools' }, h('h2', null, `${R.title}: ${rangeLabel(R.cur)}`), rangeBar()),
+    h('p', { class: 'small muted' }, `Compared with ${R.prevTitle} (${rangeLabel(R.prev)}). ${S.unit === 'all' ? 'Whole group' : unitName(S.unit)}, ${names.length} active members.`),
+    h('div', { class: 'grid' }, tiles),
+    h('div', { class: 'two' },
+      h('div', { class: 'card' }, h('h2', null, 'Needs a follow-up'),
+        follow.length || lmsBehind.length ? h('ul', { class: 'follow' },
+          follow.map(([t, list]) => h('li', null, h('b', null, `${t}: `), list.map((n, i) => [i ? ', ' : '', h('button', { class: 'link', onclick: () => { S.statsPerson = n; go('stats'); } }, n)]))),
+          lmsBehind.length ? h('li', null, h('b', null, 'EDU LMS not completed this month: '), lmsBehind.map((e) => e.name).join(', ')) : null)
+          : h('p', { class: 'muted' }, 'Everyone has something in each area.')),
+      h('div', { class: 'card' }, h('h2', null, 'Education goals'), (() => {
+        const g = ((S.status.records || {}).goals || [])[0];
+        const rate = (x) => (x ? `${x.thisMonth} (goal ${x.goal})` : '-');
+        return g ? h('div', { class: 'scroll' }, h('table', null, h('tbody', null,
+          h('tr', null, h('td', null, 'EDU LMS participation'), h('td', null, rate(g.participation))),
+          h('tr', null, h('td', null, 'Course completion'), h('td', null, rate(g.completion))))))
+          : h('p', { class: 'muted' }, 'Fills in after the next nightly update.');
+      })())),
+    h('div', { class: 'card' }, h('h2', null, 'Every member'),
+      h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', { class: 'sticky' }, 'Member'), METRICS.map((m) => h('th', { class: 'n' }, m.name)), h('th', null, 'EDU LMS'))),
+        h('tbody', null, names.map((n, i) => h('tr', null,
+          h('td', { class: 'sticky' }, h('button', { class: 'link', onclick: () => { S.statsPerson = n; go('stats'); } }, n), statusTag(now.members[i])),
+          METRICS.map((m) => {
+            const c = cur[i][m.id];
+            const p = prev[i][m.id];
+            return h('td', { class: 'n' }, c.known ? [h('b', null, String(c.value)), c.possible ? h('span', { class: 'small muted' }, ` /${c.possible}`) : null, ' ', p.known ? change(c.value, p.value) : null] : h('span', { class: 'muted' }, '-'));
+          }),
+          h('td', null, lmsCell(n)))))))),
+    h('p', { class: 'small muted' }, 'Online Mission comes from completed Daily Activity Memos, which the helper reads for your unit only, from Oct 22. A dash means no record for that range. Evaluations count only the ones on your own My Memo account.'));
+}
+
+function statsView(now) {
+  const names = now.members.map((m) => m.name);
+  if (!names.length) return h('p', { class: 'muted' }, 'No active members.');
+  if (S.statsPerson && !names.includes(S.statsPerson)) S.statsPerson = null;
+  const today = S.status.today || S.today;
+  const cap = (d) => (d > today ? today : d);
+  const wk = [now.week, cap(now.weekEnd)];
+  const lastWk = [addDay(now.week, -7), addDay(now.week, -1)];
+  const anchor = cap(now.weekEnd);
+  const mo = [monthStart(anchor), anchor];
+  const lastMo = [monthStart(prevMonthDay(anchor)), prevMonthDay(anchor)];
+  const moName = new Date(`${anchor}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' });
+  const moDone = anchor === monthEnd(anchor);
+  const cols = [[now.complete ? 'Week' : 'Week so far', wk], ['Week before', lastWk], [moDone ? moName : `${moName} so far`, mo], [moDone ? 'Month before' : 'Same days last month', lastMo]];
+  const card = (name, m) => {
+    const st = cols.map(([, r]) => statsFor(name, r));
+    const subj = (S.status.subjects || []).find((s) => s.name === name && s.enrolled);
+    const heardN = (rows) => rows.filter((s) => s.listenedAfter || s.listenedBefore).length;
+    const e = (S.status.education || []).find((r) => r.name === name);
+    const att = ((S.status.records || {}).attendance || [])[0];
+    const here = att && (att.members || []).find((x) => x.name === name);
+    return h('div', { class: 'card', id: `p-${name.replace(/\W/g, '')}` },
+      h('div', { class: 'tools' }, h('h2', null, name, statusTag(m)), h('button', { class: 'link', onclick: () => openPerson(name) }, 'Day by day')),
+      h('p', { class: 'small muted' }, [m.unit ? unitName(m.unit) : '', here ? `${longDay(att.date)} service: ${here.onsite ? 'on site' : here.online ? 'online' : 'not marked'}` : ''].filter(Boolean).join(' · ')),
+      h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, ''), cols.map(([t, r]) => h('th', { class: 'n', title: rangeLabel(r) }, t)))),
+        h('tbody', null, METRICS.map((mt) => h('tr', null, h('td', null, mt.name), st.map((s, i) => {
+          const c = s[mt.id];
+          const before = i === 0 ? st[1][mt.id] : i === 2 ? st[3][mt.id] : null;
+          return h('td', { class: 'n' }, c.known ? [i % 2 === 0 ? h('b', null, String(c.value)) : String(c.value), c.possible ? h('span', { class: 'small muted' }, ` /${c.possible}`) : null, before && before.known ? [' ', change(c.value, before.value)] : null] : h('span', { class: 'muted' }, '-'));
+        })))))),
+      h('div', { class: 'row small' },
+        h('span', null, h('b', null, 'EDU LMS: '), e ? [`${e.course}${e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''}. This month `, h('span', { class: `pill ${lmsWord[e.current] || ''}` }, e.current || '-'), ', last month ', h('span', { class: `pill ${lmsWord[e.previous] || ''}` }, e.previous || '-')] : 'not enrolled'),
+        subj ? h('span', null, h('b', null, 'Subjects: '), `E·A listened ${heardN(subj.ea)}/${subj.ea.length}, P·A listened ${heardN(subj.pa)}/${subj.pa.length} `,
+          h('button', { class: 'link', onclick: () => { S.subjectPerson = name; S.subjectFilter = 'listen'; go('subjects'); } }, 'what is left')) : null));
+  };
+  const pick = select({ 'aria-label': 'Member', onchange: (e) => { S.statsPerson = e.target.value || null; render(); } }, [['', 'Everyone'], ...names.map((n) => [n, n])], S.statsPerson || '');
+  const list = now.members.filter((m) => !S.statsPerson || m.name === S.statsPerson);
+  return h('section', { class: 'stack' },
+    h('div', { class: 'tools' }, h('h2', null, 'Member stats'), pick),
+    h('p', { class: 'small muted' }, `Week of ${rangeLabel(wk)} against the week before, and ${rangeLabel(mo)} against ${rangeLabel(lastMo)}. Change the week in the bar above.`),
+    h('div', { class: 'two' }, list.map((m) => card(m.name, m))));
 }
 
 // ---- Subjects: who has listened to and been evaluated on what ----
@@ -779,7 +950,7 @@ function render() {
   const now = all[at];
   const stale = S.status.today && S.today && (Date.parse(S.today) - Date.parse(S.status.today)) / 86400000 >= 2;
   const views = {
-    overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
+    summary: () => summaryView(now), stats: () => statsView(now), overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
     enter: () => enterView(now), people: () => peopleView(), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(), subjects: () => subjectsView(), records: () => recordsView(),
   };
   const zoomOpen = new Set((S.status.zoom || []).map((z) => z.name).filter((n) => !(S.config.aliases || {})[n] && !(S.config.zoomIgnored || []).includes(n))).size;
@@ -795,10 +966,11 @@ function render() {
           select({ id: 'week-pick', 'aria-label': 'Week', onchange: (e) => { S.week = e.target.value; render(); } },
             all.slice().reverse().map((r) => [r.week, `${shortDay(r.week)} to ${shortDay(r.weekEnd)}${r.complete ? '' : ' (so far)'}`]), S.week),
           h('button', { disabled: at === weeks.length - 1, 'aria-label': 'Week after', onclick: () => { S.week = weeks[at + 1]; render(); } }, '›')),
-        S.config.units.length && ['overview', 'members', 'person', 'enter'].includes(S.tab)
+        S.config.units.length && ['summary', 'stats', 'overview', 'members', 'person', 'enter'].includes(S.tab)
           ? select({ id: 'unit-pick', 'aria-label': 'Unit', onchange: (e) => { S.unit = e.target.value; render(); } }, [['all', 'Whole group'], ...S.config.units.map((u) => [u.id, u.name])], S.unit)
           : null),
-      h('div', { class: 'tabs' }, TABS.map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, id === 'zoom' && zoomOpen ? `${label} (${zoomOpen})` : label)))),
+      h('div', { class: 'tabs' }, TABS.filter(([id]) => !SETTINGS.includes(id)).map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, id === 'zoom' && zoomOpen ? `${label} (${zoomOpen})` : label))),
+      h('div', { class: 'tabs settings' }, h('span', { class: 'small muted' }, 'Settings:'), TABS.filter(([id]) => SETTINGS.includes(id)).map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, id === 'zoom' && zoomOpen ? `${label} (${zoomOpen})` : label)))),
     views[S.tab](),
   ].flat(Infinity).filter(Boolean));
   for (const fn of after) fn();
