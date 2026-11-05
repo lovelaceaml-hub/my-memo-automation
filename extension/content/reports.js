@@ -19,6 +19,19 @@
   const path = location.pathname;
   const EVALS = '/mobileEdu50SubjectList.wmc';
   const RECORD = '/worship/activityWrite.wmc';
+
+  // Mapping: keep a copy of a page as it looks once loaded, so a new reader can be built from it.
+  // Only opens the page and reads it. The copy stays on the Mac.
+  (async () => {
+    const r = await send({ type: 'job:mine' });
+    const job = r && r.job;
+    if (!job || job.kind !== 'page-map') return;
+    send({ type: 'login:trace', step: `map:${job.mapName}:on:${location.pathname}` });
+    await sleep(6000);
+    const saved = await send({ type: 'page-map', name: job.mapName, path: location.pathname + location.search, html: document.documentElement.outerHTML });
+    send({ type: 'job:result', result: saved && saved.ok ? { ok: true, detail: `${job.mapName}: ended on ${location.pathname}` } : { ok: false, detail: `${job.mapName}: could not save the copy` } });
+  })();
+
   if (path !== '/preach_write.wmc' && path !== '/worship/saintEduStatus.wmc' && path !== EVALS && path !== RECORD) return;
 
   const text = (el) => (el ? el.innerText.replace(/\s+/g, ' ').trim() : '');
@@ -286,7 +299,7 @@
     let result = null;
     try {
       if (job.kind === 'group-record' && path === '/preach_write.wmc') result = await readGroup(job);
-      else if (job.kind === 'edu-status' && path === '/worship/saintEduStatus.wmc') result = await readEdu();
+      else if ((job.kind === 'edu-status' || job.kind === 'edu-record') && path === '/worship/saintEduStatus.wmc') result = await readEdu();
       else if (job.kind === 'edu-subjects' && path === '/worship/saintEduStatus.wmc') result = await readEduSubjects(job);
       else if (job.kind === 'eval-record' && path === EVALS) result = await readEvals();
       else if (job.kind === 'unit-activity' && path === RECORD) result = await readUnit(job);

@@ -153,6 +153,7 @@ test('auto-complete finds an empty day: ask, and complete it once Anthony fills 
   missionDone('2026-09-30');
   h.settings().chores['unit-activity'] = { enabled: false }; // its 9:15 jobs would queue ahead of the memo
   h.settings().chores['edu-subjects'] = { enabled: false }; // and so would the 9:20 one
+  h.settings().chores.records = { enabled: false }; // and the 9:30 one
   await h.tick();
   let j;
   const jobs = [];

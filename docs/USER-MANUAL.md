@@ -64,6 +64,7 @@ Good to know:
 | Every day, 8:50 PM | **Evaluation record:** your sermon preaching evaluations (Presenter: received; Evaluator: given) from Search for preaching evaluation are saved, and the 9 PM memo ticks "sermon preaching evaluation" on those days. See it with **My Memo → Evaluations** |
 | Every day, 9:15 PM | **Unit activity record:** what you and each member of your unit have on the Church Activity Record for the last 7 days (activities show once a memo is completed) is saved. See it with **My Memo → Unit activity** |
 | Every day, 9:20 PM | **Education subjects:** each member's E·A and P·A subjects from the education status page are saved: when they listened (the "Education for Teacher" dates) and when they were evaluated (the "Completion" date). See it with **My Memo → Education subjects** |
+| Every day, 9:30 PM | **More records:** attendance, Sabbath School, festival scores, education goals, your offline education and update notices are saved, and new notices are texted to you. The helper only reads these pages. See it with **My Memo → More records** |
 | Every day, 9 PM | **Group preaching record:** each member's connected and unconnected count for the last 3 days is saved. See it with **My Memo → Group record**: this month by week, every month, then each month's days |
 | Tuesday, 9 PM | Enter **worship attendance** for the Third Day service |
 | Saturday, 9 PM | Enter **worship attendance**, **Sabbath School attendance**, and the **Church Activity Record** (last 7 days, everyone in your unit) |

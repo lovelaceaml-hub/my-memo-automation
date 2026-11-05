@@ -12,6 +12,7 @@
 // These methods are added to Helper (core.js); `this` is the Helper.
 
 const D = require('./dates.js');
+const { applyRecord, notCompleted } = require('./records.js');
 const A = require('../../extension/shared/activities.js');
 
 const MIN = 60 * 1000;
@@ -33,6 +34,8 @@ const ROUTINE = {
 // archive it, and change its days, time, repeat and (for reminders) wording; Anthony can also add
 // his own reminders. Stored overrides live in state.json under settings (see choreDefs below).
 // every: 'day' | [weekdays] | 'month:N'.  repeatMin: 0 = remind once, no repeats.
+const RECORD_KINDS = ['rec-festival', 'rec-updates', 'rec-offline', 'edu-record', 'rec-dates', 'rec-school', 'rec-attendance'];
+
 const DEFAULTS = [
   { key: 'autocomplete', type: 'job', job: 'complete-check', label: "Complete today's memo", every: 'day', at: '21:00', repeatMin: 30,
     about: "Fills today's memo and presses Completed, so it shows on the Church Activity Record that night (Anthony's choice, 2026-10-18): Online Mission, Street Preaching when My Memo shows preaching today, Education (Group Education Tue, Wed, Thu, Sat; WM Gathering Mon to Fri; sermon preaching evaluation on days you presented or evaluated) and Weekly Worship (Tue, Fri, Sat) when a slot is left. The 6 days before are checked too, through the Church Activity Record: preaching or an evaluation that shows up later is added. Only a day with nothing asks you to send it." },
@@ -46,6 +49,8 @@ const DEFAULTS = [
     about: "Saves what you and each member of your unit have on the Church Activity Record for the last 7 days (activities show once a memo is completed), so late entries are caught (see Unit activity record)." },
   { key: 'edu-subjects', type: 'job', job: 'edu-subjects', label: "Record members' education subjects", every: 'day', at: '21:20', repeatMin: 30,
     about: "Saves each member's E.A and P.A subjects with their dates from the Present Status of Education for All Members (see Education subjects)." },
+  { key: 'records', type: 'job', job: 'records', label: 'Record attendance, festival and education', every: 'day', at: '21:30', repeatMin: 30,
+    about: 'Saves attendance, Sabbath School, the festival scores, education goals and offline education, and texts you new update notices (see More records). It only reads: nothing is ticked or saved.' },
   { key: 'edu', type: 'job', job: 'edu-status', label: 'Education status report', every: [5], at: '18:00', repeatMin: 30,
     about: "Texts you the Present Status of Education for All Members: both rates and everyone's course, stage and marks." },
   { key: 'worship', type: 'remind', label: 'Worship attendance', every: [2, 6], at: '21:00', repeatMin: 30, words: ['attendance', 'worship'],
@@ -277,13 +282,38 @@ const methods = {
     } else if (c.type === 'job' && inst.waiting === 'memo') {
       text = `${P} There's nothing on the Daily Activity Memo for ${D.label(inst.subject)} to complete${again}. Send what you did that day, like: memo ${+inst.subject.slice(5, 7)}/${+inst.subject.slice(8)} street 12. It gets completed right after. (Or "memo ${+inst.subject.slice(5, 7)}/${+inst.subject.slice(8)} skip", or "stop".)`;
     } else {
-      text = `${P} ${fill(c.text, inst.date)}${again} ${REPLY}`;
+      text = `${P} ${fill(c.text, inst.date)}${inst.key === 'activity-record' ? this.notCompletedLine(inst.date) : ''}${again} ${REPLY}`;
     }
     if (due) due.push(text);
     else await this.notify(text);
   },
 
   // ---- job chores ----
+
+  // For the Church Activity Record reminder: who still has memos to complete this week.
+  notCompletedLine(date) {
+    if (!this.unitStore) return '';
+    const list = notCompleted(this.unitStore.read(), date, D.addDays);
+    return list.length ? ` Not completed in the last 7 days: ${list.map((x) => `${x.name.split(' ')[0]} (${x.days})`).join(', ')}.` : '';
+  },
+
+  // Keep a copy of each My Memo page (opened and read only), to build new readers from.
+  mapPages(pages) {
+    const today = this.today();
+    const id = `${today}:page-map`;
+    const inst = this.chores()[id] || (this.chores()[id] = { key: 'page-map', date: today, status: 'running', openedAt: this.iso(), lastAt: this.iso(), count: 0, jobIds: [] });
+    let added = 0;
+    for (const p of pages) {
+      if (!/^[a-z0-9-]{1,40}$/.test(p.name || '') || !/^\/[\w/.?=&-]{1,120}$/.test(p.path || '')) continue;
+      const job = { id: this.d.nextId++, kind: 'page-map', chore: id, date: today, status: 'queued', createdAt: this.iso(), attempts: 0,
+        source: 'chore', text: `Map ${p.name}`, activities: [], preaching: { records: [] }, mapName: p.name, mapPath: p.path };
+      this.d.jobs.push(job);
+      inst.jobIds.push(job.id);
+      added++;
+    }
+    this.store.save();
+    return added;
+  },
 
   // Start a job chore now instead of at its time (counts as that day's run).
   runChoreNow(key) {
@@ -331,6 +361,15 @@ const methods = {
     } else if (c.job === 'unit-activity') {
       // The Church Activity Record's week: today and the 6 days before.
       for (let back = 6; back >= 0; back--) make(D.addDays(inst.date, -back));
+    } else if (c.job === 'records') {
+      make(inst.date, { kind: 'rec-festival', mapPath: '/groupActivity.wmc' });
+      make(inst.date, { kind: 'rec-updates', mapPath: '/pgUpdate/list.wmc' });
+      make(inst.date, { kind: 'rec-offline', mapPath: '/eduOfflineSelfCheck.wmc' });
+      make(inst.date, { kind: 'edu-record', mapPath: '/worship/saintEduStatus.wmc' });
+      make(inst.date, { kind: 'rec-dates', mapPath: '/worship/worship.wmc' });
+      // The last two Sabbaths, today included.
+      const sabbath = D.addDays(inst.date, -D.weekday(inst.date) + (D.weekday(inst.date) === 6 ? 6 : -1));
+      for (const day of [sabbath, D.addDays(sabbath, -7)]) make(day, { kind: 'rec-school', mapPath: `/worship/sabbathSchool_v2.wmc?YYYYMMDD=${day.replace(/-/g, '')}` });
     } else {
       make(inst.date);
     }
@@ -342,6 +381,7 @@ const methods = {
     const inst = this.chores()[job.chore];
     if (!inst) return;
     const c = this.choreDef(inst.key) || { label: job.kind };
+    if (job.kind === 'page-map') return; // a mapping aid: logged, never a text message
     if (job.kind === 'complete-check' && job.catchUp) {
       // An older open day: completed if anything is on it (or already was), never a question.
       if (res.ok && res.completed) this.d.filled[job.date] = true;
@@ -356,6 +396,33 @@ const methods = {
       } else if (res.ok && res.state === 'reported') {
         await this.once(`${job.date}:preaching-reported`, `${P} My Memo shows ${res.preached} preaching on ${D.label(job.date)}, but that day's memo has no preaching and your group's report for it is already in, so I can't add it. Ask your group leader if it needs fixing.`);
       }
+      return;
+    }
+    if (RECORD_KINDS.includes(job.kind)) {
+      const mine = () => this.d.jobs.filter((j) => inst.jobIds.includes(j.id));
+      if (res.ok && res.data) {
+        if (job.kind === 'rec-dates') {
+          // The newest four services the page offers, each read from its own form.
+          for (const s of (res.data.services || []).slice(0, 4)) {
+            const nextJob = { id: this.d.nextId++, kind: 'rec-attendance', chore: job.chore, date: s.date, status: 'queued', createdAt: this.iso(), attempts: 0,
+              source: 'chore', text: `${c.label} ${s.date}`, activities: [], preaching: { records: [] }, serviceTime: s.time, serviceLabel: s.label,
+              mapPath: `/worship/write.wmc?YYYYMMDD=${s.date.replace(/-/g, '')}&TIME_ZONE_GB=${s.time}&LAST_TIME_ZONE_GB=${s.last}&TIME_ZONE_GB_LIST=${s.list}` };
+            this.d.jobs.push(nextJob);
+            inst.jobIds.push(nextJob.id);
+          }
+        } else if (this.recordsStore) {
+          const { all, newUpdates } = applyRecord(this.recordsStore.read(), job.kind, job, res.data, this.iso());
+          this.recordsStore.write(all);
+          if (newUpdates.length) await this.notify(`${P} New in My Memo:\n${newUpdates.map((u) => `• ${u.title} (${u.date})`).join('\n')}`);
+        }
+        delete res.data; // the record holds it, so the job list stays small
+      }
+      if (!res.ok) {
+        inst.detail = res.detail || res.reason || 'no answer';
+        await this.once(`${inst.date}:records-failed`, `${P} ${c.label} didn't fully work: ${inst.detail}. I'll try again in 30 minutes. (Reply "stop" to stop.)`);
+      }
+      if (mine().some((j) => ['queued', 'working', 'waiting'].includes(j.status))) return;
+      if (mine().every((j) => j.status === 'saved')) { inst.status = 'done'; inst.doneAt = this.iso(); } else { inst.status = 'open'; inst.lastAt = this.iso(); }
       return;
     }
     if (job.kind === 'unit-activity') {
