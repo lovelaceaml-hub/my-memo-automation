@@ -67,6 +67,8 @@ class Helper {
       reply = `No memo for ${D.label(r.date)}. I won't remind you about it.`;
     } else if (r.errors.length) {
       reply = `Nothing saved. ${r.errors.join(' ')}\nSend "memo help" for examples.`;
+    } else if (r.command === 'school' || r.command === 'eval') {
+      reply = this.addFillJob(r, source);
     } else {
       const job = this.addJob(r, source);
       reply = `Got it. Filling in ${D.label(job.date)}:\n` + (describe(job).map((l) => '• ' + l).join('\n') || '• Completed button');

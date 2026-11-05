@@ -128,7 +128,8 @@ async function finishJob(active, result) {
   try {
     await api('POST', `/jobs/${active.job.id}/result`, result);
   } catch (_) { /* the companion retries the job after its own timeout */ }
-  if (active.tabId) chrome.tabs.remove(active.tabId).catch(() => {});
+  // A filled-in form stays open for Anthony to check and save.
+  if (active.tabId && !(result && result.keepTab)) chrome.tabs.remove(active.tabId).catch(() => {});
 }
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {

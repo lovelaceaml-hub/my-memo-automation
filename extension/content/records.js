@@ -108,7 +108,87 @@
     return { ok: true, data: { months } };
   }
 
-  const READERS = { 'rec-dates': readDates, 'rec-attendance': readAttendance, 'rec-school': readSchool, 'rec-festival': readFestival, 'rec-updates': readUpdates, 'rec-offline': readOffline };
+  // ---- forms filled in from a message. Nothing here presses Save, Temporary Save or Report. ----
+
+  // One typed name to one row: every typed word must be a word of the name.
+  function matchNames(typed, rows) {
+    const missing = [];
+    const matched = new Set();
+    for (const t of typed) {
+      const words = t.toLowerCase().split(/\s+/);
+      const hits = rows.filter((r) => words.every((w) => r.name.toLowerCase().split(/\s+/).includes(w)));
+      if (hits.length === 1) matched.add(hits[0]);
+      else missing.push(hits.length ? `"${t}" matches ${hits.map((r) => r.name).join(' and ')}` : `"${t}" is not on the list`);
+    }
+    return { matched, missing };
+  }
+
+  async function fillSchool(job) {
+    if (!(await waitFor(() => people().length > 0, 15000))) return { ok: false, detail: 'The Sabbath School form showed no members.' };
+    await settled();
+    const rows = people().map((tr) => ({ name: firstLine($('td.name', tr)), box: $('input[value="schoolAtt"]', tr) })).filter((r) => r.box);
+    if (rows.every((r) => r.box.disabled)) return { ok: false, detail: 'This form is locked, so it has probably been reported already.' };
+    const { mode, names } = job.school;
+    const { matched, missing } = matchNames(names, rows);
+    if (missing.length) return { ok: false, detail: missing.join('; ') };
+    for (const r of rows) {
+      const want = mode === 'all' || (mode === 'allBut' ? !matched.has(r) : matched.has(r));
+      if (r.box.checked !== want && !r.box.disabled) r.box.click();
+    }
+    const first = (r) => r.name.split(' ')[0];
+    const yes = rows.filter((r) => r.box.checked);
+    const no = rows.filter((r) => !r.box.checked);
+    return { ok: true, keepTab: true, detail: `Attended (${yes.length}): ${yes.map(first).join(', ') || 'nobody'}.\nNot attended (${no.length}): ${no.map(first).join(', ') || 'nobody'}.` };
+  }
+
+  const SCORE_GROUPS = [['Voice', 'gr6'], ['Attitude', 'gr5'], ['Contents', 'gr1'], ['Flow', 'gr2'], ['Understanding', 'gr3'], ['Emotivity', 'gr4']];
+
+  function setField(el, value) {
+    el.value = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  async function fillEval(job) {
+    const ev = job.evaluation;
+    if (!(await waitFor(() => $('#name2') && $('.btnSearchR'), 15000))) return { ok: false, detail: 'The evaluation form did not open.' };
+    await settled();
+    setField($('#eval_dt'), job.date);
+    $('#name2').value = ev.presenter;
+    $('.btnSearchR').click();
+    const found = await waitFor(() => $('#life_seq_no2').value || $$('#tblResult .btnNameSave').length, 10000);
+    if (!found) return { ok: false, detail: `No one was found for "${ev.presenter}".` };
+    if (!$('#life_seq_no2').value) {
+      const rows = $$('#tblResult tr').filter((tr) => $('.btnNameSave', tr)).map((tr) => ({ name: firstLine(tr), btn: $('.btnNameSave', tr) }));
+      const { matched } = matchNames([ev.presenter], rows);
+      if (matched.size !== 1) return { ok: false, detail: `"${ev.presenter}" matches ${rows.length} people: ${rows.slice(0, 6).map((r) => r.name).join(', ')}. Send the full name.` };
+      [...matched][0].btn.click();
+    }
+    if (!(await waitFor(() => { const l = $('.elcaOkLayer'); return l && getComputedStyle(l).display !== 'none'; }, 10000))) {
+      return { ok: false, detail: 'My Memo did not accept that presenter.' };
+    }
+    const sermon = $('#group_nm1');
+    if (sermon && !sermon.checked) sermon.click();
+    setField($('#eval_lang'), 'ENG');
+    const stage = ev.code.split('-')[0];
+    if (![...$('#LEVEL_GB').options].some((o) => o.value === stage)) return { ok: false, detail: `The form has no stage ${stage}.` };
+    setField($('#LEVEL_GB'), stage);
+    // The list numbers subjects within the stage: "3-1" is "1. The Trinity" under stage 3.
+    const number = ev.code.split('-')[1];
+    const subject = await waitFor(() => [...$('#SUBJECT_GB').options].find((o) => o.text.trim().startsWith(number + '.')), 10000);
+    if (!subject) return { ok: false, detail: `Stage ${stage} has no subject ${ev.code}. It lists: ${[...$('#SUBJECT_GB').options].slice(1, 4).map((o) => o.text.trim()).join('; ')}.` };
+    setField($('#SUBJECT_GB'), subject.value);
+    SCORE_GROUPS.forEach(([, g], i) => {
+      const pick = (name, label) => { const b = $$(`button[name="${name}"]`).find((x) => x.textContent.trim() === label); if (b) b.click(); };
+      pick(`${g}-1`, ev.scores[i].n);
+      pick(`${g}-2`, ev.scores[i].pm);
+    });
+    if (ev.opinion) setField($('#EXAMINER_MEMO'), ev.opinion);
+    const shown = SCORE_GROUPS.map(([label, g]) => `${label} ${$(`#${g}-1`).value}${$(`#${g}-2`).value === '0' ? '' : $(`#${g}-2`).value}`).join(', ');
+    return { ok: true, keepTab: true, detail: `Presenter: ${text($('.presenter')) || ev.presenter}\nSubject: ${subject.text.trim()}\nDate: ${$('#eval_dt').value}\n${shown}${ev.opinion ? `\nOpinion: ${ev.opinion}` : ''}` };
+  }
+
+  const READERS = { 'school-fill': fillSchool, 'eval-fill': fillEval, 'rec-dates': readDates, 'rec-attendance': readAttendance, 'rec-school': readSchool, 'rec-festival': readFestival, 'rec-updates': readUpdates, 'rec-offline': readOffline };
 
   (async () => {
     if (MMH.onLoginPage) return; // memo.js reports the sign-in

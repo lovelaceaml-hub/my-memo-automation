@@ -29,6 +29,30 @@ test('records: the first update read only sets the starting point, later new one
   assert.equal(r.all.updates.length, 2);
 });
 
+test('fill messages: school and eval are understood, and a bad one says how', () => {
+  const { parseMessage } = require('../lib/parse.js');
+  const opts = { today: '2026-11-04' };
+  let r = parseMessage('memo school all but josh, damian', opts);
+  assert.equal(r.command, 'school');
+  assert.equal(r.date, '2026-10-31');
+  assert.deepEqual(r.school, { mode: 'allBut', names: ['josh', 'damian'] });
+  r = parseMessage('memo school 10/24 anthony and rodrigo', opts);
+  assert.equal(r.date, '2026-10-24');
+  assert.deepEqual(r.school, { mode: 'list', names: ['anthony', 'rodrigo'] });
+  assert.match(parseMessage('memo school 11/2 all', opts).errors[0], /isn't a Sabbath/);
+  assert.match(parseMessage('memo school', opts).errors[0], /Say who attended/);
+  r = parseMessage('memo eval 11/2 rodrigo avalos 3-1 5 4 5 4+ 5 3- good flow', opts);
+  assert.equal(r.date, '2026-11-02');
+  assert.equal(r.evaluation.presenter, 'rodrigo avalos');
+  assert.equal(r.evaluation.code, '3-1');
+  assert.deepEqual(r.evaluation.scores[3], { n: '4', pm: '+' });
+  assert.deepEqual(r.evaluation.scores[5], { n: '3', pm: '-' });
+  assert.equal(r.evaluation.opinion, 'good flow');
+  assert.match(parseMessage('memo eval rodrigo 3-1 5 4', opts).errors[0], /six scores/);
+  // An ordinary memo is untouched.
+  assert.equal(parseMessage('memo street preaching, online', opts).command, null);
+});
+
 test('records: goals are kept by day and festival numbers are cleaned', () => {
   let { all } = applyRecord({}, 'edu-record', { date: '2026-11-04' }, { participation: { goal: '80%' }, members: [{ name: 'Amy Stone', course: 'Member', current: 'x' }] }, 'T1');
   ({ all } = applyRecord(all, 'rec-festival', {}, { title: 'Festival', members: [{ name: 'Amy Stone', total: '12.5', valid: { time: 'bad', score: 3 } }] }, 'T2'));

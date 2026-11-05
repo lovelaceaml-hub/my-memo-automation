@@ -290,6 +290,31 @@ const methods = {
 
   // ---- job chores ----
 
+  // A form to fill in and leave open for Anthony: the helper never presses Save on these.
+  addFillJob(r, source) {
+    const today = this.today();
+    const id = `${today}:fill`;
+    const inst = this.chores()[id] || (this.chores()[id] = { key: 'fill', date: today, status: 'running', openedAt: this.iso(), lastAt: this.iso(), count: 0, jobIds: [] });
+    const school = r.command === 'school';
+    const extra = school
+      ? { kind: 'school-fill', school: r.school, mapPath: `/worship/sabbathSchool_v2.wmc?YYYYMMDD=${r.date.replace(/-/g, '')}` }
+      : { kind: 'eval-fill', evaluation: { ...r.evaluation, presenter: this.fullName(r.evaluation.presenter) }, mapPath: '/mobileEdu50SubjectWrite.wmc' };
+    const job = { id: this.d.nextId++, chore: id, date: r.date, status: 'queued', createdAt: this.iso(), attempts: 0, source,
+      text: r.text, activities: [], preaching: { records: [] }, ...extra };
+    this.d.jobs.push(job);
+    inst.jobIds.push(job.id);
+    return school ? `Filling in Sabbath School for ${D.label(r.date)}. I won't save it.` : `Filling in the evaluation for ${extra.evaluation.presenter}, subject ${extra.evaluation.code}. I won't save it.`;
+  },
+
+  // "rodrigo" becomes the full name when exactly one person in the unit record matches.
+  fullName(typed) {
+    const days = this.unitStore ? this.unitStore.read() : {};
+    const latest = days[Object.keys(days).sort().pop()];
+    const words = typed.toLowerCase().split(/\s+/);
+    const found = ((latest && latest.members) || []).filter((m) => words.every((w) => m.name.toLowerCase().split(/\s+/).includes(w)));
+    return found.length === 1 ? found[0].name : typed;
+  },
+
   // For the Church Activity Record reminder: who still has memos to complete this week.
   notCompletedLine(date) {
     if (!this.unitStore) return '';
@@ -382,6 +407,14 @@ const methods = {
     if (!inst) return;
     const c = this.choreDef(inst.key) || { label: job.kind };
     if (job.kind === 'page-map') return; // a mapping aid: logged, never a text message
+    if (job.kind === 'school-fill' || job.kind === 'eval-fill') {
+      const what = job.kind === 'school-fill' ? `Sabbath School for ${D.label(job.date)}` : `The evaluation for ${job.date ? D.label(job.date) : 'today'}`;
+      const text = res.ok
+        ? `${P} ${what} is filled in, not saved.\n${res.detail}\nCheck the My Memo tab in Chrome, then press Save yourself.`
+        : `${P} ${what} wasn't filled in: ${res.detail || 'no answer'}. Nothing was saved.`;
+      if (job.source === 'signal') await this.notify(text);
+      return;
+    }
     if (job.kind === 'complete-check' && job.catchUp) {
       // An older open day: completed if anything is on it (or already was), never a question.
       if (res.ok && res.completed) this.d.filled[job.date] = true;

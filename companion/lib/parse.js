@@ -168,6 +168,36 @@ function splitDays(text, today) {
   return [...days].map(([date, parts]) => `memo ${date} ${parts.join('\n')}`);
 }
 
+const nameList = (s) => s.split(/,|\band\b/i).map((x) => x.trim()).filter(Boolean);
+
+function parseSchool(body, today, out) {
+  const rest = takeDate(body, today, out).replace(/^[\s,:;\-]+/, '');
+  if (!out.dateGiven) out.date = D.addDays(today, -((D.weekday(today) + 1) % 7)); // the latest Sabbath
+  if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
+  else if (D.weekday(out.date) !== 6) out.errors.push(`${D.label(out.date)} isn't a Sabbath.`);
+  const words = rest.trim();
+  let school = null;
+  if (/^all$/i.test(words)) school = { mode: 'all', names: [] };
+  else if (/^none$/i.test(words)) school = { mode: 'list', names: [] };
+  else if (/^all\s+(but|except)\b/i.test(words)) school = { mode: 'allBut', names: nameList(words.replace(/^all\s+(but|except)\b/i, '')) };
+  else if (words) school = { mode: 'list', names: nameList(words) };
+  if (!school || (school.mode === 'allBut' && !school.names.length)) out.errors.push('Say who attended, like: school sat all but josh, or: school 10/31 anthony, rodrigo.');
+  return { ...out, command: 'school', school };
+}
+
+// Voice, Attitude, Contents, Flow, Understanding, Emotivity: 1 to 5, each with an optional + or -.
+function parseEval(body, today, out) {
+  const rest = takeDate(body, today, out).replace(/^[\s,:;\-]+/, '');
+  if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
+  const m = rest.match(/^(.+?)\s+(\d{1,2}-\d{1,2})\s+((?:[1-5][+-]?\s*){6})(?:\s*(.*))?$/s);
+  if (!m) {
+    out.errors.push('Say the presenter, subject and six scores (voice, attitude, contents, flow, understanding, emotivity), like: eval rodrigo 3-1 5 4 5 4+ 5 5 good flow.');
+    return { ...out, command: 'eval', evaluation: null };
+  }
+  const scores = m[3].trim().split(/\s+/).map((s) => ({ n: s[0], pm: s[1] || '0' }));
+  return { ...out, command: 'eval', evaluation: { presenter: m[1].trim(), code: m[2], scores, opinion: (m[4] || '').trim() } };
+}
+
 function parseMessage(text, opts) {
   const today = opts.today;
   const prefer = opts.prefer || [];
@@ -194,6 +224,11 @@ function parseMessage(text, opts) {
     takeDate(rest.replace(/^\s*(videos?|youtube)\b[\s,:\-]*/i, ''), today, out);
     return { ...out, command: 'videos' };
   }
+
+  // "memo school sat all but josh": fills in the Sabbath School form, without saving it.
+  if (/^school\b/i.test(rest.trim())) return parseSchool(rest.trim().replace(/^school\b[\s,:\-]*/i, ''), today, out);
+  // "memo eval rodrigo 3-1 5 4 5 4+ 5 5 good flow": fills in a preaching evaluation, without saving it.
+  if (/^eval\b/i.test(rest.trim())) return parseEval(rest.trim().replace(/^eval\b[\s,:\-]*/i, ''), today, out);
 
   rest = takeDate(rest, today, out).replace(/^[\s,:;\-]+/, '');
   if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
@@ -443,6 +478,8 @@ const HELP = [
   '• memo status',
   '• stop  (stop the reminders)   • done  (mark reminders done; or "done attendance")',
   '• memo videos  (today\'s Online Mission videos, to comment on)',
+  '• memo school sat all but josh  (fills in Sabbath School; you press Save)',
+  '• memo eval rodrigo 3-1 5 4 5 4+ 5 5 good flow  (voice, attitude, contents, flow, understanding, emotivity; you press Save)',
   'Put "service:", "note:" or "visited member ..." at the end.',
 ].join('\n');
 
