@@ -108,6 +108,44 @@
     return { ok: true, data: { months } };
   }
 
+  // Your own connected contacts (Activity > Connected) and the subjects each has studied, read with
+  // the same calls the list and each contact's page make. Listener names stay as My Memo masks them.
+  async function readContacts() {
+    const trace = (step) => send({ type: 'login:trace', step: 'contacts:' + step });
+    trace('start');
+    await settled();
+    const post = async (params) => {
+      const res = await fetch('/doServlet.soa', { method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8', 'x-requested-with': 'XMLHttpRequest' }, body: new URLSearchParams(params) });
+      const body = await res.text();
+      try { return JSON.parse(body); } catch (_) { throw new Error('My Memo did not answer with data'); }
+    };
+    const d = new Date();
+    const ymd = (x) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`;
+    const from = new Date(d); from.setFullYear(d.getFullYear() - 3);
+    let list = await post({ key: 'gospel.GetPreachingRecord', ST_YYYYMMDD: ymd(from), EN_YYYYMMDD: ymd(d), CONNECT_YN: 'Y' });
+    if (!Array.isArray(list)) list = (list && list.rows) || [];
+    trace('list:' + list.length);
+    const STATUS = { 1: 'Connected', 2: 'Not connected', 3: 'Baptized' };
+    const contacts = [];
+    for (const c of list.slice(0, 80)) {
+      const rows = await post({ key: 'gospel.GetPreachingRecordConnection', ORDER_GB: 'DATE', EN_PREACH_RECORD_NO: c.EN_PREACH_RECORD_NO, VERSION: '2' });
+      const sessions = (Array.isArray(rows) ? rows : []).map((r) => {
+        const codes = String(r.PREACH_STUDY_SUBJECT_GB_CD_TEXT || '').split(',').filter(Boolean);
+        const names = String(r.PREACH_STUDY_SUBJECT_GB_NM || '').split(',');
+        return {
+          date: String(r.PROMISE_DT || '').slice(0, 10),
+          kind: r.ACT_GB === 'GROWING' ? 'Growing Academy' : r.PREACH_ACT_GB_NM || 'Basic Truth',
+          subjects: codes.map((code, i) => `${code.replace(/APP-DEF/, 'Countermeasures ').replace(/APP-TRUTH/, 'Sermon Preaching ').replace(/APP-VOD/, 'Videos ')} ${names[i] || ''}`.replace(/\s+/g, ' ').trim()),
+        };
+      });
+      contacts.push({ date: String(c.YYYYMMDD || '').slice(0, 10), listener: String(c.TARGET_PERSON_NM || ''), status: c.ATTENDANT_YN === 'Y' ? 'Attending' : STATUS[c.PREACH_STATUS_GB] || '', sessions });
+      if (contacts.length % 10 === 0) trace('read:' + contacts.length);
+      await sleep(150);
+    }
+    return { ok: true, detail: `${contacts.length} connected contacts`, data: { contacts } };
+  }
+
   // ---- forms filled in from a message. Nothing here presses Save, Temporary Save or Report. ----
 
   // One typed name to one row: every typed word must be a word of the name.
@@ -237,7 +275,7 @@
     return { ok: false, detail: `I pressed Save but couldn't tell whether My Memo kept it (${failed || 'no answer'}). Please check Activity > Connected before sending it again.` };
   }
 
-  const READERS = { 'connect-new': saveConnected, 'school-fill': fillSchool, 'eval-fill': fillEval, 'rec-dates': readDates, 'rec-attendance': readAttendance, 'rec-school': readSchool, 'rec-festival': readFestival, 'rec-updates': readUpdates, 'rec-offline': readOffline };
+  const READERS = { 'rec-contacts': readContacts, 'connect-new': saveConnected, 'school-fill': fillSchool, 'eval-fill': fillEval, 'rec-dates': readDates, 'rec-attendance': readAttendance, 'rec-school': readSchool, 'rec-festival': readFestival, 'rec-updates': readUpdates, 'rec-offline': readOffline };
 
   (async () => {
     if (MMH.onLoginPage) return; // memo.js reports the sign-in

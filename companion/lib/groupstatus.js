@@ -194,6 +194,7 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
     goals: newest(records.goals, 60).map(([date, g]) => ({ date, participation: g.participation, completion: g.completion })),
     offline: newest(records.offline, 24).map(([month, rows]) => ({ month, rows })),
     updates: records.updates || [],
+    contacts: (records.contacts && records.contacts.list) || [],
   };
 
   return { today, roster: roster.map((m) => ({ name: m.name, inMyMemo: m.inMyMemo })), daily, education: eduRows, evaluations: evalRows, subjects: subjectRows, records: moreRecords,zoom: [...zoom.values()] };
@@ -204,7 +205,22 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
 function weeklySummary(status, week, config) {
   if (!status.daily.some((d) => weekOf(d.date) === week)) return null;
   const result = Goals.evaluate(status, config, week, status.today);
-  const lines = [`[My Memo] Group status, ${D.label(week)} to ${D.label(D.addDays(week, 6))}`, ...Goals.summaryLines(result), ''];
+  const lines = [`[My Memo] Group status, ${D.label(week)} to ${D.label(D.addDays(week, 6))}`];
+  // The five numbers for the active members, against the week before.
+  const everyDay = Goals.linkedDaily(status, Goals.normalize(config));
+  const names = result.members.filter((m) => m.status !== 'inactive').map((m) => m.name);
+  const at = (from) => names.map((n) => Goals.statsFor(status, config, n, from, D.addDays(from, 6), everyDay));
+  const cur = at(week);
+  const prev = at(D.addDays(week, -7));
+  for (const m of Goals.METRICS) {
+    const a = Goals.addUp(cur, m.id);
+    const b = Goals.addUp(prev, m.id);
+    if (!a.known) continue;
+    const diff = b.known ? a.value - b.value : null;
+    const vs = diff === null ? '' : diff > 0 ? ` (up ${diff})` : diff < 0 ? ` (down ${-diff})` : ' (same)';
+    lines.push(`${m.name}: ${a.value}${a.possible ? ` of ${a.possible}` : ''}${vs}`);
+  }
+  lines.push('', ...Goals.summaryLines(result), '');
   const follow = result.members.filter((m) => m.followUp.length);
   const line = (m) => `${m.name}${m.status === 'new' ? ' (new)' : ''}: ${m.followUp.join(', ')}`;
   if (follow.length) {

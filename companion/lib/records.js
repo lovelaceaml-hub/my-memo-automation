@@ -33,6 +33,9 @@ function applyRecord(all, kind, job, data, at) {
     if (seen) newUpdates = updates.filter((u) => !seen.some((x) => x.title === u.title && x.date === u.date));
     const kept = [...updates, ...(seen || []).filter((x) => !updates.some((u) => u.title === x.title && u.date === x.date))];
     out.updates = kept.slice(0, 100);
+  } else if (kind === 'rec-contacts') {
+    out.contacts = { at, list: (data.contacts || []).slice(0, 80).map((c) => ({ date: clip(c.date, 10), listener: clip(c.listener, 100), status: clip(c.status, 20),
+      sessions: (c.sessions || []).slice(0, 60).map((x) => ({ date: clip(x.date, 10), kind: clip(x.kind, 40), subjects: (x.subjects || []).slice(0, 12).map((t) => clip(t, 160)) })) })) };
   } else if (kind === 'rec-offline') {
     const months = {};
     for (const [m, rows] of Object.entries(data.months || {})) {

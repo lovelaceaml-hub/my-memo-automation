@@ -206,5 +206,34 @@
     return lines;
   }
 
-  return { PRAYER_MINUTES, DEFAULT_CONFIG, normalize, personInfo, statusRank, addDays, weekOf, sources, linkedDaily, targetFor, evaluate, allWeeks, summaryLines };
+  // The five numbers the status page and the Sunday text lead with, for one member and a date range.
+  const METRICS = [
+    { id: 'online', name: 'Online Mission' },
+    { id: 'prayer', name: 'Prayer gatherings' },
+    { id: 'preaching', name: 'Preaching' },
+    { id: 'studied', name: 'Contacts who studied' },
+    { id: 'evaluations', name: 'Evaluations' },
+  ];
+  function statsFor(status, config, name, from, to, everyDay) {
+    const all = everyDay || linkedDaily(status, normalize(config));
+    const days = all.filter((d) => d.name === name && d.date >= from && d.date <= to);
+    const sum = (f) => days.reduce((n, d) => n + (d[f] || 0), 0);
+    const memoDays = days.filter((d) => d.acts !== null && d.acts !== undefined);
+    // Prayer counts only for people who have joined a gathering at least once.
+    const joined = all.some((d) => d.name === name && d.prayer === 'Attended');
+    const held = joined ? days.filter((d) => d.prayer !== null && d.prayer !== undefined) : [];
+    const preached = days.some((d) => d.connected !== null && d.connected !== undefined);
+    return {
+      online: { value: memoDays.filter((d) => (d.acts || []).includes('Online Mission')).length, possible: memoDays.length, known: memoDays.length > 0 },
+      prayer: { value: held.filter((d) => d.prayer === 'Attended').length, possible: held.length, known: held.length > 0 },
+      preaching: { value: sum('connected') + sum('unconnected'), possible: 0, known: preached },
+      studied: { value: sum('connected'), possible: 0, known: preached },
+      evaluations: { value: (status.evaluations || []).filter((e) => e.presenter === name && e.date >= from && e.date <= to).length, possible: 0, known: true },
+    };
+  }
+  function addUp(list, id) {
+    return list.reduce((acc, x) => ({ value: acc.value + x[id].value, possible: acc.possible + (x[id].possible || 0), known: acc.known || x[id].known }), { value: 0, possible: 0, known: false });
+  }
+
+  return { METRICS, statsFor, addUp, PRAYER_MINUTES, DEFAULT_CONFIG, normalize, personInfo, statusRank, addDays, weekOf, sources, linkedDaily, targetFor, evaluate, allWeeks, summaryLines };
 });
