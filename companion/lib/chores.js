@@ -44,6 +44,8 @@ const DEFAULTS = [
     about: "Saves the last month from Search for preaching evaluation (Presenter: the ones you received; Evaluator: the ones you gave), so the 9 PM memo ticks \"sermon preaching evaluation\" on those days (see Evaluation record)." },
   { key: 'unit-activity', type: 'job', job: 'unit-activity', label: "Record the unit's activities", every: 'day', at: '21:15', repeatMin: 30,
     about: "Saves what you and each member of your unit have on the Church Activity Record for the last 7 days (activities show once a memo is completed), so late entries are caught (see Unit activity record)." },
+  { key: 'edu-subjects', type: 'job', job: 'edu-subjects', label: "Record members' education subjects", every: 'day', at: '21:20', repeatMin: 30,
+    about: "Saves each member's E.A and P.A subjects with their dates from the Present Status of Education for All Members (see Education subjects)." },
   { key: 'edu', type: 'job', job: 'edu-status', label: 'Education status report', every: [5], at: '18:00', repeatMin: 30,
     about: "Texts you the Present Status of Education for All Members: both rates and everyone's course, stage and marks." },
   { key: 'worship', type: 'remind', label: 'Worship attendance', every: [2, 6], at: '21:00', repeatMin: 30, words: ['attendance', 'worship'],
@@ -283,6 +285,18 @@ const methods = {
 
   // ---- job chores ----
 
+  // Start a job chore now instead of at its time (counts as that day's run).
+  runChoreNow(key) {
+    const c = this.choreDef(key);
+    if (!c || c.type !== 'job') return false;
+    const today = this.today();
+    const id = `${today}:${key}`;
+    const inst = this.chores()[id] || (this.chores()[id] = { key, date: today, status: 'open', openedAt: this.iso(), lastAt: this.iso(), count: 0 });
+    this.startChoreJobs(c, inst, id);
+    this.store.save();
+    return true;
+  },
+
   startChoreJobs(c, inst, id, retry = false) {
     inst.status = 'running';
     inst.lastAt = this.iso();
@@ -394,6 +408,11 @@ const methods = {
     }
     if (job.kind === 'eval-record') {
       if (res.data) this.saveEvals(res.data.rows || []);
+      inst.status = 'done';
+      inst.doneAt = this.iso();
+      return;
+    }
+    if (job.kind === 'edu-subjects') {
       inst.status = 'done';
       inst.doneAt = this.iso();
       return;

@@ -121,6 +121,14 @@ const eduStore = {
   write(all) { fs.writeFileSync(eduFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(eduFile + '.tmp', eduFile); },
 };
 
+// Each member's education subjects, one member at a time (each run replaces the last).
+const { addEduMember } = require('./lib/edusubjects.js');
+const eduSubjectsFile = path.join(DATA, 'education-subjects.json');
+const eduSubjectsStore = {
+  read() { try { return JSON.parse(fs.readFileSync(eduSubjectsFile, 'utf8')); } catch (_) { return {}; } },
+  write(all) { fs.writeFileSync(eduSubjectsFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(eduSubjectsFile + '.tmp', eduSubjectsFile); },
+};
+
 // The same launcher the 1:00 AM timer uses (opens the Stage Map with #mmh-autorun).
 function launchMission() {
   execFile('/bin/launchctl', ['kickstart', `gui/${process.getuid()}/com.anthony.mymemo-online-mission`],
@@ -156,13 +164,13 @@ function sameToken(given) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-function readBody(req) {
+function readBody(req, max = 65536) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > 65536) { reject(new Error('too large')); req.destroy(); } else chunks.push(c);
+      if (size > max) { reject(new Error('too large')); req.destroy(); } else chunks.push(c);
     });
     req.on('end', () => {
       try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch (e) { reject(e); }
@@ -219,6 +227,19 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/evaluations') {
       return reply(200, { rows: evalStore.read().rows || [] });
+    }
+    if (req.method === 'GET' && url.pathname === '/education-subjects') {
+      return reply(200, eduSubjectsStore.read());
+    }
+    if (req.method === 'POST' && url.pathname === '/education-subjects') {
+      const m = await readBody(req, 1024 * 1024);
+      if (!m || !m.name) return reply(400, { ok: false });
+      eduSubjectsStore.write(addEduMember(eduSubjectsStore.read(), m, new Date().toISOString()));
+      return reply(200, { ok: true });
+    }
+    if (req.method === 'POST' && url.pathname === '/chores/run') {
+      const body = await readBody(req);
+      return reply(200, { ok: helper.runChoreNow(String(body.key || '')) });
     }
     if (req.method === 'POST' && url.pathname === '/login-pin') {
       const r = await loginPin(origin);

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Education Subjects</title>
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="group.css">
+  <style>
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    .controls input, .controls select { font: inherit; padding: 6px 8px; }
+    td.done { font-weight: 600; }
+    td.none { color: #9aa0a6; }
+    td.subject { white-space: normal; min-width: 240px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Education Subjects</h1>
+    <p class="lead" id="lead">Loading…</p>
+    <nav class="links"><a href="evaluations.html">Evaluation record</a> · <a href="group.html">Group preaching record</a> · <a href="guide.html">Guide</a></nav>
+  </header>
+  <main id="grid" aria-live="polite"></main>
+  <script src="subjects.js"></script>
+</body>
+</html>

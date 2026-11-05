@@ -83,6 +83,7 @@
           <button class="act quiet" type="button" data-page="group">Group record</button>
           <button class="act quiet" type="button" data-page="evaluations">Evaluations</button>
           <button class="act quiet" type="button" data-page="activity">Unit activity</button>
+          <button class="act quiet" type="button" data-page="subjects">Education subjects</button>
         </div>
       </section>
       <footer>Press <kbd>H</kbd> to open or close this, <kbd>?</kbd> for all keys.</footer>
