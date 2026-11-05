@@ -84,7 +84,7 @@ async function checkJob() {
   const active = await ses.get('activeJob');
   if (active) {
     if (Date.now() - active.startedAt > JOB_TIMEOUT) {
-      await finishJob(active, { ok: false, detail: "My Memo didn't finish within 5 minutes." });
+      await finishJob(active, { ok: false, detail: `My Memo didn't finish within ${JOB_TIMEOUT / 60000} minutes.` });
     }
     return;
   }

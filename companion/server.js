@@ -308,7 +308,10 @@ let pulling = false;
 async function checkInbox() {
   try {
     // The tee folder is always read (empty once song-ingest has left the Mac).
-    for (const msg of drain(path.join(DATA, 'inbox'), signal.account, Date.now(), cfg.memoGroupId || null)) await handleSignal(msg);
+    // One message that fails is logged on its own; the rest of the batch is still handled (review 2026-11-03).
+    for (const msg of drain(path.join(DATA, 'inbox'), signal.account, Date.now(), cfg.memoGroupId || null)) {
+      try { await handleSignal(msg); } catch (e) { log('[inbox] ' + (msg.file || 'message') + ': ' + e.stack); }
+    }
   } catch (e) {
     log('[inbox] ' + e.stack);
   }

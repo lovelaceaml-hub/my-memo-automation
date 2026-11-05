@@ -19,11 +19,9 @@ function git(args, opts = {}) {
 }
 
 function remoteHasBranch(cwd, remote, branch) {
-  try {
-    return !!git(['ls-remote', '--heads', remote, branch], { cwd });
-  } catch (_) {
-    return false;
-  }
+  // ls-remote prints nothing (and exits 0) when the branch is missing. Any error is a network or
+  // sign-in problem: report it instead of starting a new, unrelated mm-runs (review 2026-11-03).
+  return !!git(['ls-remote', '--heads', remote, branch], { cwd });
 }
 
 export function setup(dir, { cwd = process.cwd(), remote = 'origin', branch = BRANCH, log = console.log } = {}) {

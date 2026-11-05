@@ -12,6 +12,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { PATHS, SEL, LOGIN, WORDS, itemUrl, finishedOnOpen } = require('../../extension/shared/mission-selectors.js');
 
+const clean0 = (t) => String(t || '').split('\n')[0].slice(0, 120);
+
 export class Stop extends Error {
   constructor(status, detail) {
     super(detail);
@@ -147,6 +149,7 @@ function pcNotice({ notice }) {
 export class MissionRunner {
   // page: a Playwright page. opts: { base, log, shot(name, {login}) }
   constructor(page, { base, log = () => {}, shot = async () => {}, readingLimitMs = 5 * 60 * 1000 }) {
+    this.afterSave = null;
     Object.assign(this, { page, base, log, shot, readingLimitMs });
     this.dialogs = [];
     this.acceptConfirm = false;
@@ -401,18 +404,37 @@ export class MissionRunner {
     this.acceptConfirm = true;
     let text = '';
     try {
-      await save.click({ timeout: 10000 });
-      const ok = await this.visible(SEL.attendanceOk, 10000);
+      // A late "Mission 10 completed" pop-up can still cover Save (2026-11-01 and 11-02: the first run
+      // stopped with "locator.click: Timeout"). Press its Ok and try Save once more.
+      await this.pressOk();
+      await save.click({ timeout: 10000 }).catch(async (e) => {
+        // If My Memo already answered (the click did land), never press Save a second time.
+        if (this.dialogs.length > before || (await this.visible(SEL.attendanceOk, 1000))) return;
+        this.log(`Save click did not land (${String(e.message).split('\n')[0].slice(0, 80)}); pressing pop-up Oks and trying once more`);
+        await this.pressOk();
+        await this.closePurpose();
+        await save.click({ timeout: 10000 });
+      });
+      const ok = await this.visible(SEL.attendanceOk, 20000);
       if (ok) {
         text = await this.page.evaluate(({ open, content }) => {
           const d = [...document.querySelectorAll(open)].find((x) => x.getClientRects().length);
           const c = d && (d.querySelector(content) || d);
           return c ? c.innerText.trim().slice(0, 200) : '';
         }, { open: SEL.openDialog, content: SEL.dialogContent }).catch(() => '');
-        await ok.click({ timeout: 10000 });
+        // The answer is read before Ok is pressed, so a stuck Ok never loses a "Saved".
+        await ok.click({ timeout: 10000 }).catch(async () => {
+          this.log('the Ok of the Save answer did not take a click; pressing it on the page');
+          await ok.evaluate((el) => el.click()).catch(() => {});
+        });
       } else {
         const native = this.dialogs.slice(before);
-        if (!native.length) throw new Stop('stopped', 'attendance not confirmed (no dialog after Save)');
+        if (!native.length) {
+          // What was on screen instead (2026-11-04: Save landed but no answer the runner knows).
+          // Kept in the record as afterSave; short UI text only, never the whole page.
+          this.afterSave = await this.describeScreen();
+          throw new Stop('stopped', 'attendance not confirmed (no dialog after Save)');
+        }
         text = native.map((d) => d.message).join(' | ');
       }
       await sleep(1500);
@@ -428,6 +450,43 @@ export class MissionRunner {
       confirmed = !!(await this.visible(SEL.attendanceSavedMarker, 10000));
     }
     return { text: text || null, confirmed };
+  }
+
+  // A short, plain description of the attendance page after Save: where we are, the Save button's
+  // state and what covers it, any visible pop-up, alert or toast, and the text right around Save.
+  // Every piece is cut short, so the record never holds the page itself.
+  async describeScreen() {
+    return this.page.evaluate(({ save, purpose }) => {
+      const clean = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
+      const shown = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
+      const name = (el) => el ? clean(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : ''), 80) : null;
+      const btn = document.querySelector(save);
+      let coveredBy = null;
+      if (shown(btn)) {
+        const r = btn.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (top && top !== btn && !btn.contains(top)) coveredBy = name(top);
+      }
+      const popSel = '.uk-modal.uk-open, .uk-notification-message, [role="dialog"], [role="alert"], .swal2-popup, .modal.show, .modal.in, .alert, .toast, .layer, .popup, .pop, .dim';
+      const popups = [...document.querySelectorAll(popSel)].filter(shown).slice(0, 5)
+        .map((el) => ({ el: name(el), text: clean(el.innerText, 150) }));
+      // The text around Save: its container (up to 2 levels, never the whole page) and its neighbours.
+      let box = btn;
+      for (let i = 0; box && i < 2 && box.parentElement && box.parentElement !== document.body; i++) box = box.parentElement;
+      const around = box ? [box.previousElementSibling && box.previousElementSibling.previousElementSibling, box.previousElementSibling,
+        box !== btn ? box : null, box.nextElementSibling].filter((el) => el && shown(el) && el.tagName !== 'SCRIPT') : [];
+      const nearText = clean(around.map((el) => clean(el.innerText, 120)).filter(Boolean).join(' | '), 200);
+      const buttons = [...document.querySelectorAll('button, a.btn, a[class*="btn"], input[type="button"]')].filter(shown)
+        .map((b) => clean(b.innerText || b.value, 40)).filter(Boolean).slice(0, 15);
+      return {
+        path: location.pathname,
+        saveButton: btn ? { visible: shown(btn), disabled: !!btn.disabled, text: clean(btn.innerText, 60), coveredBy } : null,
+        purposeOpen: shown(document.querySelector(purpose)),
+        popups,
+        nearSave: nearText || null,
+        buttons,
+      };
+    }, { save: SEL.saveAttendance, purpose: SEL.purposePage }).catch((e) => ({ error: clean0(e.message) }));
   }
 
   // The "Purpose of Online Mission" sheet over the attendance page: closed with its own Close, as a

@@ -126,7 +126,11 @@ export async function main({ env = process.env, launch = null, now = () => new D
     rec.detail = stop.detail;
     if (runner) { Object.assign(rec, mergeItems(existing, runner.items, runner.counts.liked)); rec.itemsDone = rec.items.length; }
     if (runner && runner.loginMap && mode === 'probe') rec.loginForm = runner.loginMap;
-    const onLogin = page && /\/login\.wmc/.test(page.url());
+    if (runner && runner.afterSave) rec.afterSave = runner.afterSave;
+    // Both sign-in screens count: the full one (/login.wmc) and the PIN screen (/chk_personal_pwd.wmc),
+    // so a failure there is masked and its page is never kept (review 2026-11-03).
+    const onLogin = page && (/\/login\.wmc|\/chk_personal_pwd\.wmc/.test(page.url()) ||
+      (await page.locator('#chkPw').isVisible().catch(() => false)));
     await shot('failed', { login: onLogin });
     log(`stopped: ${rec.status}: ${rec.detail}`);
   } finally {
