@@ -64,7 +64,7 @@ function overview(members) {
   if (!members.length) { lead.textContent = 'Nothing recorded yet. The record is made at 9:20 PM every night.'; return; }
   lead.textContent = `From each member's E·A / P·A tab in Present Status of Education for All Members, recorded at 9:20 PM every night. Last read ${new Date(r.at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}, ${members.length} members.`;
 
-  const label = (m) => [m.dept, m.gender, m.group ? `Group ${m.group}` : ''].filter(Boolean).join(', ');
+  const label = (m) => [m.dept, m.gender, m.group].filter(Boolean).join(', ');
   const groups = [...new Set(members.map(label))];
   const search = el('input', { type: 'search', placeholder: 'Find a name' });
   const groupPick = el('select', null, el('option', { value: '', textContent: 'Everyone' }), ...groups.map((g) => el('option', { value: g, textContent: g })));
