@@ -66,6 +66,7 @@ Good to know:
 | Every day, 9:20 PM | **Education subjects:** each member's E·A and P·A subjects from the education status page are saved: when they listened (the "Education for Teacher" dates) and when they were evaluated (the "Completion" date). See it with **My Memo → Education subjects** |
 | Every day, 9:30 PM | **More records:** attendance, Sabbath School, festival scores, education goals, your offline education and update notices are saved, and new notices are texted to you. The helper only reads these pages. See it with **My Memo → More records** |
 | When you send it | **`memo school sat all but josh`** fills in Sabbath School, and **`memo eval rodrigo 3-1 5 4 5 4+ 5 5 good flow`** fills in a preaching evaluation (voice, attitude, contents, flow, understanding, emotivity). The form stays open in Chrome and you press Save yourself |
+| When you send it | **`memo connected UNLV friend, m40, campus, acquaintance`** saves a Connected preaching record: listener (never a real name), age, classification, type. Add a date after the word connected, like `10/20` |
 | Every day, 9 PM | **Group preaching record:** each member's connected and unconnected count for the last 3 days is saved. See it with **My Memo → Group record**: this month by week, every month, then each month's days |
 | Tuesday, 9 PM | Enter **worship attendance** for the Third Day service |
 | Saturday, 9 PM | Enter **worship attendance**, **Sabbath School attendance**, and the **Church Activity Record** (last 7 days, everyone in your unit) |

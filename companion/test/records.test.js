@@ -49,6 +49,13 @@ test('fill messages: school and eval are understood, and a bad one says how', ()
   assert.deepEqual(r.evaluation.scores[5], { n: '3', pm: '-' });
   assert.equal(r.evaluation.opinion, 'good flow');
   assert.match(parseMessage('memo eval rodrigo 3-1 5 4', opts).errors[0], /six scores/);
+  r = parseMessage('memo connected 10/20 UNLV friend, m40s, campus, acquaintance', opts);
+  assert.equal(r.command, 'connected');
+  assert.equal(r.date, '2026-10-20');
+  assert.deepEqual([r.connected.listener, r.connected.age, r.connected.klass, r.connected.type], ['UNLV friend', 3, 113, 105]);
+  assert.match(parseMessage('memo connected abc, m40, campus, street', opts).errors[0], /4 to 100/);
+  assert.match(parseMessage('memo connected UNLV friend, m40', opts).errors[0], /Say the listener/);
+  assert.equal(parseMessage('memo connected 2', opts).command, null); // the old count form still works
   // An ordinary memo is untouched.
   assert.equal(parseMessage('memo street preaching, online', opts).command, null);
 });

@@ -168,6 +168,29 @@ function splitDays(text, today) {
   return [...days].map(([date, parts]) => `memo ${date} ${parts.join('\n')}`);
 }
 
+const CONNECTED_AGE = { m70: 19, m60: 1, m50: 2, m40: 3, m30: 4, m20: 5, f70: 20, f60: 6, f50: 7, f40: 8, f30: 9, f20: 10, my: 11, fy: 12, mu: 13, fu: 14, mh: 15, fh: 16, mm: 17, fm: 18 };
+const CONNECTED_CLASS = { family: 110, work: 111, military: 112, campus: 113, school: 114, mall: 115, shopping: 115, public: 116, neighborhood: 117, other: 118 };
+const CONNECTED_TYPE = { door: 101, street: 102, booth: 103, event: 104, acquaintance: 105 };
+
+// Listener, age, classification, type, in that order, split by commas. The form takes one person.
+function parseConnected(body, today, out) {
+  const rest = takeDate(body, today, out).replace(/^[\s,:;\-]+/, '');
+  if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
+  const parts = rest.split(',').map((x) => x.trim()).filter(Boolean);
+  const how = 'Say the listener (not a real name), age, classification and type, like: connected UNLV friend, m40, campus, acquaintance.';
+  if (parts.length < 4) { out.errors.push(how); return { ...out, command: 'connected', connected: null }; }
+  const key = (s) => s.toLowerCase().replace(/s\+?$/, '').replace(/\s+/g, '');
+  const firstWord = (s) => s.toLowerCase().split(/\s+/)[0];
+  const age = CONNECTED_AGE[key(parts[1])];
+  const klass = CONNECTED_CLASS[firstWord(parts[2])];
+  const type = CONNECTED_TYPE[firstWord(parts[3])];
+  if (parts[0].length < 4 || parts[0].length > 100) out.errors.push('The listener must be 4 to 100 letters, and never a real name.');
+  if (!age) out.errors.push(`"${parts[1]}" isn't an age I know. Use m20 to m70, f20 to f70, my or fy (young adult), mu or fu (university), mh or fh (high school), mm or fm (middle school).`);
+  if (!klass) out.errors.push(`"${parts[2]}" isn't a classification I know: ${Object.keys(CONNECTED_CLASS).join(', ')}.`);
+  if (!type) out.errors.push(`"${parts[3]}" isn't a type I know: ${Object.keys(CONNECTED_TYPE).join(', ')}.`);
+  return { ...out, command: 'connected', connected: { listener: parts[0], age, ageText: parts[1], klass, type, memo: parts.slice(4).join(', ').slice(0, 200) } };
+}
+
 const nameList = (s) => s.split(/,|\band\b/i).map((x) => x.trim()).filter(Boolean);
 
 function parseSchool(body, today, out) {
@@ -225,6 +248,8 @@ function parseMessage(text, opts) {
     return { ...out, command: 'videos' };
   }
 
+  // "memo connected 10/20 UNLV friend, m40, campus, acquaintance": a Connected preaching record.
+  if (/^connected\b[^,\n]*,/i.test(rest.trim())) return parseConnected(rest.trim().replace(/^connected\b[\s:\-]*/i, ''), today, out);
   // "memo school sat all but josh": fills in the Sabbath School form, without saving it.
   if (/^school\b/i.test(rest.trim())) return parseSchool(rest.trim().replace(/^school\b[\s,:\-]*/i, ''), today, out);
   // "memo eval rodrigo 3-1 5 4 5 4+ 5 5 good flow": fills in a preaching evaluation, without saving it.
@@ -478,6 +503,7 @@ const HELP = [
   '• memo status',
   '• stop  (stop the reminders)   • done  (mark reminders done; or "done attendance")',
   '• memo videos  (today\'s Online Mission videos, to comment on)',
+  '• memo connected UNLV friend, m40, campus, acquaintance  (saves a Connected preaching record; never a real name)',
   '• memo school sat all but josh  (fills in Sabbath School; you press Save)',
   '• memo eval rodrigo 3-1 5 4 5 4+ 5 5 good flow  (voice, attitude, contents, flow, understanding, emotivity; you press Save)',
   'Put "service:", "note:" or "visited member ..." at the end.',

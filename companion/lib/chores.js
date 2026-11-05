@@ -296,13 +296,17 @@ const methods = {
     const id = `${today}:fill`;
     const inst = this.chores()[id] || (this.chores()[id] = { key: 'fill', date: today, status: 'running', openedAt: this.iso(), lastAt: this.iso(), count: 0, jobIds: [] });
     const school = r.command === 'school';
-    const extra = school
+    const connected = r.command === 'connected';
+    const extra = connected
+      ? { kind: 'connect-new', connected: { ...r.connected, tools: this.defaultTools().map((name) => A.tool(name)).filter(Boolean).map((t) => t.cd) }, mapPath: '/write_new.wmc?CONNECTION=Y&OTHER_AREA=N&FESTIVAL_YN=&PREV=ACT' }
+      : school
       ? { kind: 'school-fill', school: r.school, mapPath: `/worship/sabbathSchool_v2.wmc?YYYYMMDD=${r.date.replace(/-/g, '')}` }
       : { kind: 'eval-fill', evaluation: { ...r.evaluation, presenter: this.fullName(r.evaluation.presenter) }, mapPath: '/mobileEdu50SubjectWrite.wmc' };
     const job = { id: this.d.nextId++, chore: id, date: r.date, status: 'queued', createdAt: this.iso(), attempts: 0, source,
       text: r.text, activities: [], preaching: { records: [] }, ...extra };
     this.d.jobs.push(job);
     inst.jobIds.push(job.id);
+    if (connected) return `Saving a Connected record for ${D.label(r.date)}: ${r.connected.listener}.`;
     return school ? `Filling in Sabbath School for ${D.label(r.date)}. I won't save it.` : `Filling in the evaluation for ${extra.evaluation.presenter}, subject ${extra.evaluation.code}. I won't save it.`;
   },
 
@@ -407,6 +411,10 @@ const methods = {
     if (!inst) return;
     const c = this.choreDef(inst.key) || { label: job.kind };
     if (job.kind === 'page-map') return; // a mapping aid: logged, never a text message
+    if (job.kind === 'connect-new') {
+      if (job.source === 'signal') await this.notify(`${P} ${res.ok ? res.detail : `The Connected record wasn't saved: ${res.detail || 'no answer'}`}`);
+      return;
+    }
     if (job.kind === 'school-fill' || job.kind === 'eval-fill') {
       const what = job.kind === 'school-fill' ? `Sabbath School for ${D.label(job.date)}` : `The evaluation for ${job.date ? D.label(job.date) : 'today'}`;
       const text = res.ok

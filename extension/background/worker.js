@@ -299,7 +299,8 @@ async function handle(msg, sender) {
     case 'unit:get': return api('GET', '/unit-activity');
     case 'job:mine': {
       const active = await ses.get('activeJob');
-      return { job: active && active.tabId === tabId ? active.job : null };
+      const mine = active && active.tabId === tabId;
+      return { job: mine ? active.job : null, progress: mine ? active.progress || {} : {} };
     }
     case 'page-map': return api('POST', '/page-map', { name: msg.name, path: msg.path, html: msg.html });
     case 'edu:subjects': return api('POST', '/education-subjects', msg.member);

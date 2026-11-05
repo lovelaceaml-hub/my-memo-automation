@@ -188,7 +188,56 @@
     return { ok: true, keepTab: true, detail: `Presenter: ${text($('.presenter')) || ev.presenter}\nSubject: ${subject.text.trim()}\nDate: ${$('#eval_dt').value}\n${shown}${ev.opinion ? `\nOpinion: ${ev.opinion}` : ''}` };
   }
 
-  const READERS = { 'school-fill': fillSchool, 'eval-fill': fillEval, 'rec-dates': readDates, 'rec-attendance': readAttendance, 'rec-school': readSchool, 'rec-festival': readFestival, 'rec-updates': readUpdates, 'rec-offline': readOffline };
+  // ---- a Connected preaching record, saved from Anthony's message (his choice, like Unconnected) ----
+
+  async function saveConnected(job, progress) {
+    const c = job.connected;
+    const said = `Connected record for ${job.date}, ${c.listener}`;
+    // After Save, My Memo opens another page and this script starts again. Never press Save twice.
+    if (progress && progress[0]) {
+      if (location.pathname === '/write_new.wmc') return { ok: false, detail: `Save was already pressed for the ${said}, and My Memo came back to the form. Please check Activity > Connected.` };
+      return { ok: true, detail: `Saved: ${said}. See it in Activity > Connected.` };
+    }
+    if (!(await waitFor(() => $('#preachDate') && $('#btnSave') && $('#cdAgeGb'), 20000))) return { ok: false, detail: 'The Connected form did not load.' };
+    await sleep(1500); // the page fills in the region and team member 1 after it loads
+    if (!/Las Vegas/i.test(text($('#areaName')))) return { ok: false, detail: 'The form did not open on the region of your church.' };
+    if (!$('#partnerLsn1').value) return { ok: false, detail: 'The form did not fill in you as team member 1.' };
+    document.documentElement.dataset.mmhJob = '1'; // My Memo's plain alerts come to this script
+    let lastAlert = '';
+    document.addEventListener('mmh:alert', (e) => { lastAlert = e.detail; });
+    const fill = (el, v) => { el.value = v; for (const t of ['input', 'change', 'keyup', 'blur']) el.dispatchEvent(new Event(t, { bubbles: true })); };
+    fill($('#preachDate'), job.date);
+    fill($('#nickName'), c.listener);
+    fill($('#cdAgeGb'), String(c.age));
+    fill($('#cdBaptismPreachType'), String(c.klass));
+    fill($('#cdBaptismPreachMethod'), String(c.type));
+    if (c.memo && $('#memo')) fill($('#memo'), c.memo);
+    const tools = $('#multiCombo');
+    for (const cd of c.tools || []) { const o = tools.querySelector(`option[value="${cd}"]`); if (o) o.selected = true; }
+    tools.dispatchEvent(new Event('change', { bubbles: true }));
+    await sleep(500);
+    const check = [['#preachDate', job.date], ['#nickName', c.listener], ['#cdAgeGb', String(c.age)], ['#cdBaptismPreachType', String(c.klass)], ['#cdBaptismPreachMethod', String(c.type)]];
+    const wrong = check.find(([s, v]) => $(s).value !== v);
+    if (wrong) return { ok: false, detail: `The form did not take ${wrong[0]}, so nothing was saved.` };
+    const marked = await send({ type: 'job:progress', record: 0, state: 'saving' });
+    if (!marked || !marked.ok) return { ok: false, detail: "Couldn't keep track of the record, so it was not saved." };
+    while (MMH.dialogText()) { MMH.closeDialog(); await sleep(300); }
+    $('#btnSave').click();
+    const asked = await waitFor(() => lastAlert || (/real name|continue registering/i.test(MMH.dialogText()) && 'confirm') || MMH.dialogText(), 10000, 250);
+    if (asked !== 'confirm') {
+      const why = lastAlert || MMH.dialogText() || 'nothing happened';
+      MMH.closeDialog();
+      await send({ type: 'job:progress', record: 0, state: null }); // not saved
+      return { ok: false, detail: `My Memo did not save it: "${why}"` };
+    }
+    MMH.confirmDialog();
+    // On success the page changes and this script ends here. Still here after 25 seconds means trouble.
+    const failed = await waitFor(() => lastAlert || (MMH.dialogText() && !/real name|continue registering/i.test(MMH.dialogText()) && MMH.dialogText()), 25000, 250);
+    MMH.closeDialog();
+    return { ok: false, detail: `I pressed Save but couldn't tell whether My Memo kept it (${failed || 'no answer'}). Please check Activity > Connected before sending it again.` };
+  }
+
+  const READERS = { 'connect-new': saveConnected, 'school-fill': fillSchool, 'eval-fill': fillEval, 'rec-dates': readDates, 'rec-attendance': readAttendance, 'rec-school': readSchool, 'rec-festival': readFestival, 'rec-updates': readUpdates, 'rec-offline': readOffline };
 
   (async () => {
     if (MMH.onLoginPage) return; // memo.js reports the sign-in
@@ -198,7 +247,7 @@
     if (!read) return;
     let result;
     try {
-      result = await read(job);
+      result = await read(job, r.progress);
     } catch (e) {
       result = { ok: false, detail: 'The helper hit a problem reading the page: ' + e.message };
     }
