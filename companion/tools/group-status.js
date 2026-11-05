@@ -23,7 +23,7 @@ try { prayer = G.readZoomFolder(c.prayerFolder.replace(/^~/, os.homedir())); } c
 const goals = data('group-status-state.json').goals || {};
 const status = G.buildStatus({
   groupDays: data('group-activity.json'), unitDays: data('unit-activity.json'), evals: data('evaluations.json').rows || [],
-  education: data('education-status.json'), extras: [...(cfg.groupExtraMembers || []), ...(goals.addMembers || [])],
+  education: data('education-status.json'), subjects: data('education-subjects.json'), records: data('records.json'), extras: [...(cfg.groupExtraMembers || []), ...(goals.addMembers || [])],
   aliases: goals.aliases || {}, prayer, today,
 });
 

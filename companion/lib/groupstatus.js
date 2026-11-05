@@ -122,9 +122,15 @@ function buildRoster(groupDays, extras) {
 // groupDays and unitDays are the companion's own records; prayer is readZoomFolder's rows; evals
 // the kept evaluation rows; education the last status read; extras the members My Memo doesn't list;
 // aliases the Zoom names Anthony linked to a member on the page.
-function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = null, prayer = [], extras = [], aliases = {}, today }) {
+function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = null, subjects = {}, records = {}, prayer = [], extras = [], aliases = {}, today }) {
   const roster = buildRoster(groupDays, extras);
   const byFull = new Map(roster.map((m) => [m.full, m]));
+  const shortName = (full) => (byFull.get(full) || matchMember(full, roster) || { name: full }).name;
+  const named = (list) => (list || []).map((m) => ({ ...m, name: shortName(m.name) }));
+  const newest = (o, n) => Object.entries(o || {}).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, n);
+  // The nightly goals read keeps the Education card current between Friday reports.
+  const [latestGoals] = newest(records.goals, 1);
+  if (!(education && (education.members || []).length) && latestGoals) education = latestGoals[1];
 
   const prayerDays = new Set(prayer.map((p) => p.date));
   const minutes = new Map(); // "date|name" -> minutes
@@ -177,7 +183,20 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
     if (m) eduRows.push({ name: m.name, course: row.course || '', stage: row.stage || '', current: EDU_WORDS[row.current] || '', previous: EDU_WORDS[row.previous] || '' });
   }
 
-  return { today, roster: roster.map((m) => ({ name: m.name, inMyMemo: m.inMyMemo })), daily, education: eduRows, evaluations: evalRows, zoom: [...zoom.values()] };
+  const subjectRows = (Array.isArray(subjects.members) ? subjects.members : []).map((m) => ({
+    name: shortName(m.name), course: m.course, stage: m.stage, enrolled: m.enrolled !== false, ea: m.ea || [], pa: m.pa || [],
+  }));
+  const moreRecords = {
+    subjectsAt: subjects.at || null,
+    attendance: newest(records.attendance, 26).map(([, s]) => ({ date: s.date, service: s.service, months: s.months, members: named(s.members) })),
+    school: newest(records.school, 26).map(([date, s]) => ({ date, members: named(s.members) })),
+    festival: records.festival ? { ...records.festival, members: named(records.festival.members) } : null,
+    goals: newest(records.goals, 60).map(([date, g]) => ({ date, participation: g.participation, completion: g.completion })),
+    offline: newest(records.offline, 24).map(([month, rows]) => ({ month, rows })),
+    updates: records.updates || [],
+  };
+
+  return { today, roster: roster.map((m) => ({ name: m.name, inMyMemo: m.inMyMemo })), daily, education: eduRows, evaluations: evalRows, subjects: subjectRows, records: moreRecords,zoom: [...zoom.values()] };
 }
 
 // ---- the Sunday text ----

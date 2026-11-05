@@ -56,6 +56,29 @@ const build = () => G.buildStatus({
   extras: ['Gia Rowe', 'Ben Carter'],
 });
 
+test('subjects and the nightly records reach the status under the short names', () => {
+  const row = { code: '1-1', name: 'A subject', listenedBefore: null, listenedAfter: '2026-01-02', evaluated: null, canEvaluate: true };
+  const s = G.buildStatus({
+    groupDays: { '2026-10-26': { members: [{ name: 'Amy Marie Stone', connected: 0, unconnected: 0 }] } }, today: '2026-10-27',
+    subjects: { at: 'T', members: [{ name: 'Amy Marie Stone', course: 'Member', stage: '5', enrolled: true, ea: [row], pa: [] }, { name: 'Ben Carter', course: 'Disenrolled', enrolled: false, ea: [], pa: [] }] },
+    records: {
+      attendance: { '2026-10-20|3': { date: '2026-10-20', service: 'Evening', months: ['26-10'], members: [{ name: 'Amy Marie Stone', onsite: true }] } },
+      school: { '2026-10-24': { members: [{ name: 'Amy Marie Stone', attended: true }] } },
+      goals: { '2026-10-26': { participation: { goal: '100%' }, members: [{ name: 'Amy Marie Stone', course: 'Member', stage: '5', current: 'half', previous: 'x' }] } },
+      updates: [{ title: 'Notice', date: '2026.10.20' }],
+    },
+  });
+  const short = s.roster[0].name;
+  assert.equal(s.subjects[0].name, short);
+  assert.equal(s.subjects[0].ea[0].code, '1-1');
+  assert.equal(s.subjects[1].enrolled, false);
+  assert.equal(s.records.attendance[0].members[0].name, short);
+  assert.equal(s.records.school[0].date, '2026-10-24');
+  assert.equal(s.records.updates[0].title, 'Notice');
+  // With no Friday report yet, the Education card uses the nightly goals read.
+  assert.equal(s.education[0].course, 'Member');
+});
+
 const W = '2026-10-25';
 const cellsOf = (result) => Object.fromEntries(result.members.map((m) => [m.name, m]));
 

@@ -356,7 +356,7 @@ const groupStatus = !gsCfg.enabled ? null : new GroupStatus({
   config: gsCfg, helper, beat: heartbeat, log, getToken: () => ghToken(),
   readStores: () => ({
     groupDays: groupStore.read(), unitDays: unitStore.read(), evals: evalStore.read().rows || [],
-    education: eduStore.read(), extras: cfg.groupExtraMembers || [],
+    education: eduStore.read(), subjects: eduSubjectsStore.read(), records: recordsStore.read(), extras: cfg.groupExtraMembers || [],
   }),
   readPrayer: () => readZoomFolder(home(gsCfg.prayerFolder)),
   stateStore: {
