@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>More Records</title>
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="group.css">
+  <style>
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    .filter { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+    .filter.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    td.yes { font-weight: 600; }
+    td.no { color: #c4453a; }
+    td.subject { white-space: normal; min-width: 240px; }
+    @media (prefers-color-scheme: dark) { td.no { color: #f0897f; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>More Records</h1>
+    <p class="lead" id="lead">Loading…</p>
+    <nav class="links"><a href="subjects.html">Education subjects</a> · <a href="group.html">Group preaching record</a> · <a href="guide.html">Guide</a></nav>
+  </header>
+  <main id="grid" aria-live="polite"></main>
+  <script src="records.js"></script>
+</body>
+</html>

@@ -105,7 +105,8 @@ async function checkJob() {
 // straight on that day's Our Group Activity; the education report on its status page.
 function urlFor(job) {
   if (job.kind === 'group-record') return `https://mm.watv.org/preach_write.wmc?YYYYMMDD=${job.date.replace(/-/g, '')}`;
-  if (job.kind === 'edu-status') return 'https://mm.watv.org/worship/saintEduStatus.wmc';
+  if (job.mapPath) return `https://mm.watv.org${job.mapPath}`; // page copies and the nightly records
+  if (job.kind === 'edu-status' || job.kind === 'edu-subjects') return 'https://mm.watv.org/worship/saintEduStatus.wmc';
   if (job.kind === 'eval-record') return 'https://mm.watv.org/mobileEdu50SubjectList.wmc';
   if (job.kind === 'unit-activity') return `https://mm.watv.org/worship/activityWrite.wmc?YYYYMMDD=${job.date.replace(/-/g, '')}`;
   return START_URL;
@@ -127,7 +128,8 @@ async function finishJob(active, result) {
   try {
     await api('POST', `/jobs/${active.job.id}/result`, result);
   } catch (_) { /* the companion retries the job after its own timeout */ }
-  if (active.tabId) chrome.tabs.remove(active.tabId).catch(() => {});
+  // A filled-in form stays open for Anthony to check and save.
+  if (active.tabId && !(result && result.keepTab)) chrome.tabs.remove(active.tabId).catch(() => {});
 }
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
@@ -280,7 +282,7 @@ async function handle(msg, sender) {
     case 'open:history': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/history.html') }); return {};
     case 'open:group': await chrome.tabs.create({ url: chrome.runtime.getURL('pages/group.html') }); return {};
     case 'open:page': {
-      if (!['guide', 'settings', 'history', 'group', 'evaluations', 'activity'].includes(msg.page)) return { ok: false };
+      if (!['guide', 'settings', 'history', 'group', 'evaluations', 'activity', 'subjects', 'records'].includes(msg.page)) return { ok: false };
       await chrome.tabs.create({ url: chrome.runtime.getURL(`pages/${msg.page}.html`) });
       return {};
     }
@@ -295,6 +297,15 @@ async function handle(msg, sender) {
     case 'group:get': return api('GET', '/group');
     case 'evals:get': return api('GET', '/evaluations');
     case 'unit:get': return api('GET', '/unit-activity');
+    case 'job:mine': {
+      const active = await ses.get('activeJob');
+      const mine = active && active.tabId === tabId;
+      return { job: mine ? active.job : null, progress: mine ? active.progress || {} : {} };
+    }
+    case 'page-map': return api('POST', '/page-map', { name: msg.name, path: msg.path, html: msg.html });
+    case 'edu:subjects': return api('POST', '/education-subjects', msg.member);
+    case 'edu:subjects:get': return api('GET', '/education-subjects');
+    case 'records:get': return api('GET', '/records');
     case 'signedOut':
       await loc.set('signedIn', false);
       tell({ type: 'signedOut', context: msg.context });

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Education Subjects</title>
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="group.css">
+  <style>
+    #person { margin-top: 24px; scroll-margin-top: 12px; }
+    #person h3 { margin: 20px 0 8px; }
+    #person h3 .sum { font-weight: 400; font-size: 14px; color: var(--muted); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .filter { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+    .filter.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    button.person, button.count { font: inherit; background: none; border: 0; padding: 4px 6px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    button.person { font-weight: 600; text-align: left; }
+    tr.picked td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    td.done { font-weight: 600; }
+    td.none { color: var(--muted); }
+    td.missing { color: #c4453a; }
+    td.subject { white-space: normal; min-width: 240px; }
+    @media (prefers-color-scheme: dark) { td.missing { color: #f0897f; } button.person, button.count { color: #8fb4ff; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Education Subjects</h1>
+    <p class="lead" id="lead">Loading…</p>
+    <nav class="links"><a href="evaluations.html">Evaluation record</a> · <a href="group.html">Group preaching record</a> · <a href="guide.html">Guide</a></nav>
+  </header>
+  <main id="grid" aria-live="polite"></main>
+  <script src="subjects.js"></script>
+</body>
+</html>

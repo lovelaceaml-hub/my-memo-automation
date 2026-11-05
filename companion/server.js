@@ -121,6 +121,21 @@ const eduStore = {
   write(all) { fs.writeFileSync(eduFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(eduFile + '.tmp', eduFile); },
 };
 
+// The nightly records: attendance, Sabbath School, festival, goals, offline education, notices.
+const recordsFile = path.join(DATA, 'records.json');
+const recordsStore = {
+  read() { try { return JSON.parse(fs.readFileSync(recordsFile, 'utf8')); } catch (_) { return {}; } },
+  write(all) { fs.writeFileSync(recordsFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(recordsFile + '.tmp', recordsFile); },
+};
+
+// Each member's education subjects, one member at a time (each run replaces the last).
+const { addEduMember } = require('./lib/edusubjects.js');
+const eduSubjectsFile = path.join(DATA, 'education-subjects.json');
+const eduSubjectsStore = {
+  read() { try { return JSON.parse(fs.readFileSync(eduSubjectsFile, 'utf8')); } catch (_) { return {}; } },
+  write(all) { fs.writeFileSync(eduSubjectsFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(eduSubjectsFile + '.tmp', eduSubjectsFile); },
+};
+
 // The same launcher the 1:00 AM timer uses (opens the Stage Map with #mmh-autorun).
 function launchMission() {
   execFile('/bin/launchctl', ['kickstart', `gui/${process.getuid()}/com.anthony.mymemo-online-mission`],
@@ -134,7 +149,7 @@ const cloudSync = cs.enabled === false || !cs.repo ? null : new CloudSync({
   getToken: () => keychainSecret(cs.keychainService || 'mymemo-github-read') || ghToken(),
 });
 
-const helper = new Helper({ store, send, config: cfg, history, groupStore, evalStore, unitStore, eduStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
+const helper = new Helper({ store, send, config: cfg, history, groupStore, evalStore, unitStore, eduStore, recordsStore, launchChrome, launchMission, beat: heartbeat, cloudSync, log });
 const loginPin = pinRoute({ log });
 // Comment drafts for the Past videos page, written in the background one video at a time.
 const drafts = new CommentDrafts({ file: path.join(DATA, 'comment-drafts.json'), history, log, config: cfg.commentDrafts || {},
@@ -156,13 +171,13 @@ function sameToken(given) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-function readBody(req) {
+function readBody(req, max = 65536) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > 65536) { reject(new Error('too large')); req.destroy(); } else chunks.push(c);
+      if (size > max) { reject(new Error('too large')); req.destroy(); } else chunks.push(c);
     });
     req.on('end', () => {
       try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch (e) { reject(e); }
@@ -219,6 +234,34 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/evaluations') {
       return reply(200, { rows: evalStore.read().rows || [] });
+    }
+    if (req.method === 'GET' && url.pathname === '/education-subjects') {
+      return reply(200, eduSubjectsStore.read());
+    }
+    if (req.method === 'POST' && url.pathname === '/education-subjects') {
+      const m = await readBody(req, 1024 * 1024);
+      if (!m || !m.name) return reply(400, { ok: false });
+      eduSubjectsStore.write(addEduMember(eduSubjectsStore.read(), m, new Date().toISOString()));
+      return reply(200, { ok: true });
+    }
+    if (req.method === 'GET' && url.pathname === '/records') {
+      return reply(200, recordsStore.read());
+    }
+    if (req.method === 'POST' && url.pathname === '/page-map/run') {
+      const body = await readBody(req);
+      return reply(200, { added: helper.mapPages(Array.isArray(body.pages) ? body.pages : []) });
+    }
+    if (req.method === 'POST' && url.pathname === '/page-map') {
+      const body = await readBody(req, 8 * 1024 * 1024);
+      if (!/^[a-z0-9-]{1,40}$/.test(body.name || '')) return reply(400, { ok: false });
+      const dir = path.join(DATA, 'page-map');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, `${body.name}.html`), `<!-- ${String(body.path).replace(/--/g, '')} -->\n${String(body.html || '')}`);
+      return reply(200, { ok: true });
+    }
+    if (req.method === 'POST' && url.pathname === '/chores/run') {
+      const body = await readBody(req);
+      return reply(200, { ok: helper.runChoreNow(String(body.key || '')) });
     }
     if (req.method === 'POST' && url.pathname === '/login-pin') {
       const r = await loginPin(origin);
@@ -313,7 +356,7 @@ const groupStatus = !gsCfg.enabled ? null : new GroupStatus({
   config: gsCfg, helper, beat: heartbeat, log, getToken: () => ghToken(),
   readStores: () => ({
     groupDays: groupStore.read(), unitDays: unitStore.read(), evals: evalStore.read().rows || [],
-    education: eduStore.read(), extras: cfg.groupExtraMembers || [],
+    education: eduStore.read(), subjects: eduSubjectsStore.read(), records: recordsStore.read(), extras: cfg.groupExtraMembers || [],
   }),
   readPrayer: () => readZoomFolder(home(gsCfg.prayerFolder)),
   stateStore: {

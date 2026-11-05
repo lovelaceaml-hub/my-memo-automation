@@ -1,4 +1,4 @@
-// Reads two My Memo pages for scheduled chores (the Mac companion asks; nothing is changed):
+// Reads My Memo pages for scheduled chores (the Mac companion asks; nothing is changed):
 //  - Our Group Activity for one day (preach_write.wmc?YYYYMMDD=...): every member's connected
 //    and unconnected count. Only names and numbers are sent, never life numbers.
 //  - Present Status of Education for All Members (worship/saintEduStatus.wmc): the two rates
@@ -9,6 +9,9 @@
 //  - Church Activity Record for one day (worship/activityWrite.wmc?YYYYMMDD=...): for Anthony's
 //    unit, each member's name, whether the memo is completed, and its activities (up to 3).
 //    Life numbers are left out.
+//  - Each member's details window on the education status page: the E.A and P.A subjects with
+//    the dates they listened and were evaluated. These are the same reads the page's own details
+//    button makes; nothing is entered. One message per member, because everyone is too big for one.
 
 (() => {
   if (window.top !== window || !window.MMH) return;
@@ -16,6 +19,19 @@
   const path = location.pathname;
   const EVALS = '/mobileEdu50SubjectList.wmc';
   const RECORD = '/worship/activityWrite.wmc';
+
+  // Mapping: keep a copy of a page as it looks once loaded, so a new reader can be built from it.
+  // Only opens the page and reads it. The copy stays on the Mac.
+  (async () => {
+    const r = await send({ type: 'job:mine' });
+    const job = r && r.job;
+    if (!job || job.kind !== 'page-map') return;
+    send({ type: 'login:trace', step: `map:${job.mapName}:on:${location.pathname}` });
+    await sleep(6000);
+    const saved = await send({ type: 'page-map', name: job.mapName, path: location.pathname + location.search, html: document.documentElement.outerHTML });
+    send({ type: 'job:result', result: saved && saved.ok ? { ok: true, detail: `${job.mapName}: ended on ${location.pathname}` } : { ok: false, detail: `${job.mapName}: could not save the copy` } });
+  })();
+
   if (path !== '/preach_write.wmc' && path !== '/worship/saintEduStatus.wmc' && path !== EVALS && path !== RECORD) return;
 
   const text = (el) => (el ? el.innerText.replace(/\s+/g, ' ').trim() : '');
@@ -79,6 +95,136 @@
       };
     });
     return { ok: true, data: { participation: rate(/Participation Rate/i), completion: rate(/completion rate/i), months, members } };
+  }
+
+  async function pagePost(url, params) {
+    const res = await fetch(url, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8', 'x-requested-with': 'XMLHttpRequest' },
+      body: new URLSearchParams(params),
+    });
+    if (!res.ok) throw new Error(`My Memo answered ${res.status}`);
+    const body = await res.text();
+    try { return JSON.parse(body); } catch (_) { throw new Error('My Memo did not answer with data (signed out?)'); }
+  }
+
+  // "20240117" or "2024-01-17" -> "2024-01-17"
+  const isoDate = (s) => {
+    const m = /^(\d{4})-?(\d\d)-?(\d\d)/.exec(String(s || ''));
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  };
+
+  // One row of the details window's E.A or P.A table. Anthony's meaning (2026-11-04): the
+  // "Education for Teacher" dates are when the member listened, "Completion" is when they were
+  // evaluated. The page shows "-" for Completion on P.A subjects past chapter 7.
+  const subjectRow = (work) => (r) => ({
+    code: String(r.SUBJECT_TXT_CD || ''),
+    name: String(r.SUBJECT_NM || ''),
+    listenedBefore: isoDate(r.BF_BAP_YYYYMMDD),
+    listenedAfter: isoDate(r.AF_BAP_YYYYMMDD),
+    evaluated: r.STEP_COMPLETE_YN === 'Y' ? isoDate(r.STEP_DT) || 'yes' : null,
+    canEvaluate: !(work === 'PREACHING' && Number(String(r.SUBJECT_TXT_CD).split('-')[0]) > 7),
+  });
+
+  async function pageSettled() {
+    await sleep(800);
+    await waitFor(() => { const l = $('#dvLoading'); return !l || getComputedStyle(l).display === 'none'; }, 15000);
+    await sleep(400);
+  }
+
+  const onValue = (sel) => { const b = $(`${sel} button.on`); return b ? b.value : null; };
+  const buttonFor = (sel, value) => $$(`${sel} button`).find((b) => b.value === value);
+  async function pick(sel, value) {
+    const b = buttonFor(sel, value);
+    if (b && !b.classList.contains('on')) { b.click(); await pageSettled(); }
+  }
+  async function pickGender(value) {
+    const r = $(`input[name="genderRadio"][value="${value}"]`);
+    if (r && !r.checked) { r.click(); await pageSettled(); }
+  }
+
+  // Goes through the page's own filters (age group, M/F, group, unit), the way Anthony would, and
+  // lists every enrolled member they offer. A unit button with value 0 means the whole group.
+  async function listEveryone() {
+    const found = new Map();
+    const views = { tried: 0, withPeople: 0 };
+    const collect = (where) => {
+      const rows = $$('#eduStatusTable tbody tr').filter((tr) => tr.id && tr.querySelector('td.name'));
+      views.tried++;
+      if (rows.length) views.withPeople++;
+      for (const tr of rows) {
+        if (found.has(tr.id)) continue;
+        // "Waiting for Enrollment" and "Disenrolled" rows have no details button, so no subjects.
+        const b = tr.querySelector('button[data-enlsn]');
+        found.set(tr.id, { lsn: b ? b.dataset.enlsn : null, name: firstLine(tr.querySelector('td.name')),
+          course: course(text(tr.querySelector('td.item'))), stage: b ? text(tr.querySelector('td.step')) : '', unit: tr.getAttribute('sgroup') || '', ...where });
+      }
+    };
+    const start = {
+      dept: onValue('#deptContainer'),
+      gender: ($('input[name="genderRadio"]:checked') || {}).value,
+      lgroup: onValue('#lgroupContainer'),
+      sgroup: onValue('#sgroupContainer'),
+    };
+    for (const deptValue of $$('#deptContainer button').map((b) => b.value)) {
+      await pick('#deptContainer', deptValue);
+      const dept = text(buttonFor('#deptContainer', deptValue));
+      for (const gender of ['M', 'F']) {
+        await pickGender(gender);
+        for (const lg of $$('#lgroupContainer button').map((b) => b.value)) {
+          await pick('#lgroupContainer', lg);
+          const group = text(buttonFor('#lgroupContainer', lg));
+          const units = $$('#sgroupContainer button').map((b) => b.value);
+          for (const sg of units.includes('0') ? ['0'] : units) {
+            await pick('#sgroupContainer', sg);
+            collect({ dept, gender, group });
+          }
+        }
+      }
+    }
+    // Put the page's filters back: My Memo remembers them for the next visit.
+    if (start.dept) await pick('#deptContainer', start.dept);
+    if (start.gender) await pickGender(start.gender);
+    if (start.lgroup) await pick('#lgroupContainer', start.lgroup);
+    if (start.sgroup) await pick('#sgroupContainer', start.sgroup);
+    return { people: [...found.values()], views };
+  }
+
+  async function readEduSubjects(job) {
+    const ready = await waitFor(() => $$('button[data-enlsn]').length > 0, 15000);
+    if (!ready) return { ok: false, detail: 'The education status page showed no enrolled members.' };
+    await sleep(1000);
+    const stopAt = Date.now() + 8 * 60 * 1000; // the job's limit is 10 minutes
+    const { people, views } = await listEveryone();
+    const enrolled = people.filter((p) => p.lsn);
+    let read = 0;
+    const failed = [];
+    for (const p of people) {
+      if (Date.now() > stopAt) break;
+      // Life numbers stay out of the record.
+      const { lsn, ...who } = p;
+      try {
+        let ea = [];
+        let pa = [];
+        if (lsn) {
+          const history = (work) => pagePost('/doServlet.soa', { key: 'education.GetEduHistoryAll', WORK_GB: work, EN_LIFE_SEQ_NO: lsn });
+          ea = await history('ELOHIM');
+          await sleep(150);
+          pa = await history('PREACHING');
+        }
+        const saved = await send({ type: 'edu:subjects', member: { ...who, run: job.id, enrolled: !!lsn, ea: ea.map(subjectRow('ELOHIM')), pa: pa.map(subjectRow('PREACHING')) } });
+        if (!saved || !saved.ok) throw new Error('the helper could not save it');
+        if (lsn) read++;
+      } catch (e) {
+        failed.push(`${p.name}: ${e.message}`);
+      }
+      await sleep(150);
+    }
+    if (!read) return { ok: false, detail: 'No member could be read. ' + (failed[0] || '') };
+    const left = enrolled.length - read - failed.length;
+    const notes = [failed.length ? `${failed.length} failed (${failed[0]})` : '', left > 0 ? `${left} not reached in time` : ''].filter(Boolean);
+    const seen = `${people.length} people in ${views.withPeople} of ${views.tried} views, ${people.length - enrolled.length} not enrolled`;
+    return { ok: true, detail: `${read} of ${enrolled.length} enrolled members read (${seen})${notes.length ? ', ' + notes.join(', ') : ''}`, data: { read, total: enrolled.length, failed: failed.length } };
   }
 
   // The table only shows "MM-DD" and holds the last month, so the year is the one that puts the
@@ -153,7 +299,8 @@
     let result = null;
     try {
       if (job.kind === 'group-record' && path === '/preach_write.wmc') result = await readGroup(job);
-      else if (job.kind === 'edu-status' && path === '/worship/saintEduStatus.wmc') result = await readEdu();
+      else if ((job.kind === 'edu-status' || job.kind === 'edu-record') && path === '/worship/saintEduStatus.wmc') result = await readEdu();
+      else if (job.kind === 'edu-subjects' && path === '/worship/saintEduStatus.wmc') result = await readEduSubjects(job);
       else if (job.kind === 'eval-record' && path === EVALS) result = await readEvals();
       else if (job.kind === 'unit-activity' && path === RECORD) result = await readUnit(job);
     } catch (e) {

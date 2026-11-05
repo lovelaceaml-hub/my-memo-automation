@@ -30,9 +30,9 @@ const LOGIN_REASONS = {
 };
 
 class Helper {
-  constructor({ store, send, config, history = null, groupStore = null, evalStore = null, unitStore = null, eduStore = null, now = () => new Date(), random = Math.random,
+  constructor({ store, send, config, history = null, groupStore = null, evalStore = null, unitStore = null, eduStore = null, recordsStore = null, now = () => new Date(), random = Math.random,
     launchChrome = () => {}, launchMission = () => {}, beat = () => {}, cloudSync = null, log = () => {} }) {
-    Object.assign(this, { store, send, config, history, groupStore, evalStore, unitStore, eduStore, now, random, launchChrome, launchMission, beat, cloudSync, log });
+    Object.assign(this, { store, send, config, history, groupStore, evalStore, unitStore, eduStore, recordsStore, now, random, launchChrome, launchMission, beat, cloudSync, log });
   }
 
   get d() { return this.store.data; }
@@ -67,6 +67,8 @@ class Helper {
       reply = `No memo for ${D.label(r.date)}. I won't remind you about it.`;
     } else if (r.errors.length) {
       reply = `Nothing saved. ${r.errors.join(' ')}\nSend "memo help" for examples.`;
+    } else if (r.command === 'school' || r.command === 'eval' || r.command === 'connected') {
+      reply = this.addFillJob(r, source);
     } else {
       const job = this.addJob(r, source);
       reply = `Got it. Filling in ${D.label(job.date)}:\n` + (describe(job).map((l) => '• ' + l).join('\n') || '• Completed button');

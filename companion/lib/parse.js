@@ -168,6 +168,59 @@ function splitDays(text, today) {
   return [...days].map(([date, parts]) => `memo ${date} ${parts.join('\n')}`);
 }
 
+const CONNECTED_AGE = { m70: 19, m60: 1, m50: 2, m40: 3, m30: 4, m20: 5, f70: 20, f60: 6, f50: 7, f40: 8, f30: 9, f20: 10, my: 11, fy: 12, mu: 13, fu: 14, mh: 15, fh: 16, mm: 17, fm: 18 };
+const CONNECTED_CLASS = { family: 110, work: 111, military: 112, campus: 113, school: 114, mall: 115, shopping: 115, public: 116, neighborhood: 117, other: 118 };
+const CONNECTED_TYPE = { door: 101, street: 102, booth: 103, event: 104, acquaintance: 105 };
+
+// Listener, age, classification, type, in that order, split by commas. The form takes one person.
+function parseConnected(body, today, out) {
+  const rest = takeDate(body, today, out).replace(/^[\s,:;\-]+/, '');
+  if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
+  const parts = rest.split(',').map((x) => x.trim()).filter(Boolean);
+  const how = 'Say the listener (not a real name), age, classification and type, like: connected UNLV friend, m40, campus, acquaintance.';
+  if (parts.length < 4) { out.errors.push(how); return { ...out, command: 'connected', connected: null }; }
+  const key = (s) => s.toLowerCase().replace(/s\+?$/, '').replace(/\s+/g, '');
+  const firstWord = (s) => s.toLowerCase().split(/\s+/)[0];
+  const age = CONNECTED_AGE[key(parts[1])];
+  const klass = CONNECTED_CLASS[firstWord(parts[2])];
+  const type = CONNECTED_TYPE[firstWord(parts[3])];
+  if (parts[0].length < 4 || parts[0].length > 100) out.errors.push('The listener must be 4 to 100 letters, and never a real name.');
+  if (!age) out.errors.push(`"${parts[1]}" isn't an age I know. Use m20 to m70, f20 to f70, my or fy (young adult), mu or fu (university), mh or fh (high school), mm or fm (middle school).`);
+  if (!klass) out.errors.push(`"${parts[2]}" isn't a classification I know: ${Object.keys(CONNECTED_CLASS).join(', ')}.`);
+  if (!type) out.errors.push(`"${parts[3]}" isn't a type I know: ${Object.keys(CONNECTED_TYPE).join(', ')}.`);
+  return { ...out, command: 'connected', connected: { listener: parts[0], age, ageText: parts[1], klass, type, memo: parts.slice(4).join(', ').slice(0, 200) } };
+}
+
+const nameList = (s) => s.split(/,|\band\b/i).map((x) => x.trim()).filter(Boolean);
+
+function parseSchool(body, today, out) {
+  const rest = takeDate(body, today, out).replace(/^[\s,:;\-]+/, '');
+  if (!out.dateGiven) out.date = D.addDays(today, -((D.weekday(today) + 1) % 7)); // the latest Sabbath
+  if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
+  else if (D.weekday(out.date) !== 6) out.errors.push(`${D.label(out.date)} isn't a Sabbath.`);
+  const words = rest.trim();
+  let school = null;
+  if (/^all$/i.test(words)) school = { mode: 'all', names: [] };
+  else if (/^none$/i.test(words)) school = { mode: 'list', names: [] };
+  else if (/^all\s+(but|except)\b/i.test(words)) school = { mode: 'allBut', names: nameList(words.replace(/^all\s+(but|except)\b/i, '')) };
+  else if (words) school = { mode: 'list', names: nameList(words) };
+  if (!school || (school.mode === 'allBut' && !school.names.length)) out.errors.push('Say who attended, like: school sat all but josh, or: school 10/31 anthony, rodrigo.');
+  return { ...out, command: 'school', school };
+}
+
+// Voice, Attitude, Contents, Flow, Understanding, Emotivity: 1 to 5, each with an optional + or -.
+function parseEval(body, today, out) {
+  const rest = takeDate(body, today, out).replace(/^[\s,:;\-]+/, '');
+  if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
+  const m = rest.match(/^(.+?)\s+(\d{1,2}-\d{1,2})\s+((?:[1-5][+-]?\s*){6})(?:\s*(.*))?$/s);
+  if (!m) {
+    out.errors.push('Say the presenter, subject and six scores (voice, attitude, contents, flow, understanding, emotivity), like: eval rodrigo 3-1 5 4 5 4+ 5 5 good flow.');
+    return { ...out, command: 'eval', evaluation: null };
+  }
+  const scores = m[3].trim().split(/\s+/).map((s) => ({ n: s[0], pm: s[1] || '0' }));
+  return { ...out, command: 'eval', evaluation: { presenter: m[1].trim(), code: m[2], scores, opinion: (m[4] || '').trim() } };
+}
+
 function parseMessage(text, opts) {
   const today = opts.today;
   const prefer = opts.prefer || [];
@@ -194,6 +247,13 @@ function parseMessage(text, opts) {
     takeDate(rest.replace(/^\s*(videos?|youtube)\b[\s,:\-]*/i, ''), today, out);
     return { ...out, command: 'videos' };
   }
+
+  // "memo connected 10/20 UNLV friend, m40, campus, acquaintance": a Connected preaching record.
+  if (/^connected\b[^,\n]*,/i.test(rest.trim())) return parseConnected(rest.trim().replace(/^connected\b[\s:\-]*/i, ''), today, out);
+  // "memo school sat all but josh": fills in the Sabbath School form, without saving it.
+  if (/^school\b/i.test(rest.trim())) return parseSchool(rest.trim().replace(/^school\b[\s,:\-]*/i, ''), today, out);
+  // "memo eval rodrigo 3-1 5 4 5 4+ 5 5 good flow": fills in a preaching evaluation, without saving it.
+  if (/^eval\b/i.test(rest.trim())) return parseEval(rest.trim().replace(/^eval\b[\s,:\-]*/i, ''), today, out);
 
   rest = takeDate(rest, today, out).replace(/^[\s,:;\-]+/, '');
   if (out.date > today) out.errors.push(`${D.label(out.date)} hasn't happened yet.`);
@@ -443,6 +503,9 @@ const HELP = [
   '• memo status',
   '• stop  (stop the reminders)   • done  (mark reminders done; or "done attendance")',
   '• memo videos  (today\'s Online Mission videos, to comment on)',
+  '• memo connected UNLV friend, m40, campus, acquaintance  (saves a Connected preaching record; never a real name)',
+  '• memo school sat all but josh  (fills in Sabbath School; you press Save)',
+  '• memo eval rodrigo 3-1 5 4 5 4+ 5 5 good flow  (voice, attitude, contents, flow, understanding, emotivity; you press Save)',
   'Put "service:", "note:" or "visited member ..." at the end.',
 ].join('\n');
 

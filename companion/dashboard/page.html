@@ -86,6 +86,9 @@ details summary { cursor: pointer; color: var(--accent); }
 .tag { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-left: 6px; font-size: .75rem; color: var(--muted); white-space: nowrap; }
 .tag.new { border-color: var(--accent); color: var(--accent); }
 tr.inactive td, tr.inactive button.link { color: var(--muted); }
+.linkish { background: none; border: 0; padding: 2px 4px; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
+.card summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.card code { font-size: .875rem; white-space: nowrap; }
 .note { background: var(--behind); color: var(--behind-fg); padding: 8px 12px; border-radius: 6px; }
 @media (prefers-reduced-motion: no-preference) { .bars rect { transition: fill .15s; } }
 </style>
@@ -96,7 +99,7 @@ tr.inactive td, tr.inactive button.link { color: var(--muted); }
 </script>
 <script>
 const G = window.GroupGoals;
-const TABS = [['overview', 'This week'], ['members', 'Members'], ['person', 'One person'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names'], ['education', 'Education and evaluations']];
+const TABS = [['overview', 'This week'], ['members', 'Members'], ['person', 'One person'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names'], ['education', 'Education and evaluations'], ['subjects', 'Subjects'], ['records', 'More records']];
 const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'overview', unit: 'all', statusShown: 'all', showInactive: false, person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
 let db = null;
 let dirty = false;
@@ -643,6 +646,110 @@ function educationView() {
       evals.length ? table([['date', 'Date'], ['presenter', 'Presenter'], ['subject', 'Subject']], evals) : h('p', { class: 'muted' }, 'None yet.')));
 }
 
+// ---- Subjects: who has listened to and been evaluated on what ----
+
+const heard = (s) => !!(s.listenedAfter || s.listenedBefore);
+const SUBJECT_FILTERS = [
+  ['all', 'All subjects', () => true],
+  ['listen', 'Not listened', (s) => !heard(s)],
+  ['eval', 'Not evaluated', (s) => s.canEvaluate && !s.evaluated],
+];
+const dayText = (d) => (d === 'yes' ? 'Yes' : d || '');
+const notActive = (n) => G.statusRank(G.personInfo(S.config, n).status) >= 2;
+
+function subjectsView() {
+  const everyone = (S.status.subjects || []).filter((m) => !notActive(m.name));
+  const people = everyone.filter((m) => m.enrolled);
+  if (!everyone.length) return h('div', { class: 'card' }, h('h2', null, 'Subjects'), h('p', { class: 'muted' }, 'Fills in after the next nightly update.'));
+  if (!people.some((m) => m.name === S.subjectPerson)) S.subjectPerson = people.length ? people[0].name : null;
+  const filter = S.subjectFilter || 'all';
+  const show = (name, key) => { S.subjectPerson = name; S.subjectFilter = key; render(); };
+  const count = (rows, test) => rows.filter(test).length;
+  const evaluable = (rows) => rows.filter((s) => s.canEvaluate);
+  const numberCell = (m, done, total, key) => h('td', null, h('button', { class: 'linkish', title: `Show what ${m.name} has left`, onclick: () => show(m.name, key) }, `${done} / ${total}`));
+  const person = people.find((m) => m.name === S.subjectPerson);
+  const both = person ? [...person.ea, ...person.pa] : [];
+  const pick = SUBJECT_FILTERS.find((f) => f[0] === filter);
+  const list = (title, rows) => {
+    const shownRows = rows.filter(pick[2]);
+    return [
+      h('h3', null, `${title} `, h('span', { class: 'small muted' }, filter === 'all' ? `${rows.length} subjects` : `${shownRows.length} of ${rows.length} left`)),
+      shownRows.length ? h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, ['Subject', 'Listened, before baptism', 'Listened, after baptism', 'Evaluated'].map((t) => h('th', null, t)))),
+        h('tbody', null, shownRows.map((s) => {
+          const done = heard(s);
+          const listenCell = (v) => h('td', null, v ? h('b', null, v) : done ? h('span', { class: 'muted' }, '-') : h('span', { class: 'pill miss' }, 'Not yet'));
+          return h('tr', null, h('td', null, `${s.code} ${s.name}`), listenCell(s.listenedBefore), listenCell(s.listenedAfter),
+            h('td', null, !s.canEvaluate ? h('span', { class: 'muted' }, 'n/a') : s.evaluated ? h('b', null, dayText(s.evaluated)) : h('span', { class: 'pill miss' }, 'Not yet')));
+        })))) : h('p', { class: 'muted' }, 'Nothing left here.'),
+    ];
+  };
+  return h('section', { class: 'stack' },
+    h('div', { class: 'card' }, h('h2', null, 'Everyone'),
+      h('p', { class: 'small muted' }, 'Listened is the "Education for Teacher" date on My Memo\'s E·A / P·A tab. Evaluated is its "Completion" date. Click a name for their subjects and dates, or a number for what they have left.'),
+      h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, ['Member', 'Course', 'Stage', 'E·A listened', 'E·A evaluated', 'P·A listened', 'P·A evaluated'].map((t) => h('th', null, t)))),
+        h('tbody', null, everyone.map((m) => (m.enrolled
+          ? h('tr', null, h('td', null, h('button', { class: 'linkish', onclick: () => show(m.name, 'all') }, m.name)), h('td', null, m.course), h('td', null, m.stage),
+            numberCell(m, count(m.ea, heard), m.ea.length, 'listen'), numberCell(m, count(evaluable(m.ea), (s) => s.evaluated), evaluable(m.ea).length, 'eval'),
+            numberCell(m, count(m.pa, heard), m.pa.length, 'listen'), numberCell(m, count(evaluable(m.pa), (s) => s.evaluated), evaluable(m.pa).length, 'eval'))
+          : h('tr', null, h('td', null, m.name), h('td', null, m.course), h('td', { colspan: 5, class: 'muted' }, 'No subject details in My Memo')))))))),
+    person ? h('div', { class: 'card' }, h('h2', null, person.name),
+      h('p', { class: 'small muted' }, [person.course, person.stage ? `Stage ${person.stage}` : ''].filter(Boolean).join(', ')),
+      h('div', { class: 'tabs', style: 'flex-wrap: wrap' }, SUBJECT_FILTERS.map(([key, label, test]) => h('button', { 'aria-current': key === filter ? 'page' : null, onclick: () => show(person.name, key) }, `${label} (${count(both, test)})`))),
+      list('E·A', person.ea), list('P·A', person.pa)) : null);
+}
+
+// ---- More records: attendance, Sabbath School, festival, goals, offline, notices ----
+
+function recordsView() {
+  const r = S.status.records || {};
+  const table = (heads, rows) => h('div', { class: 'scroll' }, h('table', null,
+    h('thead', null, h('tr', null, heads.map((t) => h('th', null, t)))),
+    h('tbody', null, rows.map((cells) => h('tr', null, cells.map((c) => h('td', null, c)))))));
+  const yes = (v, on = 'Yes', off = 'No') => h('span', { class: `pill ${v ? 'met' : 'miss'}` }, v ? on : off);
+  const active = (list) => (list || []).filter((m) => !notActive(m.name));
+  const none = (t) => h('p', { class: 'muted' }, t);
+  const fold = (title, open, body) => h('details', { open }, h('summary', null, title), body);
+  const cols = [['simple', 'Simple'], ['valid', 'Valid'], ['baptism', 'Baptism'], ['attendance', 'Attendance'], ['education', 'Education'], ['online', 'Online Mission']];
+  const latestGoal = (r.goals || [])[0];
+  const rate = (x) => (x ? `${x.thisMonth} (goal ${x.goal}, last month ${x.lastMonth})` : '');
+  const f = r.festival;
+  return h('section', { class: 'stack' },
+    h('div', { class: 'two' },
+      h('div', { class: 'card' }, h('h2', null, 'Education goals'),
+        latestGoal ? table(['', longDay(latestGoal.date)], [['Participation', rate(latestGoal.participation)], ['Course completion', rate(latestGoal.completion)]]) : none('Nothing recorded yet.'),
+        h('p', { class: 'small muted' }, 'Who hasn\'t completed this month is on the Education and evaluations tab.')),
+      h('div', { class: 'card' }, h('h2', null, 'Messages you can send'),
+        h('p', { class: 'small muted' }, 'In your My Memo chat. Sabbath School and evaluations fill in the form in Chrome and you press Save. A connected contact saves straight away, and the listener is never a real name.'),
+        table(['Message', 'What it does'], [
+          [h('code', null, 'school sat all but josh'), 'Sabbath School'],
+          [h('code', null, 'eval rodrigo 3-1 5 4 5 4+ 5 5 good flow'), 'Evaluation: voice, attitude, contents, flow, understanding, emotivity'],
+          [h('code', null, 'connected UNLV friend, m40, campus, acquaintance'), 'Connected contact: listener, age, classification, type'],
+        ]))),
+    h('div', { class: 'card' }, h('h2', null, 'Attendance'),
+      (r.attendance || []).length ? r.attendance.map((s, i) => {
+        const list = active(s.members);
+        return fold(`${longDay(s.date)}${s.service ? `, ${s.service}` : ''}: ${list.filter((m) => m.onsite).length} on site, ${list.filter((m) => m.online).length} online, of ${list.length}`, i === 0,
+          table(['Member', 'On site', 'Arrived', 'Online', 'Individual', ...(s.months || [])], list.map((m) => [m.name, yes(m.onsite), m.arrived || '', yes(m.online), /^select$/i.test(m.individual || '') ? '' : m.individual || '', ...(m.months || []).map(String)])));
+      }) : none('Nothing recorded yet.')),
+    h('div', { class: 'card' }, h('h2', null, 'Sabbath School'),
+      h('p', { class: 'small muted' }, 'What has been entered on My Memo\'s form. A day nobody has entered yet shows everyone as No.'),
+      (r.school || []).length ? r.school.map((s, i) => {
+        const list = active(s.members);
+        return fold(`${longDay(s.date)}: ${list.filter((m) => m.attended).length} of ${list.length}`, i === 0, table(['Member', 'Sabbath School'], list.map((m) => [m.name, yes(m.attended)])));
+      }) : none('Nothing recorded yet.')),
+    h('div', { class: 'card' }, h('h2', null, 'Festival'),
+      f ? [h('p', { class: 'small muted' }, `${[f.title, f.period].filter(Boolean).join(', ')}. The latest festival My Memo shows. Each number is time, then score.`),
+        table(['Member', 'Total score', ...cols.map((c) => c[1])], active(f.members).slice().sort((a, b) => b.total - a.total).map((m) => [m.name, String(m.total), ...cols.map(([k]) => `${m[k].time} / ${m[k].score}`)]))]
+        : none('Nothing recorded yet.')),
+    h('div', { class: 'two' },
+      h('div', { class: 'card' }, h('h2', null, 'Your offline education'),
+        (r.offline || []).length ? r.offline.map((m) => fold(m.month, true, m.rows.length ? table(['Date', 'Subject', 'Done'], m.rows.map((x) => [x.date, x.subject, yes(x.completed)])) : none('No education that month.'))) : none('Nothing recorded yet.')),
+      h('div', { class: 'card' }, h('h2', null, 'My Memo update notices'),
+        (r.updates || []).length ? table(['Date', 'Notice'], r.updates.map((u) => [u.date, u.title])) : none('Nothing recorded yet.'))));
+}
+
 // ---- the page ----
 
 let after = [];
@@ -673,7 +780,7 @@ function render() {
   const stale = S.status.today && S.today && (Date.parse(S.today) - Date.parse(S.status.today)) / 86400000 >= 2;
   const views = {
     overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
-    enter: () => enterView(now), people: () => peopleView(), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(),
+    enter: () => enterView(now), people: () => peopleView(), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(), subjects: () => subjectsView(), records: () => recordsView(),
   };
   const zoomOpen = new Set((S.status.zoom || []).map((z) => z.name).filter((n) => !(S.config.aliases || {})[n] && !(S.config.zoomIgnored || []).includes(n))).size;
   app.replaceChildren(...[
