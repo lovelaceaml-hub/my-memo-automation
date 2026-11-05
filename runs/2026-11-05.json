@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-05",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-05T08:21:01.191Z",
+ "finishedAt": "2026-11-05T08:28:51.346Z",
+ "counts": {
+  "readings": 6,
+  "videos": 4,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "41993687351",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "The World of Mother and the World of Life | God the Mother",
+   "url": "https://www.youtube.com/watch?v=Q8Ia9BsQSvg",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-05T08:21:23.783Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Sunday Law",
+   "url": "https://churchofgod.wiki/en/Sunday_Law",
+   "result": null,
+   "at": "2026-11-05T08:22:36.591Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "Invitation of the Spirit and the Bride, “Come! Receive the Free Gift of the Water of Life.”",
+   "url": "https://jerusalemmother.com/en/spirit-and-bride/",
+   "result": null,
+   "at": "2026-11-05T08:23:45.199Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Book of Daniel",
+   "url": "https://churchofgod.wiki/en/Book_of_Daniel",
+   "result": null,
+   "at": "2026-11-05T08:24:53.773Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "What Are the Absolute Conditions for Inheriting the Kingdom of Heaven? The History of Abraham’s Family",
+   "url": "https://jerusalemmother.com/en/isaac/",
+   "result": null,
+   "at": "2026-11-05T08:26:02.361Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "Son Heung-min and His Father | Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=diLTCDVWQ2I",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-05T08:26:10.451Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "According to the Words of Prophecy | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=6v1TVJo_akA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-05T08:26:18.583Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "Book of Acts",
+   "url": "https://churchofgod.wiki/en/Book_of_Acts",
+   "result": null,
+   "at": "2026-11-05T08:27:27.384Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Where Jesus Comes a Second Time",
+   "url": "https://churchofgod.wiki/en/Where_Jesus_Comes_a_Second_Time",
+   "result": null,
+   "at": "2026-11-05T08:28:35.988Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "Card NewsⅡ: Heavenly Jerusalem Is Our Mother",
+   "url": "https://www.youtube.com/watch?v=vG-FDyJxqqw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-05T08:28:44.063Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 470
+}
