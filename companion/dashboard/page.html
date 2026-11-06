@@ -709,7 +709,7 @@ function educationView() {
   const evals = (S.status.evaluations || []).filter((r) => rank(r.presenter) < 2);
   return h('section', { class: 'two' },
     h('div', { class: 'card', id: 'education' }, h('h2', null, 'EDU LMS status'),
-      edu.length ? table([['name', 'Member'], ['course', 'Course'], ['stage', 'Stage'], ['current', 'This month'], ['previous', 'Last month']], edu)
+      edu.length ? table([['name', 'Member'], ['current', 'This month'], ['previous', 'Last month'], ['course', 'Course'], ['stage', 'Stage']], edu.map((r) => ({ ...r, current: lmsWord(r.current), previous: lmsWord(r.previous) })))
         : h('p', { class: 'muted' }, 'Fills in after the next Friday 6 PM education report.')),
     h('div', { class: 'card', id: 'evaluations' }, h('h2', null, 'Sermon evaluations you gave'),
       h('p', { class: 'small muted' }, 'Only the ones on your own My Memo account. Other leaders\' evaluations aren\'t visible to you.'),
@@ -770,6 +770,8 @@ function tone(c) {
   return c.value > 0 ? 'good' : 'zero';
 }
 const cellText = (c) => (!c.known ? '–' : c.possible ? `${c.value}/${c.possible}` : String(c.value));
+const LMS_WORD = { 'Completed': 'Complete', 'Took part': 'In progress', 'Did not take part': 'Incomplete' };
+const lmsWord = (v) => (v ? LMS_WORD[v] || v : '–');
 const lmsTone = { 'Completed': 'good', 'Took part': 'some', 'Did not take part': 'zero' };
 const lmsOf = (name) => (S.status.education || []).find((r) => r.name === name);
 const openMember = (n) => { S.statsPerson = n; go('stats'); };
@@ -803,7 +805,7 @@ function summaryView(now) {
   const nobody = [['preaching', 'No preaching'], ['prayer', 'No prayer'], ['online', 'No Online Mission']]
     .map(([id, t]) => [t, names.filter((n, i) => per[i][id].known && per[i][id].value === 0)]).filter(([, l]) => l.length);
   const lmsLeft = names.filter((n) => { const e = lmsOf(n); return e && e.current && e.current !== 'Completed'; });
-  if (lmsLeft.length) nobody.push(['EDU LMS not done this month', lmsLeft]);
+  if (lmsLeft.length) nobody.push(['EDU LMS not complete this month', lmsLeft]);
   const chips = (list) => h('div', { class: 'chips' }, list.map((n) => h('button', { class: 'chip', onclick: () => openMember(n) }, n.split(' ')[0])));
   return h('section', { class: 'stack' },
     h('div', { class: 'tools' }, h('div', null, h('h2', null, R.title), h('p', { class: 'small muted' }, `Compared with ${R.vs}`)), rangeBar(R)),
@@ -813,13 +815,13 @@ function summaryView(now) {
     h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Members'),
       h('div', { class: 'legend small' }, h('span', { class: 'sw good' }), 'done', h('span', { class: 'sw some' }), 'part', h('span', { class: 'sw zero' }), 'none', h('span', { class: 'sw none' }), 'no record')),
       h('div', { class: 'scroll' }, h('table', { class: 'heat' },
-        h('thead', null, h('tr', null, h('th', { class: 'sticky' }, ''), METRICS.map((m) => h('th', null, m.name)), h('th', null, 'EDU LMS'))),
+        h('thead', null, h('tr', null, h('th', { class: 'sticky' }, ''), h('th', null, 'EDU LMS'), METRICS.map((m) => h('th', null, m.name)))),
         h('tbody', null, names.map((n, i) => {
           const e = lmsOf(n);
           return h('tr', null,
             h('th', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openMember(n) }, n)),
-            METRICS.map((m) => h('td', { class: `hc ${tone(per[i][m.id])}` }, cellText(per[i][m.id]))),
-            h('td', { class: `hc ${e && e.current ? lmsTone[e.current] || 'none' : 'none'}` }, e ? e.current || '–' : 'Not enrolled'));
+            h('td', { class: `hc ${e && e.current ? lmsTone[e.current] || 'none' : 'none'}` }, e ? lmsWord(e.current) : 'Not enrolled'),
+            METRICS.map((m) => h('td', { class: `hc ${tone(per[i][m.id])}` }, cellText(per[i][m.id]))));
         }))))),
     h('details', { class: 'small muted about' }, h('summary', null, 'How these are counted'),
       h('ul', null,
@@ -868,7 +870,7 @@ function memberView(now) {
     h('div', { class: 'two' },
       h('div', { class: 'card' }, h('h2', null, 'EDU LMS'),
         e ? h('div', { class: 'stack' }, h('p', null, h('b', null, e.course), e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''),
-          h('div', { class: 'row' }, h('span', { class: `pill hc ${lmsTone[e.current] || 'none'}` }, `This month: ${e.current || '–'}`), h('span', { class: `pill hc ${lmsTone[e.previous] || 'none'}` }, `Last month: ${e.previous || '–'}`)))
+          h('div', { class: 'row' }, h('span', { class: `pill hc ${lmsTone[e.current] || 'none'}` }, `This month: ${lmsWord(e.current)}`), h('span', { class: `pill hc ${lmsTone[e.previous] || 'none'}` }, `Last month: ${lmsWord(e.previous)}`)))
           : h('p', { class: 'muted' }, 'Not enrolled.')),
       h('div', { class: 'card' }, h('h2', null, 'Subjects'),
         subj ? h('div', { class: 'stack' }, bar('E·A listened', heardN(subj.ea), subj.ea.length, 'listen'), bar('E·A evaluated', evalN(subj.ea), subj.ea.filter((s) => s.canEvaluate).length, 'eval'),
