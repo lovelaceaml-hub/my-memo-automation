@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-06",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-06T08:19:42.966Z",
+ "finishedAt": "2026-11-06T08:26:38.503Z",
+ "counts": {
+  "readings": 5,
+  "videos": 5,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "42186823388",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "The Bride Who Gives the Water of Life Is God the Mother | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=IFRGQc7bHO4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-06T08:20:09.312Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "Part 2: Christ Ahnsahnghong — Who Came in 1948, Fulfilled the Prophecy of the Fig Tree",
+   "url": "https://www.youtube.com/watch?v=wFh2ynI_xkk",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-06T08:20:17.045Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "The Purpose of the Bible: Two Things We Must Understand",
+   "url": "https://ahnsahnghong.com/en/christ/purpose-of-bible/",
+   "result": null,
+   "at": "2026-11-06T08:21:27.308Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Mother’s Teaching No. 6",
+   "url": "https://jerusalemmother.com/en/word/teachings-of-mother-6/",
+   "result": null,
+   "at": "2026-11-06T08:22:36.822Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "[WATVNews] Today, I'm the chef! - Church of God Elementary Camp 2023 | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=l4TTVngv56s",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-06T08:22:44.672Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "How to Avoid Death | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=-goF_Wca_MU",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-06T08:22:52.371Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "The Church of God in San Francisco, CA, USA",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_San_Francisco,_CA,_USA",
+   "result": null,
+   "at": "2026-11-06T08:24:02.052Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "What Is Different & What Is Wrong | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=qjwOONZSBOA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-06T08:24:09.752Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Babylon",
+   "url": "https://churchofgod.wiki/en/Babylon",
+   "result": null,
+   "at": "2026-11-06T08:25:18.289Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "The Church of God in Medellín, Colombia",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Medell%C3%ADn,_Colombia",
+   "result": null,
+   "at": "2026-11-06T08:26:25.932Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 416
+}
