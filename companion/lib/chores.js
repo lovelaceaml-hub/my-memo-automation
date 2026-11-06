@@ -34,7 +34,7 @@ const ROUTINE = {
 // archive it, and change its days, time, repeat and (for reminders) wording; Anthony can also add
 // his own reminders. Stored overrides live in state.json under settings (see choreDefs below).
 // every: 'day' | [weekdays] | 'month:N'.  repeatMin: 0 = remind once, no repeats.
-const RECORD_KINDS = ['rec-festival', 'rec-updates', 'rec-offline', 'edu-record', 'rec-dates', 'rec-school', 'rec-attendance'];
+const RECORD_KINDS = ['rec-contacts', 'rec-festival', 'rec-updates', 'rec-offline', 'edu-record', 'rec-dates', 'rec-school', 'rec-attendance'];
 
 const DEFAULTS = [
   { key: 'autocomplete', type: 'job', job: 'complete-check', label: "Complete today's memo", every: 'day', at: '21:00', repeatMin: 30,
@@ -333,7 +333,7 @@ const methods = {
     const inst = this.chores()[id] || (this.chores()[id] = { key: 'page-map', date: today, status: 'running', openedAt: this.iso(), lastAt: this.iso(), count: 0, jobIds: [] });
     let added = 0;
     for (const p of pages) {
-      if (!/^[a-z0-9-]{1,40}$/.test(p.name || '') || !/^\/[\w/.?=&-]{1,120}$/.test(p.path || '')) continue;
+      if (!/^[a-z0-9-]{1,40}$/.test(p.name || '') || !/^\/[\w/.?=&-]{1,300}$/.test(p.path || '')) continue;
       const job = { id: this.d.nextId++, kind: 'page-map', chore: id, date: today, status: 'queued', createdAt: this.iso(), attempts: 0,
         source: 'chore', text: `Map ${p.name}`, activities: [], preaching: { records: [] }, mapName: p.name, mapPath: p.path };
       this.d.jobs.push(job);
@@ -391,6 +391,7 @@ const methods = {
       // The Church Activity Record's week: today and the 6 days before.
       for (let back = 6; back >= 0; back--) make(D.addDays(inst.date, -back));
     } else if (c.job === 'records') {
+      make(inst.date, { kind: 'rec-contacts', mapPath: '/myActivity.wmc?CONNECTION=Y&PREV=ACT' });
       make(inst.date, { kind: 'rec-festival', mapPath: '/groupActivity.wmc' });
       make(inst.date, { kind: 'rec-updates', mapPath: '/pgUpdate/list.wmc' });
       make(inst.date, { kind: 'rec-offline', mapPath: '/eduOfflineSelfCheck.wmc' });
@@ -583,6 +584,12 @@ const methods = {
     all[date] = { at: this.iso(), unit: data.unit ? String(data.unit).slice(0, 60) : null, members: data.members.map((m) => ({
       name: String(m.name || '').slice(0, 80), me: !!m.me, completed: !!m.completed,
       activities: (m.activities || []).slice(0, 3).map((a) => ({ cd: Number.isInteger(a.cd) ? a.cd : null, name: String(a.name || '').slice(0, 80) })),
+      // Bible studies under preaching (contact, kind, subjects) and the members this person educated.
+      // Absent (not empty) when the memo was not read, so an older record is not wiped.
+      ...(Array.isArray(m.studies) ? { studies: m.studies.slice(0, 20).map((x) => ({ contact: String(x.contact || '').slice(0, 80), kind: String(x.kind || '').slice(0, 60),
+        subjects: (x.subjects || []).slice(0, 12).map((t) => String(t).slice(0, 160)) })) } : {}),
+      ...(Array.isArray(m.educated) ? { educated: m.educated.slice(0, 20).map((x) => ({ name: String(x.name || '').slice(0, 80),
+        subjects: (x.subjects || []).slice(0, 12).map((t) => String(t).slice(0, 160)) })) } : {}),
     })) };
     this.unitStore.write(all);
   },

@@ -268,3 +268,19 @@ test('the Sunday text follows the goals from the page, and the last copy if GitH
   const down = stepper('2026-11-08T18:00:00-08:00', true);
   assert.equal(await down.gs.refreshGoals(), null); // no copy yet: the defaults apply
 });
+
+test('Bible studies and members educated reach the daily rows, educated names shortened', () => {
+  const s = G.buildStatus({
+    today: '2026-10-27',
+    groupDays: { '2026-10-26': { members: [{ name: 'Amy Marie Stone', connected: 0, unconnected: 0 }, { name: 'Ben Carter', connected: 0, unconnected: 0 }] } },
+    unitDays: { '2026-10-26': { members: [
+      { name: 'Amy Marie Stone', completed: true, activities: [], studies: [{ contact: 'Nick', kind: 'Basic Truth', subjects: ['(E·A) 1-1 A subject'] }], educated: [{ name: 'Ben Carter', subjects: ['(P·A) 2-3 Another'] }] },
+      { name: 'Ben Carter', completed: true, activities: [], studies: [], educated: [] },
+    ] } },
+  });
+  const amy = s.daily.find((d) => d.date === '2026-10-26' && d.name === 'Amy Stone');
+  assert.equal(amy.studies[0].contact, 'Nick');
+  assert.equal(amy.educated[0].name, 'Ben Carter');
+  const ben = s.daily.find((d) => d.date === '2026-10-26' && d.name === 'Ben Carter');
+  assert.equal(ben.studies, undefined);
+});

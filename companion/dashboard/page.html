@@ -89,14 +89,74 @@ tr.inactive td, tr.inactive button.link { color: var(--muted); }
 .linkish { background: none; border: 0; padding: 2px 4px; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
 .card summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .card code { font-size: .875rem; white-space: nowrap; }
-.tabs.settings { align-items: center; font-size: .875rem; }
-.tabs.settings button { padding: 3px 8px; }
-.tile { gap: 4px; }
-.chg { font-size: .8rem; font-weight: 700; white-space: nowrap; }
-.chg.up { color: var(--met-fg); } .chg.down { color: var(--miss-fg); } .chg.flat { color: var(--muted); font-weight: 400; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.tabs { align-items: center; }
+select.more { margin-left: auto; border-color: transparent; color: var(--muted); }
+select.more.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); }
+.tile { gap: 6px; border-top: 4px solid var(--line); }
+.tile.t-good { border-top-color: #2f9e5b; } .tile.t-some { border-top-color: #d9a12b; } .tile.t-zero { border-top-color: #d65745; }
+.tile-name { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.tile-row { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
+.tile .big { font-size: 2.2rem; }
+.spark { display: flex; align-items: end; gap: 3px; height: 34px; width: 64px; flex: none; }
+.spark span { flex: 1; background: var(--bar); border-radius: 2px 2px 0 0; }
+.spark span.now { background: var(--accent); }
+.meter { display: block; height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; min-width: 6rem; }
+.meter span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.chg { font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.chg.up { color: #1d7a43; } .chg.down { color: #b33a2b; } .chg.flat { color: var(--muted); font-weight: 400; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
 .seg button { border: 0; border-radius: 0; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border-radius: 999px; padding: 3px 12px; font-size: .9rem; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
+.follow-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+table.heat td.hc { text-align: center; font-weight: 700; border: 2px solid var(--panel); border-radius: 6px; }
+.hc.good { background: #d4f0de; color: #14532d; } .hc.some { background: #fbecc5; color: #6b4a06; }
+.hc.zero { background: #f9d6d0; color: #8c1d13; } .hc.none { background: var(--soft); color: var(--muted); font-weight: 400; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hc.good { background: #173d27; color: #a8e6bf; } :root:not([data-theme="light"]) .hc.some { background: #443412; color: #f2d68e; } :root:not([data-theme="light"]) .hc.zero { background: #4d1f1a; color: #f8b9b1; } }
+table.heat th.sticky { font-weight: 400; color: var(--fg); white-space: nowrap; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 8px; }
+.sw.good { background: #9fd8b3; } .sw.some { background: #f0d48a; } .sw.zero { background: #eea89c; } .sw.none { background: var(--soft); border: 1px solid var(--line); }
+.about ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.progress { display: grid; gap: 4px; text-align: left; background: none; border: 0; padding: 0; }
+.contacts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+.contact summary { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--fg); font-weight: 400; }
+.contact .cname { font-weight: 700; }
+.week-grid th { text-align: center; white-space: nowrap; }
+.week-grid th, .week-grid td { vertical-align: middle; }
+.week-grid td.hc { text-align: center; font-weight: 700; }
+.week-grid th.sticky { text-align: left; font-weight: 400; color: var(--fg); }
+.week-grid td.day { text-align: center; vertical-align: middle; border: 2px solid var(--panel); border-radius: 6px; min-width: 5.5rem; padding: 4px; font-weight: 700; }
+td.day.good { background: #eaf7ef; } td.day.zero { background: #fbe4e0; color: #8c1d13; font-size: .85rem; }
+td.day.none { background: var(--soft); color: var(--muted); font-weight: 400; } td.day.later { background: none; }
+.acts { display: grid; gap: 3px; }
+.slot { display: block; min-height: 1.25rem; border: 1px dashed #b9c0c8; border-radius: 4px; font-size: .75rem; line-height: 1.2rem; }
+td.day.zero .slot { border-color: #d98a80; } td.day.later .slot { border-color: var(--soft); }
+.slot.act { border: 0; padding: 0 6px; }
+.board { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: start; }
+.board .col { display: grid; gap: 8px; } .board h3 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 1rem; }
+.cboard { display: grid; gap: 4px; text-align: left; width: 100%; font: inherit; color: var(--fg); cursor: pointer; border-left: 4px solid #2f9e5b; }
+.cboard.stale { border-left-color: #d65745; } .cboard.quiet { border-left-color: var(--line); opacity: .7; } .cboard:hover { outline: 2px solid var(--accent); }
+.next { background: #eaf2fd; border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
+.nowrap { white-space: nowrap; }
+.streaks { display: flex; gap: 24px; margin: 4px 0 10px; } .streaks .big { font-size: 2rem; }
+.streak { color: #9a5b00; font-weight: 700; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 24rem; }
+.cal-h { text-align: center; font-size: .75rem; color: var(--muted); font-weight: 700; }
+.cal { border-radius: 6px; padding: 3px; min-height: 2.6rem; display: grid; align-content: space-between; font-size: .8rem; }
+.cal.good { background: #eaf7ef; } .cal.zero { background: #fbe4e0; color: #8c1d13; } .cal.none { background: var(--soft); color: var(--muted); } .cal.later { color: var(--muted); border: 1px dashed var(--line); }
+.cal i { display: flex; gap: 2px; } .cal i b { flex: 1; height: 5px; border-radius: 2px; background: #cfd8d2; } .cal i b.on { background: #2f9e5b; } .cal.zero i b { background: #e8b4ac; }
+.mtotal { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.mtotal b { color: var(--fg); }
+.act { display: inline-block; border-radius: 4px; padding: 1px 6px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.k-online { background: #d6e8fb; color: #154a85; } .k-preach { background: #d4f0de; color: #14532d; } .k-edu { background: #ece0fa; color: #4c2a84; }
+.k-worship { background: #fbecc5; color: #6b4a06; } .k-other { background: var(--soft); color: var(--muted); }
+.legend .act { margin-right: 4px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cal.good { background: #173d27; } :root:not([data-theme="light"]) .cal.zero { background: #4d1f1a; color: #f8b9b1; } :root:not([data-theme="light"]) .next { background: #1d3350; } :root:not([data-theme="light"]) .cal i b { background: #3a4a40; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) td.day.good { background: #173d27; } :root:not([data-theme="light"]) td.day.zero { background: #4d1f1a; color: #f8b9b1; } }
+.subj { margin: 6px 0 0; padding-left: 18px; font-size: .9rem; display: grid; gap: 2px; }
 .note { background: var(--behind); color: var(--behind-fg); padding: 8px 12px; border-radius: 6px; }
 @media (prefers-reduced-motion: no-preference) { .bars rect { transition: fill .15s; } }
 </style>
@@ -107,9 +167,9 @@ tr.inactive td, tr.inactive button.link { color: var(--muted); }
 </script>
 <script>
 const G = window.GroupGoals;
-const TABS = [['summary', 'Summary'], ['stats', 'Member stats'], ['overview', 'Goals'], ['members', 'Goal table'], ['person', 'Day by day'], ['subjects', 'Subjects'], ['education', 'EDU LMS and evaluations'], ['records', 'More records'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names']];
-// The tabs that change settings sit in their own smaller row.
-const SETTINGS = ['enter', 'people', 'goals', 'zoom'];
+const TABS = [['summary', 'Summary'], ['stats', 'Members'], ['activity', 'Activity'], ['studies', 'Studies'], ['subjects', 'Subjects'], ['contacts', 'My contacts'], ['records', 'Records'], ['overview', 'Goals'], ['members', 'Goal table'], ['person', 'Day by day'], ['education', 'EDU LMS and evaluations'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names']];
+// The first five are the main tabs; the rest sit in a "More" list to keep the bar short.
+const MAIN = ['summary', 'stats', 'activity', 'studies', 'subjects', 'contacts', 'records'];
 const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'summary', range: 'week', compare: 'same', unit: 'all', statusShown: 'all', showInactive: false, person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
 let db = null;
 let dirty = false;
@@ -649,172 +709,401 @@ function educationView() {
   const evals = (S.status.evaluations || []).filter((r) => rank(r.presenter) < 2);
   return h('section', { class: 'two' },
     h('div', { class: 'card', id: 'education' }, h('h2', null, 'EDU LMS status'),
-      edu.length ? table([['name', 'Member'], ['course', 'Course'], ['stage', 'Stage'], ['current', 'This month'], ['previous', 'Last month']], edu)
+      edu.length ? table([['name', 'Member'], ['current', 'This month'], ['previous', 'Last month'], ['course', 'Course'], ['stage', 'Stage']], edu.map((r) => ({ ...r, current: lmsWord(r.current), previous: lmsWord(r.previous) })))
         : h('p', { class: 'muted' }, 'Fills in after the next Friday 6 PM education report.')),
     h('div', { class: 'card', id: 'evaluations' }, h('h2', null, 'Sermon evaluations you gave'),
       h('p', { class: 'small muted' }, 'Only the ones on your own My Memo account. Other leaders\' evaluations aren\'t visible to you.'),
       evals.length ? table([['date', 'Date'], ['presenter', 'Presenter'], ['subject', 'Subject']], evals) : h('p', { class: 'muted' }, 'None yet.')));
 }
 
-// ---- Summary and member stats: the five numbers for a week or a month, against the range before ----
+// ---- Summary, Members and Contacts: the five numbers, made easy to read at a glance ----
 
-const METRICS = [
-  { id: 'online', name: 'Online Mission', unit: 'days', note: 'Days Online Mission is on a completed memo' },
-  { id: 'prayer', name: 'Prayer gatherings', unit: 'attended', note: 'Gatherings attended (5 minutes or more)' },
-  { id: 'preaching', name: 'Preaching', unit: 'people', note: 'Connected and unconnected' },
-  { id: 'studied', name: 'Contacts who studied', unit: 'contacts', note: 'Connected contacts' },
-  { id: 'evaluations', name: 'Evaluations', unit: 'given', note: 'Sermon evaluations on your My Memo record' },
-];
+const METRICS = G.METRICS;
 const addDay = (ymd, n) => G.addDays(ymd, n);
 const monthStart = (ymd) => `${ymd.slice(0, 8)}01`;
 const monthEnd = (ymd) => { const d = new Date(`${ymd.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0); return d.toISOString().slice(0, 10); };
-const prevMonthDay = (ymd) => { const d = new Date(`${ymd.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() - 1); const last = monthEnd(d.toISOString().slice(0, 10)); const want = `${last.slice(0, 8)}${ymd.slice(8)}`; return want > last ? last : want; };
+const monthShift = (ymd, n) => { const d = new Date(`${ymd.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+const sameDayIn = (first, ymd) => { const last = monthEnd(first); const want = `${first.slice(0, 8)}${ymd.slice(8)}`; return want > last ? last : want; };
+const monthName = (ymd, style = 'long') => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: style });
 const rangeLabel = ([a, b]) => (a === b ? shortDay(a) : a.slice(0, 7) === b.slice(0, 7) ? `${shortDay(a)} to ${+b.slice(8)}` : `${shortDay(a)} to ${shortDay(b)}`);
+const todayIs = () => S.status.today || S.today;
+const capDay = (d) => (d > todayIs() ? todayIs() : d);
 
-// The two ranges shown: the chosen one, and the one it is compared with.
+// The range on screen, the one it is compared with, and the six up to it for the small trend bars.
 function ranges(now) {
-  const today = S.status.today || S.today;
-  const cap = (d) => (d > today ? today : d);
   if (S.range === 'month') {
-    const anchor = cap(now.weekEnd);
-    const cur = [monthStart(anchor), anchor];
-    const prevStart = monthStart(prevMonthDay(anchor));
-    const prev = S.compare === 'full' ? [prevStart, monthEnd(prevStart)] : [prevStart, prevMonthDay(anchor)];
-    const label = new Date(`${anchor}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long' });
-    return { cur, prev, title: anchor < monthEnd(anchor) ? `${label} so far` : label, prevTitle: S.compare === 'full' ? 'all of last month' : 'the same days last month' };
+    const end = capDay(now.weekEnd);
+    const first = monthStart(end);
+    const full = end === monthEnd(end);
+    const prevFirst = monthShift(first, -1);
+    const whole = full || S.compare === 'full';
+    const prev = whole ? [prevFirst, monthEnd(prevFirst)] : [prevFirst, sameDayIn(prevFirst, end)];
+    const trend = [5, 4, 3, 2, 1, 0].map((k) => { const f = monthShift(first, -k); return k ? [f, monthEnd(f)] : [first, end]; });
+    return { cur: [first, end], prev, trend, full, title: full ? monthName(first) : `${monthName(first)} so far`, vs: whole ? monthName(prevFirst) : `the same days in ${monthName(prevFirst)}` };
   }
-  return { cur: [now.week, cap(now.weekEnd)], prev: [addDay(now.week, -7), addDay(now.week, -1)], title: now.complete ? 'Week' : 'This week so far', prevTitle: 'the week before' };
+  const trend = [5, 4, 3, 2, 1, 0].map((k) => [addDay(now.week, -7 * k), capDay(addDay(now.week, 6 - 7 * k))]);
+  return { cur: [now.week, capDay(now.weekEnd)], prev: [addDay(now.week, -7), addDay(now.week, -1)], trend, full: true, title: `Week of ${rangeLabel([now.week, now.weekEnd])}`, vs: 'last week' };
 }
 
-// One member's five numbers in a date range. `possible` is how many days could have counted.
-function statsFor(name, [from, to]) {
-  const days = G.linkedDaily(S.status, S.config).filter((d) => d.name === name && d.date >= from && d.date <= to);
-  const sum = (f) => days.reduce((n, d) => n + (d[f] || 0), 0);
-  const memoDays = days.filter((d) => d.acts !== null);
-  // Prayer counts only for people who have joined a gathering at least once, as on the Goals tab.
-  const joined = G.linkedDaily(S.status, S.config).some((d) => d.name === name && d.prayer === 'Attended');
-  const held = joined ? days.filter((d) => d.prayer !== null) : [];
-  return {
-    online: { value: memoDays.filter((d) => (d.acts || []).includes('Online Mission')).length, possible: memoDays.length, known: memoDays.length > 0 },
-    prayer: { value: held.filter((d) => d.prayer === 'Attended').length, possible: held.length, known: held.length > 0 },
-    preaching: { value: sum('connected') + sum('unconnected'), known: days.some((d) => d.connected !== null) },
-    studied: { value: sum('connected'), known: days.some((d) => d.connected !== null) },
-    evaluations: { value: (S.status.evaluations || []).filter((e) => e.presenter === name && e.date >= from && e.date <= to).length, known: true },
-  };
+let dailyCache = null;
+function everyDay() {
+  if (!dailyCache || dailyCache.status !== S.status || dailyCache.config !== S.config) dailyCache = { status: S.status, config: S.config, rows: G.linkedDaily(S.status, S.config) };
+  return dailyCache.rows;
 }
-const addUp = (list, id) => list.reduce((acc, s) => ({ value: acc.value + s[id].value, possible: acc.possible + (s[id].possible || 0), known: acc.known || s[id].known }), { value: 0, possible: 0, known: false });
+const statsFor = (name, [from, to]) => G.statsFor(S.status, S.config, name, from, to, everyDay());
+const groupStats = (names, r) => { const list = names.map((n) => statsFor(n, r)); return Object.fromEntries(METRICS.map((m) => [m.id, G.addUp(list, m.id)])); };
 
-function change(value, was) {
-  if (was === null || was === undefined) return null;
-  const diff = value - was;
-  return h('span', { class: `chg ${diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat'}` }, diff > 0 ? `▲ ${diff}` : diff < 0 ? `▼ ${-diff}` : '= same');
+function delta(a, b) {
+  if (!a.known || !b.known) return null;
+  const d = a.value - b.value;
+  return h('span', { class: `chg ${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}` }, d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : 'same');
 }
-const lmsWord = { 'Completed': 'met', 'Took part': 'behind', 'Did not take part': 'missed', 'Not yet': 'missed' };
-function lmsCell(name) {
-  const e = (S.status.education || []).find((r) => r.name === name);
-  if (!e) return h('span', { class: 'muted small' }, 'Not enrolled');
-  return h('span', null, h('span', { class: 'small' }, `${e.course}${e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''} `), e.current ? h('span', { class: `pill ${lmsWord[e.current] || ''}` }, e.current) : null);
+// Small bars for the last six ranges; the dark one is the range on screen.
+function spark(values) {
+  const max = Math.max(1, ...values.map((v) => v || 0));
+  return h('div', { class: 'spark', 'aria-hidden': 'true' }, values.map((v, i) => h('span', { class: i === values.length - 1 ? 'now' : '', style: `height:${Math.max(6, Math.round(((v || 0) / max) * 100))}%` })));
 }
+// Green when done, amber when part done, red when nothing, grey when there is no record.
+function tone(c) {
+  if (!c.known) return 'none';
+  if (c.possible) { const p = c.value / c.possible; return p >= 0.7 ? 'good' : p > 0 ? 'some' : 'zero'; }
+  return c.value > 0 ? 'good' : 'zero';
+}
+const cellText = (c) => (!c.known ? '–' : c.possible ? `${c.value}/${c.possible}` : String(c.value));
+const LMS_WORD = { 'Completed': 'Complete', 'Took part': 'In progress', 'Did not take part': 'Incomplete' };
+const lmsWord = (v) => (v ? LMS_WORD[v] || v : '–');
+const lmsTone = { 'Completed': 'good', 'Took part': 'some', 'Did not take part': 'zero' };
+const lmsOf = (name) => (S.status.education || []).find((r) => r.name === name);
+const openMember = (n) => { S.statsPerson = n; go('stats'); };
 
-function rangeBar() {
+function rangeBar(R) {
   return h('div', { class: 'row' },
     h('div', { class: 'seg', role: 'group', 'aria-label': 'Range' },
       [['week', 'Week'], ['month', 'Month']].map(([id, t]) => h('button', { 'aria-pressed': String((S.range || 'week') === id), onclick: () => { S.range = id; render(); } }, t))),
-    S.range === 'month' ? select({ 'aria-label': 'Compare with', onchange: (e) => { S.compare = e.target.value; render(); } }, [['same', 'Compare with the same days last month'], ['full', 'Compare with all of last month']], S.compare || 'same') : null);
+    S.range === 'month' && !R.full
+      ? select({ 'aria-label': 'Compare with', onchange: (e) => { S.compare = e.target.value; render(); } }, [['same', 'vs same days last month'], ['full', 'vs all of last month']], S.compare || 'same') : null);
 }
 
 function summaryView(now) {
   const R = ranges(now);
   const names = now.members.map((m) => m.name);
-  const cur = names.map((n) => statsFor(n, R.cur));
-  const prev = names.map((n) => statsFor(n, R.prev));
+  const cur = groupStats(names, R.cur);
+  const prev = groupStats(names, R.prev);
+  const trend = R.trend.map((r) => groupStats(names, r));
   const tiles = METRICS.map((m) => {
-    const a = addUp(cur, m.id);
-    const b = addUp(prev, m.id);
-    return h('div', { class: 'card tile' },
-      h('h3', null, m.name),
-      h('div', { class: 'big' }, a.known ? String(a.value) : '-'),
-      h('p', { class: 'small muted' }, a.possible ? `${pct(a.value, a.possible)}% of ${a.possible} possible (all members)` : m.note),
-      h('p', { class: 'small' }, b.known ? [change(a.value, b.value), ` vs ${b.value} ${R.prevTitle}`] : h('span', { class: 'muted' }, `No record for ${R.prevTitle}`)));
+    const a = cur[m.id];
+    return h('div', { class: `card tile t-${tone(a)}` },
+      h('div', { class: 'tile-name' }, m.name),
+      h('div', { class: 'tile-row' },
+        h('div', null, h('div', { class: 'big' }, a.known ? String(a.value) : '–'),
+          a.possible ? h('div', { class: 'small muted' }, `${pct(a.value, a.possible)}% of ${a.possible}`) : null),
+        spark(trend.map((t) => t[m.id].value))),
+      a.possible ? h('div', { class: 'meter', title: `${a.value} of ${a.possible}` }, h('span', { style: `width:${pct(a.value, a.possible)}%` })) : null,
+      h('div', { class: 'small' }, delta(a, prev[m.id]) || h('span', { class: 'muted' }, 'nothing to compare'), prev[m.id].known ? h('span', { class: 'muted' }, ` vs ${R.vs} (${prev[m.id].value})`) : null));
   });
-  // Who has nothing yet in this range, for the three numbers everyone is asked to do.
-  const zero = (id) => names.filter((n, i) => cur[i][id].known && cur[i][id].value === 0);
-  const follow = [['preaching', 'No preaching'], ['prayer', 'No prayer gathering'], ['online', 'No Online Mission']].map(([id, t]) => [t, zero(id)]).filter(([, l]) => l.length);
-  const lmsBehind = (S.status.education || []).filter((e) => names.includes(e.name) && e.current && e.current !== 'Completed');
+  const per = names.map((n) => statsFor(n, R.cur));
+  const nobody = [['preaching', 'No preaching'], ['prayer', 'No prayer'], ['online', 'No Online Mission']]
+    .map(([id, t]) => [t, names.filter((n, i) => per[i][id].known && per[i][id].value === 0)]).filter(([, l]) => l.length);
+  const lmsLeft = names.filter((n) => { const e = lmsOf(n); return e && e.current && e.current !== 'Completed'; });
+  if (lmsLeft.length) nobody.push(['EDU LMS not complete this month', lmsLeft]);
+  const chips = (list) => h('div', { class: 'chips' }, list.map((n) => h('button', { class: 'chip', onclick: () => openMember(n) }, n.split(' ')[0])));
   return h('section', { class: 'stack' },
-    h('div', { class: 'tools' }, h('h2', null, `${R.title}: ${rangeLabel(R.cur)}`), rangeBar()),
-    h('p', { class: 'small muted' }, `Compared with ${R.prevTitle} (${rangeLabel(R.prev)}). ${S.unit === 'all' ? 'Whole group' : unitName(S.unit)}, ${names.length} active members.`),
-    h('div', { class: 'grid' }, tiles),
-    h('div', { class: 'two' },
-      h('div', { class: 'card' }, h('h2', null, 'Needs a follow-up'),
-        follow.length || lmsBehind.length ? h('ul', { class: 'follow' },
-          follow.map(([t, list]) => h('li', null, h('b', null, `${t}: `), list.map((n, i) => [i ? ', ' : '', h('button', { class: 'link', onclick: () => { S.statsPerson = n; go('stats'); } }, n)]))),
-          lmsBehind.length ? h('li', null, h('b', null, 'EDU LMS not completed this month: '), lmsBehind.map((e) => e.name).join(', ')) : null)
-          : h('p', { class: 'muted' }, 'Everyone has something in each area.')),
-      h('div', { class: 'card' }, h('h2', null, 'Education goals'), (() => {
-        const g = ((S.status.records || {}).goals || [])[0];
-        const rate = (x) => (x ? `${x.thisMonth} (goal ${x.goal})` : '-');
-        return g ? h('div', { class: 'scroll' }, h('table', null, h('tbody', null,
-          h('tr', null, h('td', null, 'EDU LMS participation'), h('td', null, rate(g.participation))),
-          h('tr', null, h('td', null, 'Course completion'), h('td', null, rate(g.completion))))))
-          : h('p', { class: 'muted' }, 'Fills in after the next nightly update.');
-      })())),
-    h('div', { class: 'card' }, h('h2', null, 'Every member'),
-      h('div', { class: 'scroll' }, h('table', null,
-        h('thead', null, h('tr', null, h('th', { class: 'sticky' }, 'Member'), METRICS.map((m) => h('th', { class: 'n' }, m.name)), h('th', null, 'EDU LMS'))),
-        h('tbody', null, names.map((n, i) => h('tr', null,
-          h('td', { class: 'sticky' }, h('button', { class: 'link', onclick: () => { S.statsPerson = n; go('stats'); } }, n), statusTag(now.members[i])),
-          METRICS.map((m) => {
-            const c = cur[i][m.id];
-            const p = prev[i][m.id];
-            return h('td', { class: 'n' }, c.known ? [h('b', null, String(c.value)), c.possible ? h('span', { class: 'small muted' }, ` /${c.possible}`) : null, ' ', p.known ? change(c.value, p.value) : null] : h('span', { class: 'muted' }, '-'));
-          }),
-          h('td', null, lmsCell(n)))))))),
-    h('p', { class: 'small muted' }, 'Online Mission comes from completed Daily Activity Memos, which the helper reads for your unit only, from Oct 22. A dash means no record for that range. Evaluations count only the ones on your own My Memo account.'));
+    h('div', { class: 'tools' }, h('div', null, h('h2', null, R.title), h('p', { class: 'small muted' }, `Compared with ${R.vs}`)), rangeBar(R)),
+    h('div', { class: 'tiles' }, tiles),
+    nobody.length ? h('div', { class: 'card' }, h('h2', null, 'Follow up'),
+      h('div', { class: 'follow-grid' }, nobody.map(([t, l]) => h('div', null, h('div', { class: 'small muted' }, `${t} (${l.length})`), chips(l))))) : null,
+    h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Members'),
+      h('div', { class: 'legend small' }, h('span', { class: 'sw good' }), 'done', h('span', { class: 'sw some' }), 'part', h('span', { class: 'sw zero' }), 'none', h('span', { class: 'sw none' }), 'no record')),
+      h('div', { class: 'scroll' }, h('table', { class: 'heat' },
+        h('thead', null, h('tr', null, h('th', { class: 'sticky' }, ''), h('th', null, 'EDU LMS'), METRICS.map((m) => h('th', null, m.name)))),
+        h('tbody', null, names.map((n, i) => {
+          const e = lmsOf(n);
+          return h('tr', null,
+            h('th', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openMember(n) }, n)),
+            h('td', { class: `hc ${e && e.current ? lmsTone[e.current] || 'none' : 'none'}` }, e ? lmsWord(e.current) : 'Not enrolled'),
+            METRICS.map((m) => h('td', { class: `hc ${tone(per[i][m.id])}` }, cellText(per[i][m.id]))));
+        }))))),
+    h('details', { class: 'small muted about' }, h('summary', null, 'How these are counted'),
+      h('ul', null,
+        h('li', null, 'Online Mission: days with Online Mission on a completed Daily Activity Memo. The helper sees memos for your unit only, from Oct 22.'),
+        h('li', null, 'Prayer: Zoom gatherings attended for 5 minutes or more, for people who have joined at least once.'),
+        h('li', null, 'Preaching: connected and unconnected people from Our Group Activity. Contacts who studied: the connected ones.'),
+        h('li', null, 'Evaluations: sermon evaluations on your own My Memo account.'),
+        h('li', null, 'Small bars show the last six weeks or months; the dark one is the range on screen.'))));
 }
 
-function statsView(now) {
+function memberView(now) {
   const names = now.members.map((m) => m.name);
   if (!names.length) return h('p', { class: 'muted' }, 'No active members.');
-  if (S.statsPerson && !names.includes(S.statsPerson)) S.statsPerson = null;
-  const today = S.status.today || S.today;
-  const cap = (d) => (d > today ? today : d);
-  const wk = [now.week, cap(now.weekEnd)];
-  const lastWk = [addDay(now.week, -7), addDay(now.week, -1)];
-  const anchor = cap(now.weekEnd);
-  const mo = [monthStart(anchor), anchor];
-  const lastMo = [monthStart(prevMonthDay(anchor)), prevMonthDay(anchor)];
-  const moName = new Date(`${anchor}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' });
-  const moDone = anchor === monthEnd(anchor);
-  const cols = [[now.complete ? 'Week' : 'Week so far', wk], ['Week before', lastWk], [moDone ? moName : `${moName} so far`, mo], [moDone ? 'Month before' : 'Same days last month', lastMo]];
-  const card = (name, m) => {
-    const st = cols.map(([, r]) => statsFor(name, r));
-    const subj = (S.status.subjects || []).find((s) => s.name === name && s.enrolled);
-    const heardN = (rows) => rows.filter((s) => s.listenedAfter || s.listenedBefore).length;
-    const e = (S.status.education || []).find((r) => r.name === name);
-    const att = ((S.status.records || {}).attendance || [])[0];
-    const here = att && (att.members || []).find((x) => x.name === name);
-    return h('div', { class: 'card', id: `p-${name.replace(/\W/g, '')}` },
-      h('div', { class: 'tools' }, h('h2', null, name, statusTag(m)), h('button', { class: 'link', onclick: () => openPerson(name) }, 'Day by day')),
-      h('p', { class: 'small muted' }, [m.unit ? unitName(m.unit) : '', here ? `${longDay(att.date)} service: ${here.onsite ? 'on site' : here.online ? 'online' : 'not marked'}` : ''].filter(Boolean).join(' · ')),
-      h('div', { class: 'scroll' }, h('table', null,
-        h('thead', null, h('tr', null, h('th', null, ''), cols.map(([t, r]) => h('th', { class: 'n', title: rangeLabel(r) }, t)))),
-        h('tbody', null, METRICS.map((mt) => h('tr', null, h('td', null, mt.name), st.map((s, i) => {
-          const c = s[mt.id];
-          const before = i === 0 ? st[1][mt.id] : i === 2 ? st[3][mt.id] : null;
-          return h('td', { class: 'n' }, c.known ? [i % 2 === 0 ? h('b', null, String(c.value)) : String(c.value), c.possible ? h('span', { class: 'small muted' }, ` /${c.possible}`) : null, before && before.known ? [' ', change(c.value, before.value)] : null] : h('span', { class: 'muted' }, '-'));
-        })))))),
-      h('div', { class: 'row small' },
-        h('span', null, h('b', null, 'EDU LMS: '), e ? [`${e.course}${e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''}. This month `, h('span', { class: `pill ${lmsWord[e.current] || ''}` }, e.current || '-'), ', last month ', h('span', { class: `pill ${lmsWord[e.previous] || ''}` }, e.previous || '-')] : 'not enrolled'),
-        subj ? h('span', null, h('b', null, 'Subjects: '), `E·A listened ${heardN(subj.ea)}/${subj.ea.length}, P·A listened ${heardN(subj.pa)}/${subj.pa.length} `,
-          h('button', { class: 'link', onclick: () => { S.subjectPerson = name; S.subjectFilter = 'listen'; go('subjects'); } }, 'what is left')) : null));
-  };
-  const pick = select({ 'aria-label': 'Member', onchange: (e) => { S.statsPerson = e.target.value || null; render(); } }, [['', 'Everyone'], ...names.map((n) => [n, n])], S.statsPerson || '');
-  const list = now.members.filter((m) => !S.statsPerson || m.name === S.statsPerson);
+  if (!names.includes(S.statsPerson)) S.statsPerson = names[0];
+  const name = S.statsPerson;
+  const m = now.members.find((x) => x.name === name);
+  const R = ranges(now);
+  const cur = statsFor(name, R.cur);
+  const prev = statsFor(name, R.prev);
+  const trend = R.trend.map((r) => statsFor(name, r));
+  const e = lmsOf(name);
+  const subj = (S.status.subjects || []).find((s) => s.name === name && s.enrolled);
+  const heardN = (rows) => rows.filter((s) => s.listenedAfter || s.listenedBefore).length;
+  const evalN = (rows) => rows.filter((s) => s.canEvaluate && s.evaluated).length;
+  const bar = (label, done, total, key) => h('button', { class: 'progress', title: 'Show what is left', onclick: () => { S.subjectPerson = name; S.subjectFilter = key; go('subjects'); } },
+    h('span', { class: 'small' }, `${label} `, h('b', null, `${done} of ${total}`)), h('span', { class: 'meter' }, h('span', { style: `width:${pct(done, total)}%` })));
+  const mine = /lovelace/i.test(name) && ((S.status.records || {}).contacts || []).length;
   return h('section', { class: 'stack' },
-    h('div', { class: 'tools' }, h('h2', null, 'Member stats'), pick),
-    h('p', { class: 'small muted' }, `Week of ${rangeLabel(wk)} against the week before, and ${rangeLabel(mo)} against ${rangeLabel(lastMo)}. Change the week in the bar above.`),
-    h('div', { class: 'two' }, list.map((m) => card(m.name, m))));
+    h('div', { class: 'chips people-pick' }, names.map((n) => h('button', { class: 'chip', 'aria-pressed': String(n === name), onclick: () => { S.statsPerson = n; render(); } }, n.split(' ')[0]))),
+    h('div', { class: 'tools' }, h('div', null, h('h2', null, name, statusTag(m)), h('p', { class: 'small muted' }, `${R.title}, compared with ${R.vs}${m.unit ? ` · ${unitName(m.unit)}` : ''}`)), rangeBar(R)),
+    h('div', { class: 'tiles' }, METRICS.map((mt) => {
+      const a = cur[mt.id];
+      return h('div', { class: `card tile t-${tone(a)}` }, h('div', { class: 'tile-name' }, mt.name),
+        h('div', { class: 'tile-row' }, h('div', { class: 'big' }, cellText(a)), spark(trend.map((t) => t[mt.id].value))),
+        h('div', { class: 'small' }, delta(a, prev[mt.id]) || h('span', { class: 'muted' }, a.known ? '' : 'no record'), prev[mt.id].known ? h('span', { class: 'muted' }, ` vs ${cellText(prev[mt.id])}`) : null));
+    })),
+    recordedDays(name, now.week) ? h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Activity this week'), h('span', { class: 'small muted' }, `${enteredDays(name, now.week)} of ${recordedDays(name, now.week)} days entered`, monthLine(name, now.week))),
+      h('div', { class: 'scroll' }, h('table', { class: 'week-grid' }, h('thead', null, h('tr', null, weekDays(now.week).map((d) => h('th', null, new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }))))),
+        h('tbody', null, h('tr', null, weekDays(now.week).map((d) => dayCell(name, d))))))) : null,
+    recordedDays(name, now.week) ? h('div', { class: 'two' },
+      h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Memo calendar'), monthLine(name, now.week)),
+        h('div', { class: 'streaks' }, h('div', null, h('div', { class: 'big' }, String(streakOf(name).now)), h('div', { class: 'small muted' }, 'days in a row now')),
+          h('div', null, h('div', { class: 'big' }, String(streakOf(name).best)), h('div', { class: 'small muted' }, 'best run'))),
+        monthCalendar(name, now.week)),
+      h('div', { class: 'card stack' }, h('h2', null, 'Studies this week'), memberStudies(name, now))) : null,
+    h('div', { class: 'two' },
+      h('div', { class: 'card' }, h('h2', null, 'EDU LMS'),
+        e ? h('div', { class: 'stack' }, h('p', null, h('b', null, e.course), e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''),
+          h('div', { class: 'row' }, h('span', { class: `pill hc ${lmsTone[e.current] || 'none'}` }, `This month: ${lmsWord(e.current)}`), h('span', { class: `pill hc ${lmsTone[e.previous] || 'none'}` }, `Last month: ${lmsWord(e.previous)}`)))
+          : h('p', { class: 'muted' }, 'Not enrolled.')),
+      h('div', { class: 'card' }, h('h2', null, 'Subjects'),
+        subj ? h('div', { class: 'stack' }, bar('E·A listened', heardN(subj.ea), subj.ea.length, 'listen'), bar('E·A evaluated', evalN(subj.ea), subj.ea.filter((s) => s.canEvaluate).length, 'eval'),
+          bar('P·A listened', heardN(subj.pa), subj.pa.length, 'listen'), bar('P·A evaluated', evalN(subj.pa), subj.pa.filter((s) => s.canEvaluate).length, 'eval'))
+          : h('p', { class: 'muted' }, 'No subject details in My Memo.'))),
+    h('div', { class: 'row' }, h('button', { onclick: () => { S.person = name; go('person'); } }, 'Day by day'), mine ? h('button', { onclick: () => go('contacts') }, 'My contacts and their subjects') : null));
+}
+
+// ---- Activity: was each day's memo entered, and its up to 3 activities ----
+
+const ACT_SHORT = { 'Online Mission': 'Online', 'Street Preaching': 'Street', 'Door-to-Door Preaching': 'Door', 'Work Mission': 'Work', 'Family Mission': 'Family',
+  'Campus Mission': 'Campus', 'Acquaintance Preaching': 'Acquaint.', 'Weekly Worship': 'Worship', 'Education for Title/Position Holders': 'Edu (title)',
+  'Education for Evangelists': 'Edu (evang.)', 'Education for New Members': 'Edu (new)', 'Other Education': 'Edu (other)' };
+const actShort = (a) => ACT_SHORT[a] || (a.length > 12 ? `${a.slice(0, 11)}.` : a);
+const actKind = (a) => (/Online/.test(a) ? 'k-online' : /Preach|Mission/.test(a) ? 'k-preach' : /Educ/.test(a) ? 'k-edu' : /Worship/.test(a) ? 'k-worship' : 'k-other');
+const weekDays = (week) => [0, 1, 2, 3, 4, 5, 6].map((i) => addDay(week, i));
+const dayRow = (name, date) => everyDay().find((d) => d.name === name && d.date === date);
+
+// One day's cell: always three slots. Filled slots show the day's activities; empty slots stay
+// outlined (red when the memo was not entered, grey when there is no record or the day is still to come).
+const slots = (acts) => h('div', { class: 'acts' }, [0, 1, 2].map((i) => (acts[i]
+  ? h('span', { class: `slot act ${actKind(acts[i])}` }, actShort(acts[i])) : h('span', { class: 'slot' }, ''))));
+function dayCell(name, date) {
+  if (date > todayIs()) return h('td', { class: 'day later', title: 'Still to come' }, slots([]));
+  const d = dayRow(name, date);
+  if (!d || d.memo === null || d.memo === undefined) return h('td', { class: 'day none', title: 'No record' }, slots([]));
+  if (d.memo !== 'Completed') return date === todayIs() ? h('td', { class: 'day later', title: 'Not in yet today' }, slots([])) : h('td', { class: 'day zero', title: 'Memo not entered' }, slots([]));
+  const acts = (d.acts || []).slice(0, 3);
+  return h('td', { class: 'day good', title: acts.join(', ') || 'Entered' }, slots(acts));
+}
+const enteredDays = (name, week) => weekDays(week).filter((date) => { const d = dayRow(name, date); return d && d.memo === 'Completed'; }).length;
+// Days that count: past days on record, and today once it is entered (today is not missed yet).
+const counts = (d) => d && d.memo != null && (d.date < todayIs() || d.memo === 'Completed');
+const recordedDays = (name, week) => weekDays(week).filter((date) => date <= todayIs() && counts(dayRow(name, date))).length;
+// The month total beside a name: days entered of days on record, and activities, for the month the week ends in.
+function monthTotal(name, week) {
+  const end = addDay(week, 6) > todayIs() ? todayIs() : addDay(week, 6);
+  const month = end.slice(0, 7);
+  const rows = everyDay().filter((d) => d.name === name && d.date.startsWith(month) && d.date <= todayIs() && counts(d));
+  const done = rows.filter((d) => d.memo === 'Completed');
+  const acts = done.reduce((n, d) => n + Math.min(3, (d.acts || []).length), 0);
+  const label = new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' });
+  return { label, rec: rows.length, got: done.length, acts };
+}
+const monthLine = (name, week) => { const t = monthTotal(name, week); return t.rec
+  ? h('span', { class: 'mtotal' }, `${t.label}: `, h('b', null, `${t.got}/${t.rec}`), ` days, ${t.acts} activit${t.acts === 1 ? 'y' : 'ies'}`, streakOf(name).now > 1 ? h('span', { class: 'streak' }, ` · ${streakOf(name).now} in a row`) : null) : null; };
+
+function activityView(now) {
+  const names = now.members.map((m) => m.name);
+  const days = weekDays(now.week);
+  const withRecord = names.filter((n) => recordedDays(n, now.week));
+  const allIn = withRecord.filter((n) => enteredDays(n, now.week) === recordedDays(n, now.week));
+  return h('section', { class: 'stack' },
+    h('div', null, h('h2', null, `Activity, week of ${rangeLabel([now.week, now.weekEnd])}`),
+      h('p', { class: 'small muted' }, withRecord.length ? `${allIn.length} of ${withRecord.length} members entered every day so far. Each day can hold up to 3 activities.` : 'No activity record for this week.')),
+    h('div', { class: 'card' }, h('div', { class: 'scroll' }, h('table', { class: 'week-grid' },
+      h('thead', null, h('tr', null, h('th', { class: 'sticky' }, ''), days.map((d) => h('th', null, new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }), h('br'), h('span', { class: 'small muted' }, shortDay(d)))), h('th', null, 'Entered'))),
+      h('tbody', null, names.map((n) => {
+        const rec = recordedDays(n, now.week);
+        const got = enteredDays(n, now.week);
+        return h('tr', null, h('th', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openMember(n) }, n), monthLine(n, now.week)),
+          days.map((d) => dayCell(n, d)),
+          h('td', { class: `hc ${!rec ? 'none' : got === rec ? 'good' : got ? 'some' : 'zero'}` }, rec ? `${got}/${rec}` : '–'));
+      }))))),
+    h('div', { class: 'legend small' }, h('span', { class: 'act k-online' }, 'Online Mission'), h('span', { class: 'act k-preach' }, 'Preaching'), h('span', { class: 'act k-edu' }, 'Education'),
+      h('span', { class: 'act k-worship' }, 'Worship'), h('span', { class: 'act k-other' }, 'Other'), h('span', { class: 'sw zero' }), 'not entered', h('span', { class: 'sw none' }), 'no record'),
+    h('p', { class: 'small muted' }, 'Beside each name: the month so far, days entered of days on record, and how many activities were entered.'),
+    h('p', { class: 'small muted' }, 'From the Church Activity Record, read every night for the last 7 days. The helper sees your unit only, from Oct 22.'));
+}
+
+// ---- My contacts: a board by stage, with the last study and the next subject ----
+
+const dec = (t) => { const x = document.createElement('textarea'); x.innerHTML = String(t || ''); return x.value; };
+const codeOf = (t) => { const m = /^(?:\([^)]*\)\s*)?(\d+)-(\d+)\b/.exec(t); return m ? [+m[1], +m[2]] : null; };
+const byCode = (a, b) => { const x = codeOf(a) || [99, 99]; const y = codeOf(b) || [99, 99]; return x[0] - y[0] || x[1] - y[1] || a.localeCompare(b); };
+const daysSince = (ymd) => (ymd ? Math.round((Date.parse(todayIs()) - Date.parse(ymd)) / 86400000) : null);
+const STALE_DAYS = 14;
+const QUIET_DAYS = 60; // longer than this: shown as quiet, not as a follow-up
+
+// Every subject you have taught, per kind of study, in order: the list "next subject" picks from.
+function subjectCatalogue(list) {
+  const cat = new Map();
+  for (const c of list) for (const x of c.sessions) for (const t of x.subjects) {
+    if (!cat.has(x.kind)) cat.set(x.kind, new Set());
+    cat.get(x.kind).add(dec(t));
+  }
+  return new Map([...cat].map(([k, v]) => [k, [...v].sort(byCode)]));
+}
+function contactInfo(c, cat) {
+  const sessions = c.sessions.map((x) => ({ ...x, subjects: x.subjects.map(dec) }));
+  const last = sessions.map((x) => x.date).filter(Boolean).sort().pop() || '';
+  const kinds = new Map();
+  for (const x of sessions) { if (!kinds.has(x.kind)) kinds.set(x.kind, new Set()); x.subjects.forEach((t) => kinds.get(x.kind).add(t)); }
+  const latestKind = (sessions.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0] || {}).kind;
+  // Next: carry on after the furthest subject studied in that series; else the first one not studied.
+  const nextIn = (kind, done) => {
+    const all = cat.get(kind) || [];
+    const far = Math.max(-1, ...[...done].map((t) => all.indexOf(t)));
+    return all.slice(far + 1).find((t) => !done.has(t)) || all.find((t) => !done.has(t)) || null;
+  };
+  const next = [...kinds].map(([kind, done]) => ({ kind, done: [...done].sort(byCode), next: nextIn(kind, done) }))
+    .sort((a, b) => (b.kind === latestKind) - (a.kind === latestKind) || b.done.length - a.done.length);
+  const count = new Set(sessions.flatMap((x) => x.subjects)).size;
+  return { ...c, last, kinds: next, count, idle: daysSince(last || c.date) };
+}
+const STAGES = [['Connected', 'some'], ['Attending', 'good'], ['Baptized', 'good'], ['Not connected', 'zero']];
+
+function contactsView() {
+  const raw = (S.status.records || {}).contacts || [];
+  if (!raw.length) return h('div', { class: 'card' }, h('h2', null, 'My contacts'), h('p', { class: 'muted' }, 'Fills in after the next nightly update.'));
+  const cat = subjectCatalogue(raw);
+  const list = raw.map((c) => contactInfo(c, cat)).sort((a, b) => (b.last || b.date).localeCompare(a.last || a.date));
+  const need = (c) => c.status !== 'Baptized' && c.idle != null && c.idle >= STALE_DAYS && c.idle <= QUIET_DAYS;
+  const quiet = (c) => c.status !== 'Baptized' && c.idle != null && c.idle > QUIET_DAYS;
+  const stale = list.filter(need);
+  const open = (c) => { S.contactOpen = c.listener + c.date; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const card = (c) => {
+    const flag = need(c);
+    const first = c.kinds[0];
+    return h('button', { class: `card cboard${flag ? ' stale' : quiet(c) ? ' quiet' : ''}`, onclick: () => open(c) },
+      h('span', { class: 'cname' }, c.listener),
+      h('span', { class: 'small muted' }, `${c.count} subject${c.count === 1 ? '' : 's'}${c.last ? ` · last ${shortDay(c.last)}` : ''}`),
+      flag ? h('span', { class: 'pill hc zero' }, `No study in ${Math.floor(c.idle / 7)} weeks`) : quiet(c) ? h('span', { class: 'small muted' }, 'Quiet for over 2 months') : null,
+      first && first.next ? h('span', { class: 'small' }, h('b', null, 'Next: '), first.next) : null);
+  };
+  const sel = list.find((c) => c.listener + c.date === S.contactOpen);
+  return h('section', { class: 'stack' },
+    h('div', null, h('h2', null, 'My contacts'),
+      h('p', { class: 'small muted' }, `${list.length} contacts by stage. ${stale.length ? `${stale.length} need a follow-up: no study in 2 weeks to 2 months (red).` : 'No one needs a follow-up right now.'} Contacts quiet for over 2 months are greyed. Tap a contact for their subjects and what to teach next.`)),
+    sel ? contactDetail(sel) : null,
+    h('div', { class: 'board' }, STAGES.map(([stage, tone]) => {
+      const rank = (c) => (need(c) ? 0 : quiet(c) ? 2 : 1);
+      const here = list.filter((c) => (c.status || 'Connected') === stage).sort((a, b) => rank(a) - rank(b) || (b.last || b.date).localeCompare(a.last || a.date));
+      if (!here.length) return null;
+      return h('div', { class: 'col' }, h('h3', null, h('span', { class: `sw ${tone}` }), `${stage} (${here.length})`), here.map(card));
+    })));
+}
+
+function contactDetail(c) {
+  return h('div', { class: 'card stack' },
+    h('div', { class: 'tools' }, h('div', null, h('h2', null, c.listener), h('p', { class: 'small muted' }, `${c.status || 'Connected'} · first met ${shortDay(c.date)}${c.last ? ` · last study ${shortDay(c.last)}` : ''}`)),
+      h('button', { onclick: () => { S.contactOpen = null; render(); } }, 'Close')),
+    c.kinds.length ? h('div', { class: 'two' }, c.kinds.map((k) => h('div', null,
+      h('h3', null, k.kind), k.next ? h('p', { class: 'next' }, h('b', null, 'Next to teach: '), k.next) : h('p', { class: 'small muted' }, 'Every subject you have taught in this series is done.'),
+      h('ul', { class: 'subj' }, k.done.map((t) => h('li', null, t)))))) : h('p', { class: 'muted small' }, 'No subjects recorded.'),
+    h('p', { class: 'small muted' }, '"Next to teach" carries on after the furthest subject this contact has studied in that series, using the order of the subjects you have taught any contact.'));
+}
+
+// ---- Studies: Bible studies under preaching, and members educated, from each memo ----
+
+const studyRows = (from, to) => everyDay().filter((d) => d.date >= from && d.date <= to);
+function studiesIn(from, to, who) {
+  const studies = []; const edu = [];
+  for (const d of studyRows(from, to)) {
+    if (who && d.name !== who && !(d.educated || []).some((x) => x.name === who)) continue;
+    if (!who || d.name === who) for (const x of d.studies || []) studies.push({ date: d.date, by: d.name, contact: x.contact, kind: x.kind, subjects: x.subjects });
+    for (const x of d.educated || []) if (!who || d.name === who || x.name === who) edu.push({ date: d.date, by: d.name, name: x.name, subjects: x.subjects });
+  }
+  const order = (a, b) => b.date.localeCompare(a.date) || a.by.localeCompare(b.by);
+  return { studies: studies.sort(order), edu: edu.sort(order) };
+}
+const subjChips = (list) => h('div', { class: 'chips' }, (list || []).map((t) => h('span', { class: 'pill' }, dec(t))));
+function studyTables({ studies, edu }, showBy) {
+  return [
+    h('div', { class: 'card' }, h('h2', null, `Bible studies (${studies.length})`),
+      studies.length ? h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Day'), showBy ? h('th', null, 'Taught by') : null, h('th', null, 'Contact'), h('th', null, 'Subjects'))),
+        h('tbody', null, studies.map((x) => h('tr', null, h('td', { class: 'nowrap' }, shortDay(x.date)), showBy ? h('td', null, h('button', { class: 'link', onclick: () => openMember(x.by) }, x.by)) : null,
+          h('td', null, h('b', null, x.contact), x.kind ? h('span', { class: 'mtotal' }, x.kind) : null), h('td', null, subjChips(x.subjects)))))))
+        : h('p', { class: 'muted' }, 'No Bible studies in these memos.')),
+    h('div', { class: 'card' }, h('h2', null, `Members educated (${edu.length})`),
+      edu.length ? h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Day'), h('th', null, 'Educated by'), h('th', null, 'Member'), h('th', null, 'Subjects'))),
+        h('tbody', null, edu.map((x) => h('tr', null, h('td', { class: 'nowrap' }, shortDay(x.date)), h('td', null, h('button', { class: 'link', onclick: () => openMember(x.by) }, x.by)),
+          h('td', null, h('b', null, x.name)), h('td', null, subjChips(x.subjects)))))))
+        : h('p', { class: 'muted' }, 'No member education in these memos.')),
+  ];
+}
+function studiesView(now) {
+  const month = (capDay(now.weekEnd)).slice(0, 7);
+  let last = `${month}-28`; while (addDay(last, 1).slice(0, 7) === month) last = addDay(last, 1);
+  const span = S.studySpan === 'month' ? [`${month}-01`, capDay(last)] : [now.week, capDay(now.weekEnd)];
+  const data = studiesIn(span[0], span[1]);
+  const teachers = new Set(data.studies.map((x) => x.by));
+  const contacts = new Set(data.studies.map((x) => x.contact));
+  return h('section', { class: 'stack' },
+    h('div', { class: 'tools' }, h('div', null, h('h2', null, `Studies, ${S.studySpan === 'month' ? new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }) : `week of ${rangeLabel([now.week, now.weekEnd])}`}`),
+      h('p', { class: 'small muted' }, `${data.studies.length} Bible stud${data.studies.length === 1 ? 'y' : 'ies'} with ${contacts.size} contact${contacts.size === 1 ? '' : 's'} by ${teachers.size} member${teachers.size === 1 ? '' : 's'}; ${data.edu.length} member education${data.edu.length === 1 ? '' : 's'}.`)),
+      h('div', { class: 'seg' }, [['week', 'Week'], ['month', 'Month']].map(([k, l]) => h('button', { 'aria-pressed': String((S.studySpan || 'week') === k), onclick: () => { S.studySpan = k; render(); } }, l)))),
+    ...studyTables(data, true),
+    h('p', { class: 'small muted' }, 'From each completed memo on the Church Activity Record (preaching Bible studies and "education of existing members"), read every night for the last 7 days. Your unit only, from Oct 30.'));
+}
+
+function memberStudies(name, now) {
+  const { studies, edu } = studiesIn(now.week, capDay(now.weekEnd), name);
+  const gave = edu.filter((x) => x.by === name); const got = edu.filter((x) => x.name === name);
+  const line = (head, body) => h('div', null, h('p', { class: 'small' }, h('b', null, head)), body);
+  if (!studies.length && !edu.length) return h('p', { class: 'muted' }, 'No Bible studies or member education in this week\'s memos.');
+  return h('div', { class: 'stack' },
+    studies.length ? line(`Bible studies (${studies.length})`, h('ul', { class: 'subj' }, studies.map((x) => h('li', null, `${shortDay(x.date)}: `, h('b', null, x.contact), ` · ${x.subjects.map(dec).join(', ')}`)))) : null,
+    gave.length ? line(`Educated members (${gave.length})`, h('ul', { class: 'subj' }, gave.map((x) => h('li', null, `${shortDay(x.date)}: `, h('b', null, x.name), ` · ${x.subjects.map(dec).join(', ')}`)))) : null,
+    got.length ? line(`Was educated (${got.length})`, h('ul', { class: 'subj' }, got.map((x) => h('li', null, `${shortDay(x.date)}: by `, h('b', null, x.by), ` · ${x.subjects.map(dec).join(', ')}`)))) : null);
+}
+
+// ---- Streaks and the month calendar ----
+
+function streakOf(name) {
+  let day = todayIs(); let n = 0;
+  const row = (date) => dayRow(name, date);
+  if (!(row(day) || {}).memo || row(day).memo !== 'Completed') day = addDay(day, -1); // today may not be in yet
+  for (;;) { const d = row(day); if (!d || d.memo !== 'Completed') break; n++; day = addDay(day, -1); }
+  let best = 0; let run = 0;
+  for (const d of everyDay().filter((x) => x.name === name && x.memo != null).sort((a, b) => a.date.localeCompare(b.date))) {
+    run = d.memo === 'Completed' ? run + 1 : 0; best = Math.max(best, run);
+  }
+  return { now: n, best };
+}
+function monthCalendar(name, week) {
+  const end = addDay(week, 6) > todayIs() ? todayIs() : addDay(week, 6);
+  const month = end.slice(0, 7);
+  const first = `${month}-01`;
+  const pad = new Date(`${first}T12:00:00Z`).getUTCDay();
+  const days = []; for (let d = first; d.slice(0, 7) === month; d = addDay(d, 1)) days.push(d);
+  const cell = (date) => {
+    if (date > todayIs()) return h('div', { class: 'cal later' }, h('span', null, +date.slice(8)));
+    const d = dayRow(name, date);
+    const st = !d || d.memo == null ? 'none' : d.memo === 'Completed' ? 'good' : date === todayIs() ? 'later' : 'zero';
+    const n = st === 'good' ? Math.min(3, (d.acts || []).length) : 0;
+    return h('div', { class: `cal ${st}`, title: st === 'good' ? (d.acts || []).join(', ') || 'Entered' : st === 'zero' ? 'Not entered' : 'No record' },
+      h('span', null, +date.slice(8)), h('i', null, [0, 1, 2].map((i) => h('b', { class: i < n ? 'on' : '' }))));
+  };
+  return h('div', { class: 'calendar' }, ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x) => h('div', { class: 'cal-h' }, x)),
+    Array.from({ length: pad }, () => h('div', null)), days.map(cell));
 }
 
 // ---- Subjects: who has listened to and been evaluated on what ----
@@ -943,14 +1232,15 @@ function render() {
   if (!all.length) { app.replaceChildren(h('h1', null, 'Young Adult Group Status'), h('p', { class: 'muted' }, 'No records yet. The first ones arrive with the next nightly update.')); return; }
   const weeks = all.map((r) => r.week);
   if (!weeks.includes(S.week)) {
-    const done = all.filter((r) => r.complete);
-    S.week = (done.length ? done[done.length - 1] : all[all.length - 1]).week;
+    // Open on the current week (the one holding today), else the latest week on record.
+    const cur = all.find((r) => r.week <= todayIs() && todayIs() <= r.weekEnd);
+    S.week = (cur || all[all.length - 1]).week;
   }
   const at = weeks.indexOf(S.week);
   const now = all[at];
   const stale = S.status.today && S.today && (Date.parse(S.today) - Date.parse(S.status.today)) / 86400000 >= 2;
   const views = {
-    summary: () => summaryView(now), stats: () => statsView(now), overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
+    summary: () => summaryView(now), stats: () => memberView(now), contacts: () => contactsView(), activity: () => activityView(now), studies: () => studiesView(now), overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
     enter: () => enterView(now), people: () => peopleView(), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(), subjects: () => subjectsView(), records: () => recordsView(),
   };
   const zoomOpen = new Set((S.status.zoom || []).map((z) => z.name).filter((n) => !(S.config.aliases || {})[n] && !(S.config.zoomIgnored || []).includes(n))).size;
@@ -966,11 +1256,12 @@ function render() {
           select({ id: 'week-pick', 'aria-label': 'Week', onchange: (e) => { S.week = e.target.value; render(); } },
             all.slice().reverse().map((r) => [r.week, `${shortDay(r.week)} to ${shortDay(r.weekEnd)}${r.complete ? '' : ' (so far)'}`]), S.week),
           h('button', { disabled: at === weeks.length - 1, 'aria-label': 'Week after', onclick: () => { S.week = weeks[at + 1]; render(); } }, '›')),
-        S.config.units.length && ['summary', 'stats', 'overview', 'members', 'person', 'enter'].includes(S.tab)
+        S.config.units.length && ['summary', 'stats', 'activity', 'overview', 'members', 'enter'].includes(S.tab)
           ? select({ id: 'unit-pick', 'aria-label': 'Unit', onchange: (e) => { S.unit = e.target.value; render(); } }, [['all', 'Whole group'], ...S.config.units.map((u) => [u.id, u.name])], S.unit)
           : null),
-      h('div', { class: 'tabs' }, TABS.filter(([id]) => !SETTINGS.includes(id)).map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, id === 'zoom' && zoomOpen ? `${label} (${zoomOpen})` : label))),
-      h('div', { class: 'tabs settings' }, h('span', { class: 'small muted' }, 'Settings:'), TABS.filter(([id]) => SETTINGS.includes(id)).map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, id === 'zoom' && zoomOpen ? `${label} (${zoomOpen})` : label)))),
+      h('div', { class: 'tabs' }, TABS.filter(([id]) => MAIN.includes(id)).map(([id, label]) => h('button', { 'aria-current': S.tab === id ? 'page' : null, onclick: () => go(id) }, label)),
+        select({ class: `more${MAIN.includes(S.tab) ? '' : ' on'}`, 'aria-label': 'More', onchange: (e) => { if (e.target.value) go(e.target.value); } },
+          [['', 'More…'], ...TABS.filter(([id]) => !MAIN.includes(id)).map(([id, label]) => [id, id === 'zoom' && zoomOpen ? `${label} (${zoomOpen})` : label])], MAIN.includes(S.tab) ? '' : S.tab))),
     views[S.tab](),
   ].flat(Infinity).filter(Boolean));
   for (const fn of after) fn();
