@@ -288,8 +288,53 @@
       completed: tr.getAttribute('reportYn') === 'Y',
       activities: $$('.activityDiv', tr).map((d) => ({ cd: +d.getAttribute('cd') || null, name: text(d) }))
         .filter((a) => !blank(a.name)),
+      lsn: tr.id,
     })).filter((m) => m.name);
-    return { ok: true, data: { unit: btn ? text(btn) : null, members } };
+    // Each member's memo for the day, read with the same calls their Activity Report page makes:
+    // the Bible studies under preaching (contact and subjects) and the members they educated.
+    const scope = {
+      EN_CHURCH_NO: (/EN_CHURCH_NO\s*:\s*"([0-9a-f]+)"/.exec(src) || [])[1] || '',
+      EN_BRANCH_CHURCH_NO: ($('#branchSel option:checked') || {}).value || (/EN_BRANCH_CHURCH_NO\s*:[^']*'([0-9a-f]+)'/.exec(src) || [])[1] || '',
+      DEPARTMENT_CD: onValue('span.group') || '',
+      SEX_GB: ($('input[name=genderRadio]:checked') || {}).value || '',
+      LGROUP_SEQ: onValue('#lgroupContainer') || '',
+    };
+    const gb = { ELOHIM_50SUBJECT_GB: 'E·A', PREACHING_SUBJECT_GB: 'P·A', MOSES_STICK_GB: 'MOSES', LMS: 'LMS', E: 'E·A', P: 'P·A', M: 'MOSES', L: 'LMS' };
+    const subject = (...parts) => parts.map((x) => String(x || '').trim()).filter(Boolean).join(' ');
+    let detailFailed = 0;
+    for (const m of members) {
+      if (!m.completed || !m.lsn) continue;
+      try {
+        const rows = await pagePost('/doServlet.soa', { key: 'attendance.GetPreacherActPreachStudy', YYYYMMDD: want, TIME_ZONE_GB: '1', EN_LIFE_SEQ_NO: m.lsn });
+        const by = new Map();
+        for (const r of Array.isArray(rows) ? rows : []) {
+          const k = `${r.TARGET_SEQ}|${r.TARGET_NM}`;
+          if (!by.has(k)) by.set(k, { contact: String(r.TARGET_NM || ''), kind: String(r.PREACH_ACT_GB_NM || ''), subjects: [] });
+          const t = gb[r.SUBJECT_GB] ? subject(`(${gb[r.SUBJECT_GB]})`, r.SUBJECT_GB_CD_TEXT, r.SUBJECT_NM) : subject(r.SUBJECT_NM);
+          if (t) by.get(k).subjects.push(t);
+        }
+        m.studies = [...by.values()];
+        const day = await pagePost('/doServlet.soa', { key: 'attendance.GetPreacherActV2', EN_LIFE_SEQ_NO: m.lsn, YYYYMMDD: want, ...scope });
+        const d0 = Array.isArray(day) ? day[0] : null;
+        m.educated = [];
+        if (d0 && d0.EDU_SAINT_STUDY_YN === 'Y' && d0.EN_ACT_DETAIL_NO) {
+          const eds = await pagePost('/doServlet.soa', { key: 'attendance.GetPreacherActStudy', EN_LIFE_SEQ_NO: m.lsn, EN_ACT_DETAIL_NO: d0.EN_ACT_DETAIL_NO });
+          const who = new Map();
+          for (const r of Array.isArray(eds) ? eds : []) {
+            const k = `${r.TARGET_SEQ}|${r.SAINT_NM}`;
+            if (!who.has(k)) who.set(k, { name: String(r.SAINT_NM || ''), subjects: [] });
+            const t = subject(gb[r.ACT_STUDY_GB] ? `(${gb[r.ACT_STUDY_GB]})` : '', r.ACT_STUDY_TXT_CD, r.ACT_STUDY_NM);
+            if (t) who.get(k).subjects.push(t);
+          }
+          m.educated = [...who.values()];
+        }
+      } catch (e) {
+        detailFailed++;
+      }
+      await sleep(150);
+    }
+    for (const m of members) delete m.lsn;
+    return { ok: true, detail: detailFailed ? `${detailFailed} memos could not be opened` : undefined, data: { unit: btn ? text(btn) : null, members } };
   }
 
   (async () => {

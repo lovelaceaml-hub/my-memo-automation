@@ -165,6 +165,12 @@ function buildStatus({ groupDays = {}, unitDays = {}, evals = [], education = nu
         unconnected: gm ? gm.unconnected : null,
         memo: um ? (um.completed ? 'Completed' : 'Not completed') : null,
         acts: um ? (um.activities || []).map((a) => a.name) : null,
+        // Bible studies (contact and subjects) and members this person educated, when the memo was read.
+        ...(um && um.studies && um.studies.length ? { studies: um.studies } : {}),
+        ...(um && um.educated && um.educated.length ? { educated: um.educated.map((x) => {
+          const who = byFull.get(x.name) || matchMember(x.name, roster);
+          return { ...x, name: who ? who.name : x.name };
+        }) } : {}),
         prayer: held ? (mins >= PRAYER_MINUTES ? 'Attended' : 'Absent') : null,
         prayerMinutes: held ? mins : null,
       });

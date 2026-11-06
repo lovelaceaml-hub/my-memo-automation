@@ -584,6 +584,12 @@ const methods = {
     all[date] = { at: this.iso(), unit: data.unit ? String(data.unit).slice(0, 60) : null, members: data.members.map((m) => ({
       name: String(m.name || '').slice(0, 80), me: !!m.me, completed: !!m.completed,
       activities: (m.activities || []).slice(0, 3).map((a) => ({ cd: Number.isInteger(a.cd) ? a.cd : null, name: String(a.name || '').slice(0, 80) })),
+      // Bible studies under preaching (contact, kind, subjects) and the members this person educated.
+      // Absent (not empty) when the memo was not read, so an older record is not wiped.
+      ...(Array.isArray(m.studies) ? { studies: m.studies.slice(0, 20).map((x) => ({ contact: String(x.contact || '').slice(0, 80), kind: String(x.kind || '').slice(0, 60),
+        subjects: (x.subjects || []).slice(0, 12).map((t) => String(t).slice(0, 160)) })) } : {}),
+      ...(Array.isArray(m.educated) ? { educated: m.educated.slice(0, 20).map((x) => ({ name: String(x.name || '').slice(0, 80),
+        subjects: (x.subjects || []).slice(0, 12).map((t) => String(t).slice(0, 160)) })) } : {}),
     })) };
     this.unitStore.write(all);
   },

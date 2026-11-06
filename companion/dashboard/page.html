@@ -135,12 +135,26 @@ td.day.none { background: var(--soft); color: var(--muted); font-weight: 400; } 
 .slot { display: block; min-height: 1.25rem; border: 1px dashed #b9c0c8; border-radius: 4px; font-size: .75rem; line-height: 1.2rem; }
 td.day.zero .slot { border-color: #d98a80; } td.day.later .slot { border-color: var(--soft); }
 .slot.act { border: 0; padding: 0 6px; }
+.board { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: start; }
+.board .col { display: grid; gap: 8px; } .board h3 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 1rem; }
+.cboard { display: grid; gap: 4px; text-align: left; width: 100%; font: inherit; color: var(--fg); cursor: pointer; border-left: 4px solid #2f9e5b; }
+.cboard.stale { border-left-color: #d65745; } .cboard.quiet { border-left-color: var(--line); opacity: .7; } .cboard:hover { outline: 2px solid var(--accent); }
+.next { background: #eaf2fd; border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
+.nowrap { white-space: nowrap; }
+.streaks { display: flex; gap: 24px; margin: 4px 0 10px; } .streaks .big { font-size: 2rem; }
+.streak { color: #9a5b00; font-weight: 700; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 24rem; }
+.cal-h { text-align: center; font-size: .75rem; color: var(--muted); font-weight: 700; }
+.cal { border-radius: 6px; padding: 3px; min-height: 2.6rem; display: grid; align-content: space-between; font-size: .8rem; }
+.cal.good { background: #eaf7ef; } .cal.zero { background: #fbe4e0; color: #8c1d13; } .cal.none { background: var(--soft); color: var(--muted); } .cal.later { color: var(--muted); border: 1px dashed var(--line); }
+.cal i { display: flex; gap: 2px; } .cal i b { flex: 1; height: 5px; border-radius: 2px; background: #cfd8d2; } .cal i b.on { background: #2f9e5b; } .cal.zero i b { background: #e8b4ac; }
 .mtotal { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; }
 .mtotal b { color: var(--fg); }
 .act { display: inline-block; border-radius: 4px; padding: 1px 6px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
 .k-online { background: #d6e8fb; color: #154a85; } .k-preach { background: #d4f0de; color: #14532d; } .k-edu { background: #ece0fa; color: #4c2a84; }
 .k-worship { background: #fbecc5; color: #6b4a06; } .k-other { background: var(--soft); color: var(--muted); }
 .legend .act { margin-right: 4px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cal.good { background: #173d27; } :root:not([data-theme="light"]) .cal.zero { background: #4d1f1a; color: #f8b9b1; } :root:not([data-theme="light"]) .next { background: #1d3350; } :root:not([data-theme="light"]) .cal i b { background: #3a4a40; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) td.day.good { background: #173d27; } :root:not([data-theme="light"]) td.day.zero { background: #4d1f1a; color: #f8b9b1; } }
 .subj { margin: 6px 0 0; padding-left: 18px; font-size: .9rem; display: grid; gap: 2px; }
 .note { background: var(--behind); color: var(--behind-fg); padding: 8px 12px; border-radius: 6px; }
@@ -153,9 +167,9 @@ td.day.zero .slot { border-color: #d98a80; } td.day.later .slot { border-color: 
 </script>
 <script>
 const G = window.GroupGoals;
-const TABS = [['summary', 'Summary'], ['stats', 'Members'], ['activity', 'Activity'], ['subjects', 'Subjects'], ['contacts', 'My contacts'], ['records', 'Records'], ['overview', 'Goals'], ['members', 'Goal table'], ['person', 'Day by day'], ['education', 'EDU LMS and evaluations'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names']];
+const TABS = [['summary', 'Summary'], ['stats', 'Members'], ['activity', 'Activity'], ['studies', 'Studies'], ['subjects', 'Subjects'], ['contacts', 'My contacts'], ['records', 'Records'], ['overview', 'Goals'], ['members', 'Goal table'], ['person', 'Day by day'], ['education', 'EDU LMS and evaluations'], ['enter', 'Enter numbers'], ['people', 'People and units'], ['goals', 'Goals and categories'], ['zoom', 'Zoom names']];
 // The first five are the main tabs; the rest sit in a "More" list to keep the bar short.
-const MAIN = ['summary', 'stats', 'activity', 'subjects', 'contacts', 'records'];
+const MAIN = ['summary', 'stats', 'activity', 'studies', 'subjects', 'contacts', 'records'];
 const S = { status: null, config: G.normalize(null), updated: null, week: null, tab: 'summary', range: 'week', compare: 'same', unit: 'all', statusShown: 'all', showInactive: false, person: null, chart: null, sort: null, sortUp: false, error: '', readonly: true, confirm: null, today: '' };
 let db = null;
 let dirty = false;
@@ -845,6 +859,12 @@ function memberView(now) {
     recordedDays(name, now.week) ? h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Activity this week'), h('span', { class: 'small muted' }, `${enteredDays(name, now.week)} of ${recordedDays(name, now.week)} days entered`, monthLine(name, now.week))),
       h('div', { class: 'scroll' }, h('table', { class: 'week-grid' }, h('thead', null, h('tr', null, weekDays(now.week).map((d) => h('th', null, new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }))))),
         h('tbody', null, h('tr', null, weekDays(now.week).map((d) => dayCell(name, d))))))) : null,
+    recordedDays(name, now.week) ? h('div', { class: 'two' },
+      h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Memo calendar'), monthLine(name, now.week)),
+        h('div', { class: 'streaks' }, h('div', null, h('div', { class: 'big' }, String(streakOf(name).now)), h('div', { class: 'small muted' }, 'days in a row now')),
+          h('div', null, h('div', { class: 'big' }, String(streakOf(name).best)), h('div', { class: 'small muted' }, 'best run'))),
+        monthCalendar(name, now.week)),
+      h('div', { class: 'card stack' }, h('h2', null, 'Studies this week'), memberStudies(name, now))) : null,
     h('div', { class: 'two' },
       h('div', { class: 'card' }, h('h2', null, 'EDU LMS'),
         e ? h('div', { class: 'stack' }, h('p', null, h('b', null, e.course), e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''),
@@ -875,24 +895,26 @@ function dayCell(name, date) {
   if (date > todayIs()) return h('td', { class: 'day later', title: 'Still to come' }, slots([]));
   const d = dayRow(name, date);
   if (!d || d.memo === null || d.memo === undefined) return h('td', { class: 'day none', title: 'No record' }, slots([]));
-  if (d.memo !== 'Completed') return h('td', { class: 'day zero', title: 'Memo not entered' }, slots([]));
+  if (d.memo !== 'Completed') return date === todayIs() ? h('td', { class: 'day later', title: 'Not in yet today' }, slots([])) : h('td', { class: 'day zero', title: 'Memo not entered' }, slots([]));
   const acts = (d.acts || []).slice(0, 3);
   return h('td', { class: 'day good', title: acts.join(', ') || 'Entered' }, slots(acts));
 }
 const enteredDays = (name, week) => weekDays(week).filter((date) => { const d = dayRow(name, date); return d && d.memo === 'Completed'; }).length;
-const recordedDays = (name, week) => weekDays(week).filter((date) => date <= todayIs() && (dayRow(name, date) || {}).memo != null).length;
+// Days that count: past days on record, and today once it is entered (today is not missed yet).
+const counts = (d) => d && d.memo != null && (d.date < todayIs() || d.memo === 'Completed');
+const recordedDays = (name, week) => weekDays(week).filter((date) => date <= todayIs() && counts(dayRow(name, date))).length;
 // The month total beside a name: days entered of days on record, and activities, for the month the week ends in.
 function monthTotal(name, week) {
   const end = addDay(week, 6) > todayIs() ? todayIs() : addDay(week, 6);
   const month = end.slice(0, 7);
-  const rows = everyDay().filter((d) => d.name === name && d.date.startsWith(month) && d.date <= todayIs() && d.memo != null);
+  const rows = everyDay().filter((d) => d.name === name && d.date.startsWith(month) && d.date <= todayIs() && counts(d));
   const done = rows.filter((d) => d.memo === 'Completed');
   const acts = done.reduce((n, d) => n + Math.min(3, (d.acts || []).length), 0);
   const label = new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' });
   return { label, rec: rows.length, got: done.length, acts };
 }
 const monthLine = (name, week) => { const t = monthTotal(name, week); return t.rec
-  ? h('span', { class: 'mtotal' }, `${t.label}: `, h('b', null, `${t.got}/${t.rec}`), ` days, ${t.acts} activit${t.acts === 1 ? 'y' : 'ies'}`) : null; };
+  ? h('span', { class: 'mtotal' }, `${t.label}: `, h('b', null, `${t.got}/${t.rec}`), ` days, ${t.acts} activit${t.acts === 1 ? 'y' : 'ies'}`, streakOf(name).now > 1 ? h('span', { class: 'streak' }, ` · ${streakOf(name).now} in a row`) : null) : null; };
 
 function activityView(now) {
   const names = now.members.map((m) => m.name);
@@ -917,24 +939,169 @@ function activityView(now) {
     h('p', { class: 'small muted' }, 'From the Church Activity Record, read every night for the last 7 days. The helper sees your unit only, from Oct 22.'));
 }
 
+// ---- My contacts: a board by stage, with the last study and the next subject ----
+
+const dec = (t) => { const x = document.createElement('textarea'); x.innerHTML = String(t || ''); return x.value; };
+const codeOf = (t) => { const m = /^(?:\([^)]*\)\s*)?(\d+)-(\d+)\b/.exec(t); return m ? [+m[1], +m[2]] : null; };
+const byCode = (a, b) => { const x = codeOf(a) || [99, 99]; const y = codeOf(b) || [99, 99]; return x[0] - y[0] || x[1] - y[1] || a.localeCompare(b); };
+const daysSince = (ymd) => (ymd ? Math.round((Date.parse(todayIs()) - Date.parse(ymd)) / 86400000) : null);
+const STALE_DAYS = 14;
+const QUIET_DAYS = 60; // longer than this: shown as quiet, not as a follow-up
+
+// Every subject you have taught, per kind of study, in order: the list "next subject" picks from.
+function subjectCatalogue(list) {
+  const cat = new Map();
+  for (const c of list) for (const x of c.sessions) for (const t of x.subjects) {
+    if (!cat.has(x.kind)) cat.set(x.kind, new Set());
+    cat.get(x.kind).add(dec(t));
+  }
+  return new Map([...cat].map(([k, v]) => [k, [...v].sort(byCode)]));
+}
+function contactInfo(c, cat) {
+  const sessions = c.sessions.map((x) => ({ ...x, subjects: x.subjects.map(dec) }));
+  const last = sessions.map((x) => x.date).filter(Boolean).sort().pop() || '';
+  const kinds = new Map();
+  for (const x of sessions) { if (!kinds.has(x.kind)) kinds.set(x.kind, new Set()); x.subjects.forEach((t) => kinds.get(x.kind).add(t)); }
+  const latestKind = (sessions.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0] || {}).kind;
+  // Next: carry on after the furthest subject studied in that series; else the first one not studied.
+  const nextIn = (kind, done) => {
+    const all = cat.get(kind) || [];
+    const far = Math.max(-1, ...[...done].map((t) => all.indexOf(t)));
+    return all.slice(far + 1).find((t) => !done.has(t)) || all.find((t) => !done.has(t)) || null;
+  };
+  const next = [...kinds].map(([kind, done]) => ({ kind, done: [...done].sort(byCode), next: nextIn(kind, done) }))
+    .sort((a, b) => (b.kind === latestKind) - (a.kind === latestKind) || b.done.length - a.done.length);
+  const count = new Set(sessions.flatMap((x) => x.subjects)).size;
+  return { ...c, last, kinds: next, count, idle: daysSince(last || c.date) };
+}
+const STAGES = [['Connected', 'some'], ['Attending', 'good'], ['Baptized', 'good'], ['Not connected', 'zero']];
+
 function contactsView() {
-  const list = ((S.status.records || {}).contacts || []).map((c) => {
-    const subjects = [...new Set(c.sessions.flatMap((x) => x.subjects))];
-    const last = c.sessions.map((x) => x.date).filter(Boolean).sort().pop() || '';
-    return { ...c, subjects, last };
-  }).sort((a, b) => (b.last || b.date).localeCompare(a.last || a.date));
-  if (!list.length) return h('div', { class: 'card' }, h('h2', null, 'My contacts'), h('p', { class: 'muted' }, 'Fills in after the next nightly update.'));
-  const kinds = ['All', ...new Set(list.map((c) => c.status).filter(Boolean))];
-  const show = kinds.includes(S.contactKind) ? S.contactKind : 'All';
-  const shown = list.filter((c) => show === 'All' || c.status === show);
-  const tones = { Baptized: 'good', Attending: 'good', Connected: 'some', 'Not connected': 'zero' };
+  const raw = (S.status.records || {}).contacts || [];
+  if (!raw.length) return h('div', { class: 'card' }, h('h2', null, 'My contacts'), h('p', { class: 'muted' }, 'Fills in after the next nightly update.'));
+  const cat = subjectCatalogue(raw);
+  const list = raw.map((c) => contactInfo(c, cat)).sort((a, b) => (b.last || b.date).localeCompare(a.last || a.date));
+  const need = (c) => c.status !== 'Baptized' && c.idle != null && c.idle >= STALE_DAYS && c.idle <= QUIET_DAYS;
+  const quiet = (c) => c.status !== 'Baptized' && c.idle != null && c.idle > QUIET_DAYS;
+  const stale = list.filter(need);
+  const open = (c) => { S.contactOpen = c.listener + c.date; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const card = (c) => {
+    const flag = need(c);
+    const first = c.kinds[0];
+    return h('button', { class: `card cboard${flag ? ' stale' : quiet(c) ? ' quiet' : ''}`, onclick: () => open(c) },
+      h('span', { class: 'cname' }, c.listener),
+      h('span', { class: 'small muted' }, `${c.count} subject${c.count === 1 ? '' : 's'}${c.last ? ` · last ${shortDay(c.last)}` : ''}`),
+      flag ? h('span', { class: 'pill hc zero' }, `No study in ${Math.floor(c.idle / 7)} weeks`) : quiet(c) ? h('span', { class: 'small muted' }, 'Quiet for over 2 months') : null,
+      first && first.next ? h('span', { class: 'small' }, h('b', null, 'Next: '), first.next) : null);
+  };
+  const sel = list.find((c) => c.listener + c.date === S.contactOpen);
   return h('section', { class: 'stack' },
-    h('div', { class: 'tools' }, h('div', null, h('h2', null, 'My contacts'), h('p', { class: 'small muted' }, 'Your connected contacts and the subjects each has studied. Tap one to see its subjects.')),
-      h('div', { class: 'seg' }, kinds.map((k) => h('button', { 'aria-pressed': String(k === show), onclick: () => { S.contactKind = k; render(); } }, `${k} (${k === 'All' ? list.length : list.filter((c) => c.status === k).length})`)))),
-    h('div', { class: 'contacts' }, shown.map((c) => h('details', { class: 'card contact' },
-      h('summary', null, h('span', { class: 'cname' }, c.listener), h('span', { class: `pill hc ${tones[c.status] || 'none'}` }, c.status || '–'),
-        h('span', { class: 'small muted' }, `${c.subjects.length} subject${c.subjects.length === 1 ? '' : 's'}${c.last ? ` · last ${shortDay(c.last)}` : ''}`)),
-      c.subjects.length ? h('ul', { class: 'subj' }, c.subjects.map((t) => h('li', null, t))) : h('p', { class: 'muted small' }, 'No subjects recorded.')))));
+    h('div', null, h('h2', null, 'My contacts'),
+      h('p', { class: 'small muted' }, `${list.length} contacts by stage. ${stale.length ? `${stale.length} need a follow-up: no study in 2 weeks to 2 months (red).` : 'No one needs a follow-up right now.'} Contacts quiet for over 2 months are greyed. Tap a contact for their subjects and what to teach next.`)),
+    sel ? contactDetail(sel) : null,
+    h('div', { class: 'board' }, STAGES.map(([stage, tone]) => {
+      const rank = (c) => (need(c) ? 0 : quiet(c) ? 2 : 1);
+      const here = list.filter((c) => (c.status || 'Connected') === stage).sort((a, b) => rank(a) - rank(b) || (b.last || b.date).localeCompare(a.last || a.date));
+      if (!here.length) return null;
+      return h('div', { class: 'col' }, h('h3', null, h('span', { class: `sw ${tone}` }), `${stage} (${here.length})`), here.map(card));
+    })));
+}
+
+function contactDetail(c) {
+  return h('div', { class: 'card stack' },
+    h('div', { class: 'tools' }, h('div', null, h('h2', null, c.listener), h('p', { class: 'small muted' }, `${c.status || 'Connected'} · first met ${shortDay(c.date)}${c.last ? ` · last study ${shortDay(c.last)}` : ''}`)),
+      h('button', { onclick: () => { S.contactOpen = null; render(); } }, 'Close')),
+    c.kinds.length ? h('div', { class: 'two' }, c.kinds.map((k) => h('div', null,
+      h('h3', null, k.kind), k.next ? h('p', { class: 'next' }, h('b', null, 'Next to teach: '), k.next) : h('p', { class: 'small muted' }, 'Every subject you have taught in this series is done.'),
+      h('ul', { class: 'subj' }, k.done.map((t) => h('li', null, t)))))) : h('p', { class: 'muted small' }, 'No subjects recorded.'),
+    h('p', { class: 'small muted' }, '"Next to teach" carries on after the furthest subject this contact has studied in that series, using the order of the subjects you have taught any contact.'));
+}
+
+// ---- Studies: Bible studies under preaching, and members educated, from each memo ----
+
+const studyRows = (from, to) => everyDay().filter((d) => d.date >= from && d.date <= to);
+function studiesIn(from, to, who) {
+  const studies = []; const edu = [];
+  for (const d of studyRows(from, to)) {
+    if (who && d.name !== who && !(d.educated || []).some((x) => x.name === who)) continue;
+    if (!who || d.name === who) for (const x of d.studies || []) studies.push({ date: d.date, by: d.name, contact: x.contact, kind: x.kind, subjects: x.subjects });
+    for (const x of d.educated || []) if (!who || d.name === who || x.name === who) edu.push({ date: d.date, by: d.name, name: x.name, subjects: x.subjects });
+  }
+  const order = (a, b) => b.date.localeCompare(a.date) || a.by.localeCompare(b.by);
+  return { studies: studies.sort(order), edu: edu.sort(order) };
+}
+const subjChips = (list) => h('div', { class: 'chips' }, (list || []).map((t) => h('span', { class: 'pill' }, dec(t))));
+function studyTables({ studies, edu }, showBy) {
+  return [
+    h('div', { class: 'card' }, h('h2', null, `Bible studies (${studies.length})`),
+      studies.length ? h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Day'), showBy ? h('th', null, 'Taught by') : null, h('th', null, 'Contact'), h('th', null, 'Subjects'))),
+        h('tbody', null, studies.map((x) => h('tr', null, h('td', { class: 'nowrap' }, shortDay(x.date)), showBy ? h('td', null, h('button', { class: 'link', onclick: () => openMember(x.by) }, x.by)) : null,
+          h('td', null, h('b', null, x.contact), x.kind ? h('span', { class: 'mtotal' }, x.kind) : null), h('td', null, subjChips(x.subjects)))))))
+        : h('p', { class: 'muted' }, 'No Bible studies in these memos.')),
+    h('div', { class: 'card' }, h('h2', null, `Members educated (${edu.length})`),
+      edu.length ? h('div', { class: 'scroll' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Day'), h('th', null, 'Educated by'), h('th', null, 'Member'), h('th', null, 'Subjects'))),
+        h('tbody', null, edu.map((x) => h('tr', null, h('td', { class: 'nowrap' }, shortDay(x.date)), h('td', null, h('button', { class: 'link', onclick: () => openMember(x.by) }, x.by)),
+          h('td', null, h('b', null, x.name)), h('td', null, subjChips(x.subjects)))))))
+        : h('p', { class: 'muted' }, 'No member education in these memos.')),
+  ];
+}
+function studiesView(now) {
+  const month = (capDay(now.weekEnd)).slice(0, 7);
+  let last = `${month}-28`; while (addDay(last, 1).slice(0, 7) === month) last = addDay(last, 1);
+  const span = S.studySpan === 'month' ? [`${month}-01`, capDay(last)] : [now.week, capDay(now.weekEnd)];
+  const data = studiesIn(span[0], span[1]);
+  const teachers = new Set(data.studies.map((x) => x.by));
+  const contacts = new Set(data.studies.map((x) => x.contact));
+  return h('section', { class: 'stack' },
+    h('div', { class: 'tools' }, h('div', null, h('h2', null, `Studies, ${S.studySpan === 'month' ? new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }) : `week of ${rangeLabel([now.week, now.weekEnd])}`}`),
+      h('p', { class: 'small muted' }, `${data.studies.length} Bible stud${data.studies.length === 1 ? 'y' : 'ies'} with ${contacts.size} contact${contacts.size === 1 ? '' : 's'} by ${teachers.size} member${teachers.size === 1 ? '' : 's'}; ${data.edu.length} member education${data.edu.length === 1 ? '' : 's'}.`)),
+      h('div', { class: 'seg' }, [['week', 'Week'], ['month', 'Month']].map(([k, l]) => h('button', { 'aria-pressed': String((S.studySpan || 'week') === k), onclick: () => { S.studySpan = k; render(); } }, l)))),
+    ...studyTables(data, true),
+    h('p', { class: 'small muted' }, 'From each completed memo on the Church Activity Record (preaching Bible studies and "education of existing members"), read every night for the last 7 days. Your unit only, from Oct 30.'));
+}
+
+function memberStudies(name, now) {
+  const { studies, edu } = studiesIn(now.week, capDay(now.weekEnd), name);
+  const gave = edu.filter((x) => x.by === name); const got = edu.filter((x) => x.name === name);
+  const line = (head, body) => h('div', null, h('p', { class: 'small' }, h('b', null, head)), body);
+  if (!studies.length && !edu.length) return h('p', { class: 'muted' }, 'No Bible studies or member education in this week\'s memos.');
+  return h('div', { class: 'stack' },
+    studies.length ? line(`Bible studies (${studies.length})`, h('ul', { class: 'subj' }, studies.map((x) => h('li', null, `${shortDay(x.date)}: `, h('b', null, x.contact), ` · ${x.subjects.map(dec).join(', ')}`)))) : null,
+    gave.length ? line(`Educated members (${gave.length})`, h('ul', { class: 'subj' }, gave.map((x) => h('li', null, `${shortDay(x.date)}: `, h('b', null, x.name), ` · ${x.subjects.map(dec).join(', ')}`)))) : null,
+    got.length ? line(`Was educated (${got.length})`, h('ul', { class: 'subj' }, got.map((x) => h('li', null, `${shortDay(x.date)}: by `, h('b', null, x.by), ` · ${x.subjects.map(dec).join(', ')}`)))) : null);
+}
+
+// ---- Streaks and the month calendar ----
+
+function streakOf(name) {
+  let day = todayIs(); let n = 0;
+  const row = (date) => dayRow(name, date);
+  if (!(row(day) || {}).memo || row(day).memo !== 'Completed') day = addDay(day, -1); // today may not be in yet
+  for (;;) { const d = row(day); if (!d || d.memo !== 'Completed') break; n++; day = addDay(day, -1); }
+  let best = 0; let run = 0;
+  for (const d of everyDay().filter((x) => x.name === name && x.memo != null).sort((a, b) => a.date.localeCompare(b.date))) {
+    run = d.memo === 'Completed' ? run + 1 : 0; best = Math.max(best, run);
+  }
+  return { now: n, best };
+}
+function monthCalendar(name, week) {
+  const end = addDay(week, 6) > todayIs() ? todayIs() : addDay(week, 6);
+  const month = end.slice(0, 7);
+  const first = `${month}-01`;
+  const pad = new Date(`${first}T12:00:00Z`).getUTCDay();
+  const days = []; for (let d = first; d.slice(0, 7) === month; d = addDay(d, 1)) days.push(d);
+  const cell = (date) => {
+    if (date > todayIs()) return h('div', { class: 'cal later' }, h('span', null, +date.slice(8)));
+    const d = dayRow(name, date);
+    const st = !d || d.memo == null ? 'none' : d.memo === 'Completed' ? 'good' : date === todayIs() ? 'later' : 'zero';
+    const n = st === 'good' ? Math.min(3, (d.acts || []).length) : 0;
+    return h('div', { class: `cal ${st}`, title: st === 'good' ? (d.acts || []).join(', ') || 'Entered' : st === 'zero' ? 'Not entered' : 'No record' },
+      h('span', null, +date.slice(8)), h('i', null, [0, 1, 2].map((i) => h('b', { class: i < n ? 'on' : '' }))));
+  };
+  return h('div', { class: 'calendar' }, ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x) => h('div', { class: 'cal-h' }, x)),
+    Array.from({ length: pad }, () => h('div', null)), days.map(cell));
 }
 
 // ---- Subjects: who has listened to and been evaluated on what ----
@@ -1071,7 +1238,7 @@ function render() {
   const now = all[at];
   const stale = S.status.today && S.today && (Date.parse(S.today) - Date.parse(S.status.today)) / 86400000 >= 2;
   const views = {
-    summary: () => summaryView(now), stats: () => memberView(now), contacts: () => contactsView(), activity: () => activityView(now), overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
+    summary: () => summaryView(now), stats: () => memberView(now), contacts: () => contactsView(), activity: () => activityView(now), studies: () => studiesView(now), overview: () => overview(all, now), members: () => memberTable(now), person: () => personView(all, now),
     enter: () => enterView(now), people: () => peopleView(), goals: () => goalsView(), zoom: () => zoomView(), education: () => educationView(), subjects: () => subjectsView(), records: () => recordsView(),
   };
   const zoomOpen = new Set((S.status.zoom || []).map((z) => z.name).filter((n) => !(S.config.aliases || {})[n] && !(S.config.zoomIgnored || []).includes(n))).size;
