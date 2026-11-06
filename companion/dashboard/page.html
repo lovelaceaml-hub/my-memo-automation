@@ -129,9 +129,14 @@ table.heat th.sticky { font-weight: 400; color: var(--fg); white-space: nowrap; 
 .week-grid td.hc { text-align: center; font-weight: 700; }
 .week-grid th.sticky { text-align: left; font-weight: 400; color: var(--fg); }
 .week-grid td.day { text-align: center; vertical-align: middle; border: 2px solid var(--panel); border-radius: 6px; min-width: 5.5rem; padding: 4px; font-weight: 700; }
-td.day.good { background: #eaf7ef; } td.day.zero { background: #f9d6d0; color: #8c1d13; font-size: .85rem; }
+td.day.good { background: #eaf7ef; } td.day.zero { background: #fbe4e0; color: #8c1d13; font-size: .85rem; }
 td.day.none { background: var(--soft); color: var(--muted); font-weight: 400; } td.day.later { background: none; }
-.acts { display: grid; gap: 2px; }
+.acts { display: grid; gap: 3px; }
+.slot { display: block; min-height: 1.25rem; border: 1px dashed #b9c0c8; border-radius: 4px; font-size: .75rem; line-height: 1.2rem; }
+td.day.zero .slot { border-color: #d98a80; } td.day.later .slot { border-color: var(--soft); }
+.slot.act { border: 0; padding: 0 6px; }
+.mtotal { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.mtotal b { color: var(--fg); }
 .act { display: inline-block; border-radius: 4px; padding: 1px 6px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
 .k-online { background: #d6e8fb; color: #154a85; } .k-preach { background: #d4f0de; color: #14532d; } .k-edu { background: #ece0fa; color: #4c2a84; }
 .k-worship { background: #fbecc5; color: #6b4a06; } .k-other { background: var(--soft); color: var(--muted); }
@@ -837,9 +842,9 @@ function memberView(now) {
         h('div', { class: 'tile-row' }, h('div', { class: 'big' }, cellText(a)), spark(trend.map((t) => t[mt.id].value))),
         h('div', { class: 'small' }, delta(a, prev[mt.id]) || h('span', { class: 'muted' }, a.known ? '' : 'no record'), prev[mt.id].known ? h('span', { class: 'muted' }, ` vs ${cellText(prev[mt.id])}`) : null));
     })),
-    recordedDays(name, now.week) ? h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Activity this week'), h('span', { class: 'small muted' }, `${enteredDays(name, now.week)} of ${recordedDays(name, now.week)} days entered`)),
+    recordedDays(name, now.week) ? h('div', { class: 'card' }, h('div', { class: 'tools' }, h('h2', null, 'Activity this week'), h('span', { class: 'small muted' }, `${enteredDays(name, now.week)} of ${recordedDays(name, now.week)} days entered`, monthLine(name, now.week))),
       h('div', { class: 'scroll' }, h('table', { class: 'week-grid' }, h('thead', null, h('tr', null, weekDays(now.week).map((d) => h('th', null, new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }))))),
-        h('tbody', null, h('tr', null, weekDays(now.week).map((d) => dayCell(name, d, false))))))) : null,
+        h('tbody', null, h('tr', null, weekDays(now.week).map((d) => dayCell(name, d))))))) : null,
     h('div', { class: 'two' },
       h('div', { class: 'card' }, h('h2', null, 'EDU LMS'),
         e ? h('div', { class: 'stack' }, h('p', null, h('b', null, e.course), e.stage && e.stage !== '-' ? `, stage ${e.stage}` : ''),
@@ -862,18 +867,32 @@ const actKind = (a) => (/Online/.test(a) ? 'k-online' : /Preach|Mission/.test(a)
 const weekDays = (week) => [0, 1, 2, 3, 4, 5, 6].map((i) => addDay(week, i));
 const dayRow = (name, date) => everyDay().find((d) => d.name === name && d.date === date);
 
-// One day's cell: entered (with its activities), not entered, no record, or still to come.
-function dayCell(name, date, compact) {
-  if (date > todayIs()) return h('td', { class: 'day later' }, '');
+// One day's cell: always three slots. Filled slots show the day's activities; empty slots stay
+// outlined (red when the memo was not entered, grey when there is no record or the day is still to come).
+const slots = (acts) => h('div', { class: 'acts' }, [0, 1, 2].map((i) => (acts[i]
+  ? h('span', { class: `slot act ${actKind(acts[i])}` }, actShort(acts[i])) : h('span', { class: 'slot' }, ''))));
+function dayCell(name, date) {
+  if (date > todayIs()) return h('td', { class: 'day later', title: 'Still to come' }, slots([]));
   const d = dayRow(name, date);
-  if (!d || d.memo === null || d.memo === undefined) return h('td', { class: 'day none', title: 'No record' }, '–');
-  if (d.memo !== 'Completed') return h('td', { class: 'day zero', title: 'Memo not entered' }, compact ? '✕' : 'Not entered');
+  if (!d || d.memo === null || d.memo === undefined) return h('td', { class: 'day none', title: 'No record' }, slots([]));
+  if (d.memo !== 'Completed') return h('td', { class: 'day zero', title: 'Memo not entered' }, slots([]));
   const acts = (d.acts || []).slice(0, 3);
-  return h('td', { class: 'day good', title: acts.join(', ') || 'Entered' }, acts.length
-    ? h('div', { class: 'acts' }, acts.map((a) => h('span', { class: `act ${actKind(a)}` }, actShort(a)))) : '✓');
+  return h('td', { class: 'day good', title: acts.join(', ') || 'Entered' }, slots(acts));
 }
 const enteredDays = (name, week) => weekDays(week).filter((date) => { const d = dayRow(name, date); return d && d.memo === 'Completed'; }).length;
 const recordedDays = (name, week) => weekDays(week).filter((date) => date <= todayIs() && (dayRow(name, date) || {}).memo != null).length;
+// The month total beside a name: days entered of days on record, and activities, for the month the week ends in.
+function monthTotal(name, week) {
+  const end = addDay(week, 6) > todayIs() ? todayIs() : addDay(week, 6);
+  const month = end.slice(0, 7);
+  const rows = everyDay().filter((d) => d.name === name && d.date.startsWith(month) && d.date <= todayIs() && d.memo != null);
+  const done = rows.filter((d) => d.memo === 'Completed');
+  const acts = done.reduce((n, d) => n + Math.min(3, (d.acts || []).length), 0);
+  const label = new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' });
+  return { label, rec: rows.length, got: done.length, acts };
+}
+const monthLine = (name, week) => { const t = monthTotal(name, week); return t.rec
+  ? h('span', { class: 'mtotal' }, `${t.label}: `, h('b', null, `${t.got}/${t.rec}`), ` days, ${t.acts} activit${t.acts === 1 ? 'y' : 'ies'}`) : null; };
 
 function activityView(now) {
   const names = now.members.map((m) => m.name);
@@ -888,12 +907,13 @@ function activityView(now) {
       h('tbody', null, names.map((n) => {
         const rec = recordedDays(n, now.week);
         const got = enteredDays(n, now.week);
-        return h('tr', null, h('th', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openMember(n) }, n)),
-          days.map((d) => dayCell(n, d, false)),
+        return h('tr', null, h('th', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openMember(n) }, n), monthLine(n, now.week)),
+          days.map((d) => dayCell(n, d)),
           h('td', { class: `hc ${!rec ? 'none' : got === rec ? 'good' : got ? 'some' : 'zero'}` }, rec ? `${got}/${rec}` : '–'));
       }))))),
     h('div', { class: 'legend small' }, h('span', { class: 'act k-online' }, 'Online Mission'), h('span', { class: 'act k-preach' }, 'Preaching'), h('span', { class: 'act k-edu' }, 'Education'),
       h('span', { class: 'act k-worship' }, 'Worship'), h('span', { class: 'act k-other' }, 'Other'), h('span', { class: 'sw zero' }), 'not entered', h('span', { class: 'sw none' }), 'no record'),
+    h('p', { class: 'small muted' }, 'Beside each name: the month so far, days entered of days on record, and how many activities were entered.'),
     h('p', { class: 'small muted' }, 'From the Church Activity Record, read every night for the last 7 days. The helper sees your unit only, from Oct 22.'));
 }
 
@@ -1043,8 +1063,9 @@ function render() {
   if (!all.length) { app.replaceChildren(h('h1', null, 'Young Adult Group Status'), h('p', { class: 'muted' }, 'No records yet. The first ones arrive with the next nightly update.')); return; }
   const weeks = all.map((r) => r.week);
   if (!weeks.includes(S.week)) {
-    const done = all.filter((r) => r.complete);
-    S.week = (done.length ? done[done.length - 1] : all[all.length - 1]).week;
+    // Open on the current week (the one holding today), else the latest week on record.
+    const cur = all.find((r) => r.week <= todayIs() && todayIs() <= r.weekEnd);
+    S.week = (cur || all[all.length - 1]).week;
   }
   const at = weeks.indexOf(S.week);
   const now = all[at];
