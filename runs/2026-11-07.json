@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-07",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-07T08:16:49.322Z",
+ "finishedAt": "2026-11-07T08:25:46.295Z",
+ "counts": {
+  "readings": 7,
+  "videos": 3,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "42354766304",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "Why Do They Not Know God the Mother? | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=UXHE6698j_U",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-07T08:17:15.833Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Great Goal in Life",
+   "url": "https://jerusalemmother.com/en/story/goal-of-life/",
+   "result": null,
+   "at": "2026-11-07T08:18:26.163Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "John (Apostle)",
+   "url": "https://churchofgod.wiki/en/John_(Apostle)",
+   "result": null,
+   "at": "2026-11-07T08:19:36.727Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "Our Home Is Heaven: We Are Strangers on This Earth | God the Mother",
+   "url": "https://www.youtube.com/watch?v=et2PuP4z9Uw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-07T08:19:44.910Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "The True Meaning of the Tree of Life in the Bible: Eternal Life and Christ",
+   "url": "https://ahnsahnghong.com/en/christ/tree-of-life-bible/",
+   "result": null,
+   "at": "2026-11-07T08:20:56.456Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "What does Elohim mean?",
+   "url": "https://jerusalemmother.com/en/faq/faq8/",
+   "result": null,
+   "at": "2026-11-07T08:22:05.015Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "Gospel",
+   "url": "https://churchofgod.wiki/en/Gospel",
+   "result": null,
+   "at": "2026-11-07T08:23:12.646Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "Haggai",
+   "url": "https://churchofgod.wiki/en/Haggai",
+   "result": null,
+   "at": "2026-11-07T08:24:21.293Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Book of Hebrews",
+   "url": "https://churchofgod.wiki/en/Book_of_Hebrews",
+   "result": null,
+   "at": "2026-11-07T08:25:30.038Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "Goal of Faith & the Passover",
+   "url": "https://www.youtube.com/watch?v=IwVePNf3DD0",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-07T08:25:38.094Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 537
+}
