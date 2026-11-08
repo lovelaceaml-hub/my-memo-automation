@@ -3,9 +3,9 @@
  "runner": "cloud",
  "mode": "run",
  "status": "stopped",
- "attempts": 1,
- "startedAt": "2026-11-08T08:17:57.919Z",
- "finishedAt": "2026-11-08T08:28:05.757Z",
+ "attempts": 2,
+ "startedAt": "2026-11-08T09:14:15.210Z",
+ "finishedAt": "2026-11-08T09:14:56.204Z",
  "counts": {
   "readings": 8,
   "videos": 2,
@@ -16,7 +16,7 @@
  "attendanceConfirmed": null,
  "attendanceText": null,
  "detail": "attendance not confirmed (no dialog after Save)",
- "githubRunId": "42462285477",
+ "githubRunId": "42466280530",
  "items": [
   {
    "n": 1,
@@ -124,5 +124,5 @@
    "Close"
   ]
  },
- "durationS": 608
+ "durationS": 41
 }
