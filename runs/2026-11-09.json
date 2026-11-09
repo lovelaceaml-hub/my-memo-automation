@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-09",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-09T08:22:03.716Z",
+ "finishedAt": "2026-11-09T08:30:12.807Z",
+ "counts": {
+  "readings": 6,
+  "videos": 4,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "42585365015",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "God Who Says, “Come!” | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=AIn6hk-Z7zI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-09T08:22:35.427Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Book of Psalms",
+   "url": "https://churchofgod.wiki/en/Book_of_Psalms",
+   "result": null,
+   "at": "2026-11-09T08:23:46.746Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "The Name of the Savior in Three Ages",
+   "url": "https://namibiawmscog.org/beliefs/christian-essential/the-name-of-the-savior-in-three-ages/",
+   "result": null,
+   "at": "2026-11-09T08:24:56.307Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Jacob",
+   "url": "https://churchofgod.wiki/en/Jacob",
+   "result": null,
+   "at": "2026-11-09T08:26:05.889Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "All Nations to Zion for the Way of Salvation",
+   "url": "https://jerusalemmother.com/en/word/going-to-zion/",
+   "result": null,
+   "at": "2026-11-09T08:27:15.463Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "Christ Ahnsahnghong, The Name of Our Savior in This Age",
+   "url": "https://ghanawmscog.org/beliefs/christ-ahnsahnghong/christ-ahnsahnghong-the-name-of-our-savior-in-this-age/",
+   "result": null,
+   "at": "2026-11-09T08:28:25.048Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "The True Church That Keeps the Passover, the Truth of Life | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=c6x3UjWU_WE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-09T08:28:33.177Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "Achieve Perfect Love | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=a32oJtw5M2s",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-09T08:28:41.409Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "The Church That Received God the Father & God the Mother | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=t5H9kOtIYPo",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-09T08:28:49.558Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "Lesson From the Fig Tree: Prophecy About the Time of Second Coming",
+   "url": "https://ahnsahnghong.com/en/christ/parable-of-the-fig-tree/",
+   "result": null,
+   "at": "2026-11-09T08:30:00.252Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 489
+}
