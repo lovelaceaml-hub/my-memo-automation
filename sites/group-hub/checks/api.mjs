@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {api} from '../worker/api.mjs';
+const objects=new Map();let version=0;
+const env={BUCKET:{async get(k){const o=objects.get(k);return o?{etag:o.etag,json:async()=>JSON.parse(o.text)}:null},async put(k,text,opt){const old=objects.get(k);if(opt?.onlyIf&&(opt.onlyIf.etagMatches?old?.etag!==opt.onlyIf.etagMatches:!!old))return null;const o={text,etag:String(++version)};objects.set(k,o);return o;}}};
+const req=(path,method='GET',body,headers={})=>new Request('https://example.test'+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})});
+assert.equal((await api(req('/api/settings'),env)).status,401);
+assert.equal((await api(req('/api/settings','PUT',{}, {'oai-authenticated-user-id':'owner',origin:'https://bad.test'}),env)).status,403);
+const auth={'oai-authenticated-user-id':'owner',origin:'https://example.test'};
+const config={categories:[],units:[]};
+let result=await api(req('/api/settings','PUT',{config,revision:null},auth),env);assert.equal(result.status,200);const {revision}=await result.json();
+assert.equal((await api(req('/api/settings','PUT',{config,revision:null},auth),env)).status,409);
+assert.equal((await api(req('/api/settings','PUT',{config,revision},auth),env)).status,200);
+assert.equal((await api(req('/api/ingest','POST',{roster:[],daily:[],today:'2026-11-11'}),env)).status,200);
+assert.equal((await api(req('/api/ingest','POST',{roster:[],daily:[],today:'2026-11-10'}),env)).status,409);
+assert.equal((await api(req('/api/ingest','POST',{roster:[],daily:[],today:'2026-11-11'},auth),env)).status,403);
+console.log('PASS: identity, origin, settings persistence, conflicting edits, and stale export protection');

@@ -91,3 +91,7 @@ Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's 
 2. Done: first live memo end to end (2026-09-30) and first run through the extension (2026-10-19, see the plan's Build log).
 3. Section 3: unconnected preaching records are done (2026-09-30); connected contacts (`write.wmc?CONNECTION=Y`) are still to build.
 4. Cloud runner: secrets added, probe passed and sign-in fields pinned (2026-10-08); `MM_SCHEDULE_MODE=run` since then. Still open: map `attendanceSavedMarker` (still `null` in `extension/shared/mission-selectors.js`, so cloud saves say "unconfirmed"), and decide whether the Mac launcher (3 AM in the repo copy `launchd/com.anthony.mymemo-online-mission.plist`) stays as a backup or is switched off (the 7 AM watch stays). Whether it is still loaded on the Mac is unverified.
+
+## Private Sites Group Hub (2026-11-11)
+
+The existing private Sites project now has cloud storage for records and settings. Source and connection notes: sites/group-hub/README.md. A separate read-only export workflow supplies the existing nightly snapshot. The original helper and Claude goals sync remain unchanged.

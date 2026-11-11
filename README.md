@@ -37,3 +37,9 @@ One app for the daily WATV My Memo site:
 - Sign-in: Anthony signs in to My Memo himself on the Mac; the extension never types his ID, password or Common Key. Since 2026-10-06 (his choice) it types only the 6-digit PIN on My Memo's PIN screen, read from the Mac's Keychain through the companion. The one exception is the cloud runner, which types the WATV ID, password, Common Key and PIN from four GitHub Actions secrets (Anthony, 2026-10-05 and 2026-10-08). Nothing else may read or type them.
 - YouTube: Like only, never Unlike, no automatic comments (spam risk). The cloud runner does not Like at all (no Google sign-in in the cloud) and so never presses My Memo's heart; it presses the reply icon, as on the Mac.
 - The helper uses My Memo's own buttons, so My Memo's own checks still apply, and their messages are passed back word for word.
+
+## Private Group Hub
+
+https://mymemo-group-hub.lovelace-aml.chatgpt.site
+
+Connection and source: [Group Hub](sites/group-hub/README.md).

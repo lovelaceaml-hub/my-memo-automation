@@ -1,0 +1,33 @@
+name: Sync private Group Hub
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '5 6,7 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: private-group-hub-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Send latest export to the private Site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITES_TOKEN: ${{ secrets.MYMEMO_SITES_ACCESS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, json, base64, urllib.request
+          def request(url, headers, data=None):
+              with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=45) as response:
+                  return response.read()
+          source = json.loads(request('https://api.github.com/repos/lovelaceaml-hub/my-memo-automation/contents/status/status.json?ref=group-status', {'Authorization': 'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json', 'User-Agent':'MyMemo-Group-Hub'}))
+          export = base64.b64decode(source['content'])
+          result = json.loads(request('https://mymemo-group-hub.lovelace-aml.chatgpt.site/api/ingest', {'OAI-Sites-Authorization':'Bearer '+os.environ['SITES_TOKEN'], 'Content-Type':'application/json'}, export))
+          assert result.get('ok') is True, 'Site did not acknowledge the export'
+          print('Private Group Hub updated. Records through '+result['recordsThrough'])
+          PY
