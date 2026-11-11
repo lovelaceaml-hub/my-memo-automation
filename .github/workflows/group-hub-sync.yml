@@ -26,7 +26,10 @@ jobs:
               with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=45) as response:
                   return response.read()
           source = json.loads(request('https://api.github.com/repos/lovelaceaml-hub/my-memo-automation/contents/status/status.json?ref=group-status', {'Authorization': 'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json', 'User-Agent':'MyMemo-Group-Hub'}))
-          export = base64.b64decode(source['content'])
+          status = json.loads(base64.b64decode(source['content']))
+          goals_file = json.loads(request('https://api.github.com/repos/lovelaceaml-hub/my-memo-automation/contents/status/goals.json?ref=claude%2Fgroup-goals', {'Authorization': 'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json', 'User-Agent':'MyMemo-Group-Hub'}))
+          goals = json.loads(base64.b64decode(goals_file['content']))
+          export = json.dumps({'status':status,'config':goals.get('data',goals)}).encode()
           result = json.loads(request('https://mymemo-group-hub.lovelace-aml.chatgpt.site/api/ingest', {'OAI-Sites-Authorization':'Bearer '+os.environ['SITES_TOKEN'], 'Content-Type':'application/json'}, export))
           assert result.get('ok') is True, 'Site did not acknowledge the export'
           print('Private Group Hub updated. Records through '+result['recordsThrough'])

@@ -3,7 +3,7 @@ const ids=new Map();
 class El{constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.style={};this.dataset={};this.events={};this.classList={toggle(){}};this.clientWidth=500;this.value='';}setAttribute(k,v){this[k]=v;}addEventListener(k,v){this.events[k]=v;}append(...x){this.children.push(...x);}prepend(...x){this.children.unshift(...x);}replaceChildren(...x){this.children=x;}focus(){}close(){}showModal(){}click(){}remove(){}getBoundingClientRect(){return {left:0,right:500,top:0,bottom:500};}}
 const document={createElement:t=>new El(t),createElementNS:(_,t)=>new El(t),getElementById:id=>{if(!ids.has(id))ids.set(id,new El('div'));return ids.get(id);},querySelectorAll:()=>[],querySelector:()=>null,body:new El('body')};
 const data=new Map();const localStorage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
-const sandbox={document,localStorage,console,Intl,Date,URL,Blob,setTimeout,clearTimeout,history:{replaceState(){}},location:{hash:''}};sandbox.window=sandbox;sandbox.self=sandbox;sandbox.addEventListener=()=>{};sandbox.scrollTo=()=>{};
+const sandbox={setInterval:()=>0,fetch:async()=>{throw Error("Offline fixture")},document,localStorage,console,Intl,Date,URL,Blob,setTimeout,clearTimeout,history:{replaceState(){}},location:{hash:''}};sandbox.window=sandbox;sandbox.self=sandbox;sandbox.addEventListener=()=>{};sandbox.scrollTo=()=>{};
 vm.createContext(sandbox);
 for(const file of ['groupgoals.js','dashboard.js','site.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),sandbox,{filename:file});
 assert(ids.get('app').children.length>0);
@@ -18,7 +18,7 @@ assert.equal(vm.runInContext('S.status',sandbox),null);
  const handler=ids.get('import-file').events.change;
  await handler({target:{files:[{size:500,text:async()=>JSON.stringify(fixture)}]}});
  assert.equal(vm.runInContext('S.status.roster[0].name',sandbox),'Test Member');assert.equal(data.size,2);
- vm.runInContext('S.config.categories[0].goal=7;save(false)',sandbox);
+ vm.runInContext('cloudReady=true; saveCloud=async()=>{}; S.config.categories[0].goal=7;save(false)',sandbox);
  await new Promise(r=>setTimeout(r,650));
  vm.runInContext('returnRecords()',sandbox);assert.equal(vm.runInContext('S.config.categories[0].goal',sandbox),7);
  await handler({target:{files:[{size:5,text:async()=>'{bad'}]}});

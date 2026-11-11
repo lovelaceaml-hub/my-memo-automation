@@ -59,7 +59,10 @@ const pill = (cell) => {
   return ['met', 'missed', 'behind'].includes(cell.state) ? h('span', { class: `pill ${cell.state}` }, text) : text;
 };
 
+let saveGeneration=0;
 function save(rerender) {
+  const generation=++saveGeneration;
+  const configSnapshot=JSON.parse(JSON.stringify(S.config));
   dirty = true;
   const note = document.getElementById('saved');
   note.textContent = 'Saving…';
@@ -68,7 +71,8 @@ function save(rerender) {
   save.timer = setTimeout(async () => {
     try {
       
-      if (demoMode) demoConfig = JSON.parse(JSON.stringify(S.config)); else { localStorage.setItem(STORE_CONFIG, JSON.stringify(S.config)); await saveCloud(); }
+      if (demoMode) demoConfig = JSON.parse(JSON.stringify(S.config)); else { localStorage.setItem(STORE_CONFIG, JSON.stringify(S.config)); await saveCloud(configSnapshot); }
+      if(generation!==saveGeneration)return;
       dirty = false;
       note.textContent = demoMode ? 'Example updated · not saved' : 'Saved across your devices';
       setTimeout(() => { if (!dirty) note.hidden = true; }, 1500);
@@ -602,9 +606,9 @@ function tone(c) {
   if (c.possible) { const p = c.value / c.possible; return p >= 0.7 ? 'good' : p > 0 ? 'some' : 'zero'; }
   return c.value > 0 ? 'good' : 'zero';
 }
-const cellText = (c) => (!c.known ? ' to ' : c.possible ? `${c.value}/${c.possible}` : String(c.value));
+const cellText = (c) => (!c.known ? 'Not recorded' : c.possible ? `${c.value}/${c.possible}` : String(c.value));
 const LMS_WORD = { 'Completed': 'Complete', 'Took part': 'In progress', 'Did not take part': 'Incomplete' };
-const lmsWord = (v) => (v ? LMS_WORD[v] || v : ' to ');
+const lmsWord = (v) => (v ? LMS_WORD[v] || v : 'Not recorded');
 const lmsTone = { 'Completed': 'good', 'Took part': 'some', 'Did not take part': 'zero' };
 const lmsOf = (name) => (S.status.education || []).find((r) => r.name === name);
 const openMember = (n) => { S.statsPerson = n; go('stats'); };
@@ -628,7 +632,7 @@ function summaryView(now) {
     return h('div', { class: `card tile t-${tone(a)}` },
       h('div', { class: 'tile-name' }, m.name),
       h('div', { class: 'tile-row' },
-        h('div', null, h('div', { class: 'big' }, a.known ? String(a.value) : ' to '),
+        h('div', null, h('div', { class: 'big' }, a.known ? String(a.value) : 'Not recorded'),
           a.possible ? h('div', { class: 'small muted' }, `${pct(a.value, a.possible)}% of ${a.possible}`) : null),
         spark(trend.map((t) => t[m.id].value))),
       a.possible ? h('div', { class: 'meter', title: `${a.value} of ${a.possible}` }, h('span', { style: `width:${pct(a.value, a.possible)}%` })) : null,
@@ -766,7 +770,7 @@ function activityView(now) {
         const got = enteredDays(n, now.week);
         return h('tr', null, h('th', { class: 'sticky' }, h('button', { class: 'link', onclick: () => openMember(n) }, n), monthLine(n, now.week)),
           days.map((d) => dayCell(n, d)),
-          h('td', { class: `hc ${!rec ? 'none' : got === rec ? 'good' : got ? 'some' : 'zero'}` }, rec ? `${got}/${rec}` : ' to '));
+          h('td', { class: `hc ${!rec ? 'none' : got === rec ? 'good' : got ? 'some' : 'zero'}` }, rec ? `${got}/${rec}` : 'Not recorded'));
       }))))),
     h('div', { class: 'legend small' }, h('span', { class: 'act k-online' }, 'Online Mission'), h('span', { class: 'act k-preach' }, 'Preaching'), h('span', { class: 'act k-edu' }, 'Education'),
       h('span', { class: 'act k-worship' }, 'Worship'), h('span', { class: 'act k-other' }, 'Other'), h('span', { class: 'sw zero' }), 'not entered', h('span', { class: 'sw none' }), 'no record'),

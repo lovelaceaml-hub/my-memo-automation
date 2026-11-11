@@ -84,9 +84,13 @@ async function apiCall(path,options={}){
  let body;try{body=await response.json()}catch{throw Error('Sign in again to reconnect.');}
  if(!response.ok)throw Error(body.error||'Connection unavailable.');return body;
 }
-async function saveCloud(){
+let saveQueue=Promise.resolve();
+function saveCloud(config){
+ const operation=saveQueue.then(()=>writeCloud(config));saveQueue=operation.catch(()=>{});return operation;
+}
+async function writeCloud(config){
  if(!cloudReady)throw Error('Not connected. Your changes remain on this device.');
- const result=await apiCall('/api/settings',{method:'PUT',body:JSON.stringify({config:S.config,revision:cloudRevision})});
+ const result=await apiCall('/api/settings',{method:'PUT',body:JSON.stringify({config,revision:cloudRevision})});
  cloudRevision=result.revision;
 }
 async function refreshCloud(){

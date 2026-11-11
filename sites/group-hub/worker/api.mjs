@@ -18,10 +18,12 @@ export async function api(request,env){
   if(request.headers.get('origin'))return json({error:'Use the export service.'},403);
   const text=await request.text();if(text.length>4000000)return json({error:'Export too large.'},413);
   let data;try{data=JSON.parse(text)}catch{return json({error:'Invalid JSON.'},400)}
+  const config=data.config;data=data.status||data;
   if(!Array.isArray(data.roster)||!Array.isArray(data.daily)||!/^\d{4}-\d{2}-\d{2}$/.test(data.today||''))return json({error:'Invalid MyMemo export.'},400);
   const old=await env.BUCKET.get('source/current');
   if(old){const prior=await old.json();if(prior.status.today>data.today)return json({error:'Older export rejected.'},409)}
   await env.BUCKET.put('source/current',JSON.stringify({status:data,receivedAt:new Date().toISOString()}));
+  if(config&&Array.isArray(config.categories)&&Array.isArray(config.units))await env.BUCKET.put('config/main',JSON.stringify(config),{onlyIf:{etagDoesNotMatch:'*'}});
   return json({ok:true,recordsThrough:data.today});
  }
  if(path==='/api/settings'&&request.method==='PUT'){
