@@ -8,3 +8,5 @@ The browser reads private Sites R2 records and settings. Settings use conditiona
 Settings here belong to this Site. The existing Claude dashboard and Sunday summary keep their existing settings source. Nothing writes goals back to that source.
 
 Edit dist client files and worker/api.mjs. Run node scripts/build.mjs to embed the client assets into dist/server/index.js. Focused check: node checks/api.mjs. No full suite is authorized. Publish using the Sites workflow and preserve owner-private access.
+
+Verified 2026-11-11: first and second cloud export transfers succeeded. All 15 views opened with actual records, no browser errors. Cloud settings save acknowledged; current stored goal preserved. API checks cover missing identity, cross-origin rejection, stale exports, and concurrent settings edits. Full repository suites were not run.

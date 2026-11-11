@@ -9,3 +9,4 @@
 .bottom-nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}.wrap{padding-bottom:120px}
 @media(max-width:600px){.metric{min-width:0}.dashboard-heading h1{font-size:30px}.masthead{gap:8px}.mast-actions{min-width:0}.private-label{font-size:10px}.scroll table{font-size:13px}.tabs button{min-height:44px}.bar{margin-bottom:20px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.card > *,details,.scroll{min-width:0;max-width:100%}.scroll{width:100%}.card summary{overflow-wrap:anywhere}

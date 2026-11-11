@@ -415,7 +415,7 @@ function goalsView() {
         h('button', { class: 'primary', onclick: addIt }, 'Add category'))),
     h('section', { class: 'stack', id: 'categories' },
       h('h2', null, 'Your categories'),
-      h('p', { class: 'small muted' }, 'Changes save on this device and update this view. Download goals.json to transfer them to your existing workflow. New activities appear when you import an updated MyMemo export.'),
+      h('p', { class: 'small muted' }, 'Changes save privately across your devices. New activities appear with the nightly MyMemo export. These settings apply to this Group Hub.'),
       S.config.categories.map((c, i) => categoryEditor(c, i, sources))),
   ];
 }
@@ -817,7 +817,7 @@ const STAGES = [['Connected', 'some'], ['Attending', 'good'], ['Baptized', 'good
 
 function contactsView() {
   const raw = (S.status.records || {}).contacts || [];
-  if (!raw.length) return h('div', { class: 'card' }, h('h2', null, 'My contacts'), h('p', { class: 'muted' }, 'Import an updated MyMemo export containing these records.'));
+  if (!raw.length) return h('div', { class: 'card' }, h('h2', null, 'My contacts'), h('p', { class: 'muted' }, 'No records of this kind in the latest MyMemo export.'));
   const cat = subjectCatalogue(raw);
   const list = raw.map((c) => contactInfo(c, cat)).sort((a, b) => (b.last || b.date).localeCompare(a.last || a.date));
   const need = (c) => c.status !== 'Baptized' && c.idle != null && c.idle >= STALE_DAYS && c.idle <= QUIET_DAYS;
@@ -957,7 +957,7 @@ const notActive = (n) => G.statusRank(G.personInfo(S.config, n).status) >= 2;
 function subjectsView() {
   const everyone = (S.status.subjects || []).filter((m) => !notActive(m.name));
   const people = everyone.filter((m) => m.enrolled);
-  if (!everyone.length) return h('div', { class: 'card' }, h('h2', null, 'Subjects'), h('p', { class: 'muted' }, 'Import an updated MyMemo export containing these records.'));
+  if (!everyone.length) return h('div', { class: 'card' }, h('h2', null, 'Subjects'), h('p', { class: 'muted' }, 'No records of this kind in the latest MyMemo export.'));
   if (!people.some((m) => m.name === S.subjectPerson)) S.subjectPerson = people.length ? people[0].name : null;
   const filter = S.subjectFilter || 'all';
   const show = (name, key) => { S.subjectPerson = name; S.subjectFilter = key; render(); };
@@ -1067,7 +1067,7 @@ function render() {
   after = [];
   if (S.unit !== 'all' && !S.config.units.some((u) => u.id === S.unit)) S.unit = 'all';
   const all = results();
-  if (!all.length) { welcome('This export has no dated activity yet. Import a newer export to see your dashboard.'); return; }
+  if (!all.length) { welcome('The latest export has no dated activity yet.'); return; }
   const weeks = all.map((r) => r.week);
   if (!weeks.includes(S.week)) {
     // Open on the current week (the one holding today), else the latest week on record.

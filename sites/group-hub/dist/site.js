@@ -52,7 +52,7 @@ $('import-file').addEventListener('change',async e=>{
    try{localStorage.setItem(STORE_STATUS,JSON.stringify(next));localStorage.setItem(STORE_CONFIG,JSON.stringify(config));}
    catch(err){if(oldStatus===null)localStorage.removeItem(STORE_STATUS);else localStorage.setItem(STORE_STATUS,oldStatus);if(oldConfig===null)localStorage.removeItem(STORE_CONFIG);else localStorage.setItem(STORE_CONFIG,oldConfig);throw Error('Device storage is full. Your previous records were kept.');}
   }catch(err){Object.assign(S,previous);demoMode=previous.demo;render();throw err;}
-  $('manage').close();notify('Records imported and saved on this device.');
+  $('manage').close();notify('Local preview loaded. Refresh returns to your connected records.');
  }catch(err){notify(err instanceof SyntaxError?'This is not a valid JSON file.':err.message);}
 });
 function readConfig(){try{return validConfig(JSON.parse(localStorage.getItem(STORE_CONFIG))||G.normalize(null));}catch{return G.normalize(null);}}
@@ -68,7 +68,7 @@ function showDemo(){
 function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=h('a',{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('export-backup').onclick=()=>{if(!S.status||demoMode)return;download(`mymemo-group-backup-${S.today}.json`,{format:'mymemo-group-hub-backup',exportedAt:new Date().toISOString(),status:S.status,config:S.config});};
 $('export-goals').onclick=()=>{if(!S.status||demoMode)return;download('goals.json',S.config);};
-$('import-top').onclick=pickImport;$('import-records').onclick=pickImport;$('demo-button').onclick=showDemo;$('return-records').onclick=returnRecords;
+$('import-top').onclick=()=>{if(dirty)notify('Finish saving your changes before refreshing.');else refreshCloud();};$('import-records').onclick=pickImport;$('demo-button').onclick=showDemo;$('return-records').onclick=returnRecords;
 $('apps-button').onclick=()=>$('launcher').showModal();$('manage-button').onclick=()=>$('manage').showModal();
 $('home-link').onclick=e=>{e.preventDefault();if(S.status)go('summary');else welcome();};
 function visit(tab){if(S.status)go(tab);else notify('Import your records or explore the example to open this view.');$('launcher').close();}
