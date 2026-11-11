@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-11",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-11T08:18:53.300Z",
+ "finishedAt": "2026-11-11T08:26:46.279Z",
+ "counts": {
+  "readings": 6,
+  "videos": 4,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "42985981146",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "[Christ Ahnsahnghong] Chapter 8 Those Who Insist That There Is No Soul",
+   "url": "https://www.youtube.com/watch?v=HSYQf4jk2ic",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-11T08:19:18.886Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "WMSCOG | Believes in Heavenly Mother #shorts",
+   "url": "https://www.youtube.com/watch?v=JA4osnROXRA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-11T08:19:26.903Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "The Church of God in Dubai, United Arab Emirates",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Dubai,_United_Arab_Emirates",
+   "result": null,
+   "at": "2026-11-11T08:20:37.151Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "There exist the male image of God, the Father and the female image of God, the Mother. #shorts",
+   "url": "https://www.youtube.com/watch?v=sWt7nz5TD_Y",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-11T08:20:45.065Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "Heavenly Wedding Banquet Reveals God the Mother",
+   "url": "https://ukwmscog.org/beliefs/god-the-mother/heavenly-wedding-banquet-reveals-god-the-mother/",
+   "result": null,
+   "at": "2026-11-11T08:21:53.641Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "Listen to Whatever Sarah Tells You | God the Mother",
+   "url": "https://www.youtube.com/watch?v=K8pMvCeAGlQ",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-11T08:22:01.345Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "Aaron",
+   "url": "https://churchofgod.wiki/en/Aaron",
+   "result": null,
+   "at": "2026-11-11T08:23:08.978Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "Gospel of John",
+   "url": "https://churchofgod.wiki/en/Gospel_of_John",
+   "result": null,
+   "at": "2026-11-11T08:24:17.490Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Disaster Relief for Local Area Communities",
+   "url": "https://ukwmscog.org/activities/disaster-relief/disaster-relief-local-area-communities/",
+   "result": null,
+   "at": "2026-11-11T08:25:24.971Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "What Kind of Church Is the Church of God?",
+   "url": "https://ahnsahnghong.com/en/faq/what-is-church-of-god/",
+   "result": null,
+   "at": "2026-11-11T08:26:33.606Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 473
+}
