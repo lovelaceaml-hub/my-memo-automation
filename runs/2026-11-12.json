@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-12",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-12T08:19:25.092Z",
+ "finishedAt": "2026-11-12T08:30:09.488Z",
+ "counts": {
+  "readings": 9,
+  "videos": 1,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "43181913624",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "The Church of God in Panama City, Panama",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Panama_City,_Panama",
+   "result": null,
+   "at": "2026-11-12T08:20:46.405Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "God Elohim: God the Father and God the Mother",
+   "url": "https://ahnsahnghong.com/en/teaching/elohim-god/",
+   "result": null,
+   "at": "2026-11-12T08:21:55.917Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "Nazareth",
+   "url": "https://churchofgod.wiki/en/Nazareth",
+   "result": null,
+   "at": "2026-11-12T08:23:04.454Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Nebuchadnezzar",
+   "url": "https://churchofgod.wiki/en/Nebuchadnezzar",
+   "result": null,
+   "at": "2026-11-12T08:24:12.012Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "Temple",
+   "url": "https://churchofgod.wiki/en/Temple",
+   "result": null,
+   "at": "2026-11-12T08:25:19.520Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "Council of Nicaea",
+   "url": "https://churchofgod.wiki/en/Council_of_Nicaea",
+   "result": null,
+   "at": "2026-11-12T08:26:28.042Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "Nazirite",
+   "url": "https://churchofgod.wiki/en/Nazirite",
+   "result": null,
+   "at": "2026-11-12T08:27:33.657Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "Did Christ Ahnsahnghong Come on the Real Clouds?",
+   "url": "https://www.youtube.com/watch?v=IppxdZJHiCQ",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-12T08:27:41.258Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "God the Mother",
+   "url": "https://sgwmscog.org/bible-study/heavenly-mother/about-god-the-mother/",
+   "result": null,
+   "at": "2026-11-12T08:28:49.858Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "The History of the Kingdom of Israel: Why Did Israel and Judah Perish?",
+   "url": "https://ahnsahnghong.com/en/christ/kingdom-of-israel/",
+   "result": null,
+   "at": "2026-11-12T08:29:57.519Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 644
+}
