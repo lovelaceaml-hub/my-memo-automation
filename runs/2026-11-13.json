@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-13",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-13T08:18:42.786Z",
+ "finishedAt": "2026-11-13T08:25:26.811Z",
+ "counts": {
+  "readings": 5,
+  "videos": 5,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "43392166297",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "[The 76th Overseas Visiting Group] Exploring Korea: Gyeongbokgung Palace 1 | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=zb3pvk5gWTU",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-13T08:19:01.316Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "Do You Know the Secret in the Lord’s Prayer?",
+   "url": "https://www.youtube.com/watch?v=nwWbnQhhTds",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-13T08:19:10.197Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "EXPLANATIONS OF THE TRINITY GOD THE FATHER, GOD THE SON AND GOD THE HOLY SPIRIT",
+   "url": "https://ahnsahnghong.com/en/teaching/explanations-of-the-trinity/",
+   "result": null,
+   "at": "2026-11-13T08:20:21.426Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "Let Us Run to the Very End for the Prize of Our Calling | WMSCOG, Church of God, Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=3F8Uq3eIVcM",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-13T08:20:29.159Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "Heavenly Mother is God who gives us eternal life.",
+   "url": "https://ukwmscog.org/beliefs/god-the-mother/heavenly-mother-god-gives-us-eternal-life/",
+   "result": null,
+   "at": "2026-11-13T08:21:36.763Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "Interpretation of the Bible",
+   "url": "https://churchofgod.wiki/en/Interpretation_of_the_Bible",
+   "result": null,
+   "at": "2026-11-13T08:22:47.270Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "Introduction Video of the Church of God. Part 6 | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=lLAkJUM-vR0",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-13T08:22:55.191Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "Filial Piety",
+   "url": "https://sgwmscog.org/special-column/special-story/filial-piety/",
+   "result": null,
+   "at": "2026-11-13T08:24:02.015Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "Green transportation, the effect of riding a bicycle [Green Workplace Project] 《Church of God》",
+   "url": "https://www.youtube.com/watch?v=bLC-pViveHA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-13T08:24:09.935Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "The Root of David and the Church of God",
+   "url": "https://phwmscog.org/beliefs/second-coming-christ/root-of-david-and-church-of-god/",
+   "result": null,
+   "at": "2026-11-13T08:25:14.634Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 404
+}
