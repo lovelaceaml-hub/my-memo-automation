@@ -1,0 +1,128 @@
+{
+ "date": "2026-11-14",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-11-14T08:17:38.201Z",
+ "finishedAt": "2026-11-14T08:22:54.586Z",
+ "counts": {
+  "readings": 3,
+  "videos": 7,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "43575027219",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "Blue Ocean | ASEZ WAO Environmental Concert Music Video",
+   "url": "https://www.youtube.com/watch?v=1Tf-wbfFsX0",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-14T08:18:10.049Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "The Way to Return to Heaven, New Covenant Passover | Church of God",
+   "url": "https://www.youtube.com/watch?v=AMcOJlaQbcg",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-14T08:18:17.892Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "Ahab and Jezebel",
+   "url": "https://churchofgod.wiki/en/Ahab_and_Jezebel",
+   "result": null,
+   "at": "2026-11-14T08:19:28.154Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "Designing My Own Reusable Cup [Green Workplace Project] 《World Mission Society Church of God》",
+   "url": "https://www.youtube.com/watch?v=DlDz215gjGk",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-14T08:19:36.189Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "WMSCOG I Hold for Hope Campaign in Trinidad #shorts",
+   "url": "https://www.youtube.com/watch?v=XTuihcY-a-A",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-14T08:19:44.473Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "Introduction Video of the Church of God. Part 1 | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=HP5iuRRJ4-8",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-14T08:19:52.405Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "Autumn Trees Bearing Fruit | God the Mother",
+   "url": "https://www.youtube.com/watch?v=BXf9bYYCCBg",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-14T08:20:00.137Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "[Student TV] Genesis Chapter 1. The Beginning | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=hiEYE8b3hYE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-14T08:20:08.137Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "The Meaning of the Seal of God in the Bible",
+   "url": "https://phwmscog.org/beliefs/christian-essentials/the-meaning-of-the-seal-of-god-in-the-bible/",
+   "result": null,
+   "at": "2026-11-14T08:21:16.704Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "Passover, the Law of Freedom",
+   "url": "https://watv.org/bible_word/passover-law-freedom/",
+   "result": null,
+   "at": "2026-11-14T08:22:25.386Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Co-worker Lovelace PLATINUM 9 ON OFF 95 / 195 XP PLATINUM 10 This Month 14 Time(s) Total 74 Time(s) Stage | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 316
+}
