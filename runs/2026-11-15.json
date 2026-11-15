@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-15",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-15T08:18:29.237Z",
+ "finishedAt": "2026-11-15T08:22:22.110Z",
+ "counts": {
+  "readings": 2,
+  "videos": 8,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "43693809864",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "Love Is the Fulfillment of the Law | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=AmMbul1XIPI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-15T08:18:53.070Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "Noah’s Ark & the Spiritual Ark of Salvation 【World Mission Society Church of God】",
+   "url": "https://www.youtube.com/watch?v=PZEm8LNsJow",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-15T08:19:00.866Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "「Messages of Encouragement for Global ASEZ Summit 2019」 Eduardo Manahan Año",
+   "url": "https://www.youtube.com/watch?v=sX9sk8gzJrE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-15T08:19:08.616Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "Heavenly Father`s Boundless Sacrifice | WMSCOG, Church of God, God the Mother, Newsong",
+   "url": "https://www.youtube.com/watch?v=OOa-H1ps28g",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-15T08:19:16.515Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "ASEZ WAO White Playground Cleanup | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=oMRugLJAytk",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-15T08:19:24.332Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "Sunday Worship Is Not Found in the Bible | Origin & History",
+   "url": "https://ahnsahnghong.com/en/church-of-god/sunday-worship/",
+   "result": null,
+   "at": "2026-11-15T08:20:34.580Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "World Mission Society Church of God 2024 Highlights",
+   "url": "https://www.youtube.com/watch?v=ALze5SsoLHs",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-15T08:20:42.345Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "The Truth That Can Never Fail | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=6cy0Z8kBmf4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-15T08:20:50.577Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "False Prophets: How to Recognize Them",
+   "url": "https://phwmscog.org/beliefs/christian-essentials/false-prophets/",
+   "result": null,
+   "at": "2026-11-15T08:21:57.238Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "With These Little Lips of Mine | WMSCOG, Church of God, God the Mother, Heavenly Mother, Newsong",
+   "url": "https://www.youtube.com/watch?v=Ppp0atfHc7k",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-15T08:22:04.924Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 233
+}
