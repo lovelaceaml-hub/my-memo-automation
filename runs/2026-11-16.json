@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-16",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-11-16T08:34:09.204Z",
+ "finishedAt": "2026-11-16T08:41:57.323Z",
+ "counts": {
+  "readings": 6,
+  "videos": 4,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "43832205724",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "God Inspects Us",
+   "url": "https://watv.org/bible_word/god-inspects-us/",
+   "result": null,
+   "at": "2026-11-16T08:35:35.644Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "Holy Is Today | WMSCOG, Church of God, God the Mother, Ahnsahnghong, Newsong",
+   "url": "https://www.youtube.com/watch?v=GlY_igc3MxM",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-16T08:35:43.830Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "There Is Only Heaven in My Heart | WMSCOG, Church of God, God the Mother, Heavenly Mother, Newsong",
+   "url": "https://www.youtube.com/watch?v=AEp8rvM_hVA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-16T08:35:51.716Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "The Seal of God",
+   "url": "https://sgwmscog.org/bible-study/passover/the-seal-of-god/",
+   "result": null,
+   "at": "2026-11-16T08:36:58.512Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "(Teachings of Mother) No. 6 | WMSCOG, Church of God, God the Mother",
+   "url": "https://www.youtube.com/watch?v=SrcKbofNoLk",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-16T08:37:06.496Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "The Value of the New Name",
+   "url": "https://watv.org/bible_word/new-name/",
+   "result": null,
+   "at": "2026-11-16T08:38:15.103Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "God the Mother, Eternal Life",
+   "url": "https://watv.org/bible_word/mother-eternal-life/",
+   "result": null,
+   "at": "2026-11-16T08:39:21.753Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "The Root of David",
+   "url": "https://churchofgod.wiki/en/The_Root_of_David",
+   "result": null,
+   "at": "2026-11-16T08:40:32.364Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "ASEZ Meeting With Jerome C. Glenn",
+   "url": "https://churchofgod.wiki/en/ASEZ_Meeting_With_Jerome_C._Glenn",
+   "result": null,
+   "at": "2026-11-16T08:41:41.958Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "Christian Conduct | WMSCOG, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=CU5Y3StDBEo",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-16T08:41:49.966Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 468
+}
