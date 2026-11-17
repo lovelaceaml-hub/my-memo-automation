@@ -1,0 +1,128 @@
+{
+ "date": "2026-11-17",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-11-17T08:19:32.356Z",
+ "finishedAt": "2026-11-17T08:24:32.427Z",
+ "counts": {
+  "readings": 3,
+  "videos": 7,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "44045683915",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "The Regulation of the Veil",
+   "url": "https://seawmscog.org/beliefs/christian-essentials/the-regulation-of-the-veil/",
+   "result": null,
+   "at": "2026-11-17T08:20:55.020Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "The Holy Spirit's Amazing and Wonderful Works | WMSCOG, Church of God, God the Mother, Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=JIOByoqVBpE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-17T08:21:02.566Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "Sabbath: As Seen in the New Testament",
+   "url": "https://sgwmscog.org/bible-study/sabbath/sabbath-which-day-of-the-week-is-it/",
+   "result": null,
+   "at": "2026-11-17T08:22:09.198Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "✉Starlight Letter, Have a Joyful Day by One Slight Difference!, World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=-YY7rkNcI7k",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-17T08:22:16.611Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "[WATV News] Making Sweet and Crispy Tanghulu | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=yBCVY18WYfw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-17T08:22:24.163Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "The physical world was created to show us the spiritual world. #shorts",
+   "url": "https://www.youtube.com/watch?v=9zVQRxOjCvc",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-17T08:22:31.579Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "[Seminar Video] Do you know the Truth Behind Christmas? God the Mother in the Church of God",
+   "url": "https://www.youtube.com/watch?v=p8OLlj7ynto",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-17T08:22:39.110Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "O Mother, You Are Life | WMSCOG, Church of God, God the Mother, Heavenly Mother, Newsong",
+   "url": "https://www.youtube.com/watch?v=z_R2TfXFNmQ",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-17T08:22:46.860Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "✉Starlight Letter, What Did the Father Truly Mean by Saying, “Nothing”?, Church of God",
+   "url": "https://www.youtube.com/watch?v=-yz76f0z0tU",
+   "result": "Like skipped (cloud)",
+   "at": "2026-11-17T08:22:54.359Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "A Life of Prayer",
+   "url": "https://jerusalemmother.com/en/word/life-of-prayer/",
+   "result": null,
+   "at": "2026-11-17T08:24:03.041Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Co-worker Lovelace PLATINUM 10 ON OFF 119 / 230 XP EMERALD 1 This Month 17 Time(s) Total 77 Time(s) Stage | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 300
+}
