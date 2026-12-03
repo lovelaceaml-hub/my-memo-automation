@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-03",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-12-03T08:28:45.110Z",
+ "finishedAt": "2026-12-03T08:33:48.553Z",
+ "counts": {
+  "readings": 3,
+  "videos": 7,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "47066559802",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "Jesus Who Eagerly Desired to Eat the Passover | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=xMD4z23mgG4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-03T08:29:06.986Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "WMSCOG I ASEZ Zero Plastic 2040: Forum & Cleanup at Flushing Meadows Corona Park, NY",
+   "url": "https://www.youtube.com/watch?v=E83zZUkJhBw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-03T08:29:14.883Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "78th Overseas Visiting Group",
+   "url": "https://watv.org/78th-overseas-visiting-group/",
+   "result": null,
+   "at": "2026-12-03T08:30:27.101Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "Where Does Maternal Instinct Start?",
+   "url": "https://www.youtube.com/watch?v=pEaPQO45W0k",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-03T08:30:34.861Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "WMSCOG | ASEZ Tree Planting celebrating the 1,000th tree planting in Refilwe&Cullinan, Pretoria",
+   "url": "https://www.youtube.com/watch?v=pmBVayDUkD8",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-03T08:30:42.629Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "WMSCOG I Bringing Together Community Members for a Time of Healing, Newport News, VA",
+   "url": "https://www.youtube.com/watch?v=yUAF5vgsW0M",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-03T08:30:50.377Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "God’s Work Fulfilled According to Faith | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=loxdjLXvEXI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-03T08:30:58.144Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "Who Are the Spiritually Blind? | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=yMnTYTRTh_M",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-03T08:31:06.294Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "First and Greatest Commandment",
+   "url": "https://malawiwmscog.org/beliefs/christian-essentials/first-and-greatest-commandment/",
+   "result": null,
+   "at": "2026-12-03T08:32:13.810Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "Authenticity and Heresy, and the Church of God",
+   "url": "https://sgwmscog.org/bible-study/authenticity-and-heresy-and-the-church-of-god/",
+   "result": null,
+   "at": "2026-12-03T08:33:19.469Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 5 ON OFF 118 / 230 XP EMERALD 6 This Month 3 Time(s) Total 93 Time(s) Stage Map B | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 303
+}
