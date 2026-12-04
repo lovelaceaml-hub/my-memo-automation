@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-04",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-12-04T08:19:37.976Z",
+ "finishedAt": "2026-12-04T08:23:31.001Z",
+ "counts": {
+  "readings": 2,
+  "videos": 8,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "47296469884",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "Beth-shemesh",
+   "url": "https://churchofgod.wiki/en/Beth-shemesh",
+   "result": null,
+   "at": "2026-12-04T08:20:59.022Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "ASEZ WAO Bokmakierie Canal Clean-Up | Athlone, Cape Town | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=k_25hxk-mzo",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-04T08:21:07.460Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "Starlight Letter, Secret Behind Homemade Snacks, World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=nZ6aYBmQwwo",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-04T08:21:15.642Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "Considering the Danger of Counterfeit | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=qBEY5dydikc",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-04T08:21:23.858Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "Do Not Let the Sun Go Down While You Are Still Angry | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=dxj6yKyg2aQ",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-04T08:21:32.024Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "WMSCOG I Family Field Day  - Children of Laughter #shorts",
+   "url": "https://www.youtube.com/watch?v=g-Gmx3pIlX8",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-04T08:21:40.091Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "[Happy Words Campaign] Happy Words make Happy World",
+   "url": "https://www.youtube.com/watch?v=X6DjPQWKBnw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-04T08:21:48.256Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "The Rich Man & Lazarus | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=bvufftGLavI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-04T08:21:56.506Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "The Puzzle of Truth Is Completed",
+   "url": "https://jerusalemmother.com/en/story/puzzle-of-truth/",
+   "result": null,
+   "at": "2026-12-04T08:23:05.067Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "Bronze Snake Incident Is the Prophecy of the Cross Reverence",
+   "url": "https://www.youtube.com/watch?v=ky-snstW8XA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-04T08:23:13.753Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 233
+}
