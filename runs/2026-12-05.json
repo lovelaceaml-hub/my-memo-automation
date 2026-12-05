@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-05",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-12-05T08:21:26.303Z",
+ "finishedAt": "2026-12-05T08:25:27.037Z",
+ "counts": {
+  "readings": 2,
+  "videos": 8,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "47498272812",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "Sharing Love with Neighbous for Commemoration of the Day of New Jerusalem, visit to Senior Citizens",
+   "url": "https://ukwmscog.org/activities/neighborly-love/visit-care-homes/",
+   "result": null,
+   "at": "2026-12-05T08:22:53.207Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "WMSCOG I ASEZ STAR Earth Day Clean Up #shorts",
+   "url": "https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3DHBTz8G1zEv0&q=EgQiyo_PGN-Tz9gGIjB8pl43qv-l-qBNiSfw3z801lN1JoL6KkoV_pazUjDDn8IUCBxK4Kzd5_LJjpATtSoyAnJSWgFDYIuO7qqUgqjO_AE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-05T08:22:59.912Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "The Torches and Trumpets of Gideon | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3D9BsRBM8AuUw&q=EgQiyo_PGOaTz9gGIjCj-qaqOzSB_mwoZhXcVGTfTEjV9QK735RBboK5outLPmzpJW-dBYXF_-PpNrz3nZoyAnJSWgFDYLSO6YzAxaeWSw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-05T08:23:06.661Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "WMSCOG | Mother's Love 60th Anniversary Concert - The Key to Peace is Mother's Love #shorts",
+   "url": "https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3DZ0ntvRNMS-c&q=EgQiyo_PGO2Tz9gGIjADtlUWCrqSjy9AVLzlXXHub4dHAhH0v_s4G2QjazbU6_JXVz7fLPQPMEm3DhTVhE8yAnJSWgFDYMvZiMuVxPfoigE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-05T08:23:13.463Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "Joy Appears in Gratitude | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3DHSb_R_M41eQ&q=EgQiyo_PGPSTz9gGIjDuNDriUzhO6LDoSyy9uL5KHBSqoW783uFq1XzKEbBW1A5DoNfGv931z177anhl3CcyAnJSWgFDYNykwaSY3ouGeQ",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-05T08:23:20.427Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "Our Dream | ASEZ WAO Environmental Concert Music Video",
+   "url": "https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3DwW8Kjv8qSJA&q=EgQiyo_PGPuTz9gGIjDFIUEA8gG9QFoQLBgJ0KvbgWYgEhg0gTYzHntoLu_qRqtIX7voyNVphPfhlRkFitQyAnJSWgFDYK-Ft9nE9_fQvgE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-05T08:23:27.361Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "WMSCOG | ASEZ vs Invasive trees",
+   "url": "https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3DXqex1NHRlX4&q=EgQiyo_PGIGUz9gGIjDVawVM39h0Kny2p50DOCfoqOrw2SDGOtHZkMqOzrhCtK3znpR8u252mkudl2fVuiQyAnJSWgFDYPzlhtOG1tXmtgE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-05T08:23:34.330Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "Through Baptism | WMSCOG, Church of God, God the Mother, Ahnsahnghong, Newsong",
+   "url": "https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3DFQA-ujeFpL0&q=EgQiyo_PGImUz9gGIjAsoYo4diSlUumDfaW_uqCG8exfoP-pZILojnnRVWY9ZIAGWYXdtomSzPIj0wWzXHgyAnJSWgFDYLrYlsfBn77j9gE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-05T08:23:41.396Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "POV: Korean Culture in 60sec | WMSCOG",
+   "url": "https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3D_B9SIteRw5k&q=EgQiyo_PGJCUz9gGIjA9k3Ud53_wD0sF46WOiA1KW2IfxLQ6TlVHDHe5sPr45tD_jitH18CdTCpRxPRSgm8yAnJSWgFDYK7SzLqG-eSPQw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-05T08:23:48.077Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "Idol",
+   "url": "https://churchofgod.wiki/en/Idol",
+   "result": null,
+   "at": "2026-12-05T08:24:57.764Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 6 ON OFF 34 / 230 XP EMERALD 7 This Month 5 Time(s) Total 95 Time(s) Stage Map Ba | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 241
+}
