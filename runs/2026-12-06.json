@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-06",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-12-06T08:17:20.985Z",
+ "finishedAt": "2026-12-06T08:20:06.088Z",
+ "counts": {
+  "readings": 1,
+  "videos": 9,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "47627050311",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "The Reason the Commander Spared the Child | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=XY2twaLIFeM",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:17:40.606Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "One Faith, Many Cultures, One Family | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=5F0ZQWEQ2ZY",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:17:48.271Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "God’s Errand | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=cjpohHwUfbw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:17:55.688Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "Heart of Love | WMSCOG, World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=2tDE6KJvCqU",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:18:03.075Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "ASEZ Zero Plastic Campaign-Bronx,NY #shorts",
+   "url": "https://www.youtube.com/watch?v=lTMO9w3xRb0",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:18:10.469Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "WMSCOG | 1585th Worldwide Blood Drive to Give Life Through the Love of the Passover",
+   "url": "https://www.youtube.com/watch?v=OIxS1BLxMd4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:18:18.068Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "WMSCOG | 1150th Worldwide Blood Drive in Puerto Rico #shorts",
+   "url": "https://www.youtube.com/watch?v=3sjrdeoY5s4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:18:25.353Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "Card News Ⅱ: Do You Know the Church Jesus Established?",
+   "url": "https://www.youtube.com/watch?v=3p5XFw3a1m8",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:18:32.954Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Bible Seminar “Elohim God” and Korean Culture Festival with IWBA",
+   "url": "https://kenyawmscog.org/activities/zion-event/bible-seminar-elohim-god-and-korean-culture-festival-with-iwba/",
+   "result": null,
+   "at": "2026-12-06T08:19:41.238Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "All the World, Do Not Be Silent! | WMSCOG, Church of God, God the Mother, Ahnsahnghong, Newsong",
+   "url": "https://www.youtube.com/watch?v=_ssEqyLXM-4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-06T08:19:48.817Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 165
+}
