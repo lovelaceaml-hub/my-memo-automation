@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-07",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-12-07T08:22:24.126Z",
+ "finishedAt": "2026-12-07T08:29:12.813Z",
+ "counts": {
+  "readings": 5,
+  "videos": 5,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "47779646690",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "Where Do Our Souls Come From?",
+   "url": "https://southafricawmscog.org/beliefs/christian-essentials/where-do-our-souls-come-from/",
+   "result": null,
+   "at": "2026-12-07T08:23:50.330Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Passover: The True Biblical Teaching",
+   "url": "https://southafricawmscog.org/beliefs/christian-essentials/passover-the-true-biblical-teaching/",
+   "result": null,
+   "at": "2026-12-07T08:24:57.906Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "The Apostles’ Creed",
+   "url": "https://churchofgod.wiki/en/The_Apostles%E2%80%99_Creed",
+   "result": null,
+   "at": "2026-12-07T08:26:09.577Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Cain and Abel",
+   "url": "https://churchofgod.wiki/en/Cain_and_Abel",
+   "result": null,
+   "at": "2026-12-07T08:27:18.159Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "Our Citizenship Is in Heaven | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=YRleVtpPsk8",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-07T08:27:25.872Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "One-Minute Summary of Heavenly Citizenship Qualifications | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=IV26ESVeHPU",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-07T08:27:33.223Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "Torrance Park Cleanup | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=VHvNTavwE1w",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-07T08:27:40.555Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "Starlight Line, Let’s Go With a Green Sea Turtle, World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=fk9H6YFLR60",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-07T08:27:48.091Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Is There Jesus’ Wife in the Bible?",
+   "url": "https://jerusalemmother.com/en/wife-of-jesus/",
+   "result": null,
+   "at": "2026-12-07T08:28:57.673Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "There Is Still a Chance | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=G8CDhaae_T4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-07T08:29:04.937Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 409
+}
