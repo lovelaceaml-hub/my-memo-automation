@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-08",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-12-08T08:19:23.856Z",
+ "finishedAt": "2026-12-08T08:27:40.157Z",
+ "counts": {
+  "readings": 6,
+  "videos": 4,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "48018390119",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "What the Brother Who Found a Gold Nugget Did | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=r3WnQOA2AiQ",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-08T08:19:51.248Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Sing Praise to God",
+   "url": "https://watv.org/bible_word/sing-praise-to-god/",
+   "result": null,
+   "at": "2026-12-08T08:21:03.411Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "[Christ Ahnsahnghong] Chapter 11 Jesus’ Soul and Our Soul",
+   "url": "https://www.youtube.com/watch?v=5HNVKhGovYw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-08T08:21:10.962Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Enoch",
+   "url": "https://churchofgod.wiki/en/Enoch",
+   "result": null,
+   "at": "2026-12-08T08:22:22.536Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "THE LAW OF MOSES & THE LAW OF CHRIST",
+   "url": "https://ahnsahnghong.com/en/teaching/the-law-of-moses-the-law-of-christ/",
+   "result": null,
+   "at": "2026-12-08T08:23:33.101Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "Apart From Me You Can Do Nothing | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=6zPfe6GFPic",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-08T08:23:40.454Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "2023 ASEZ Blue Carbon Cleanup",
+   "url": "https://sgwmscog.org/activities/environmental-protection/2023-asez-blue-carbon-cleanup/",
+   "result": null,
+   "at": "2026-12-08T08:24:49.142Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "Ezekiel (Bible)",
+   "url": "https://churchofgod.wiki/en/Ezekiel_(Bible)",
+   "result": null,
+   "at": "2026-12-08T08:25:59.703Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "The Twelve Tribes of Israel",
+   "url": "https://churchofgod.wiki/en/The_Twelve_Tribes_of_Israel",
+   "result": null,
+   "at": "2026-12-08T08:27:08.295Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "The Crown for Those Who Know the Value of the Kingdom of Heaven | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=WwYnaNXhiG4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-08T08:27:15.630Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 7 ON OFF 23 / 230 XP EMERALD 8 This Month 8 Time(s) Total 98 Time(s) Stage Map Ba | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 496
+}
