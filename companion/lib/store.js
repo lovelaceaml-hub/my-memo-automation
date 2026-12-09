@@ -53,4 +53,13 @@ function prune(obj, keep) {
   for (const k of keys.slice(0, Math.max(0, keys.length - keep))) delete obj[k];
 }
 
-module.exports = { Store };
+// A plain JSON file read whole and written atomically. A missing or unreadable file reads as {}.
+// `indent` is passed to JSON.stringify (0 writes compact JSON, as the group status state is).
+function jsonStore(file, indent = 1) {
+  return {
+    read() { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return {}; } },
+    write(all) { fs.writeFileSync(file + '.tmp', JSON.stringify(all, null, indent)); fs.renameSync(file + '.tmp', file); },
+  };
+}
+
+module.exports = { Store, jsonStore };
