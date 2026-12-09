@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-09",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-12-09T08:23:26.275Z",
+ "finishedAt": "2026-12-09T08:29:17.876Z",
+ "counts": {
+  "readings": 4,
+  "videos": 6,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "48260281393",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "ASEZ Global Sharing and Volunteering for Winter 2024",
+   "url": "https://watv.org/asez-winter-international-volunteer-2024/",
+   "result": null,
+   "at": "2026-12-09T08:24:54.961Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "ASEZ Zero Plastic 2040 Youth Forum -2 I WMSCOG",
+   "url": "https://www.youtube.com/watch?v=KE_VRchCvzM",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-09T08:25:03.382Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "Faith to Believe God Will Fulfill His Promises, and Its Blessings 【WMSCOG】",
+   "url": "https://www.youtube.com/watch?v=kqFUKOidQGk",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-09T08:25:11.431Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "[Zion Campaign] Concession, One Beautiful Step | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=csVctdf6n-E",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-09T08:25:19.397Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "Exposing Xmas",
+   "url": "https://sgwmscog.org/bible-study/christian-essentials/exposing-xmas/",
+   "result": null,
+   "at": "2026-12-09T08:26:27.974Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "[Student TV] Guests Arrive in a Remote Village | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=OErUBOSPDX0",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-09T08:26:35.860Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "Senior Citizens, You Are Our Heroes",
+   "url": "https://sgwmscog.org/activities/neighborly-love/senior-citizens-our-heroes/",
+   "result": null,
+   "at": "2026-12-09T08:27:42.505Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "My Chosen Instrument | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=bQp6TRXGk6A",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-09T08:27:50.457Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "Sacred Assembly of the Festival of Trumpets 2026 | WMSCOG, Church of God, Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=JO5uBte8NjI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-09T08:27:58.356Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "Weed-like Churches and God’s Judgment",
+   "url": "https://phwmscog.org/beliefs/christian-essentials/weed-like-churches/",
+   "result": null,
+   "at": "2026-12-09T08:29:05.038Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 352
+}
