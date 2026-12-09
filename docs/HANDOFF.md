@@ -8,9 +8,9 @@ Updated 2026-11-04 (review of 2026-11-03: [docs/reviews/2026-11-03-review.md](re
 
 - **One app now.** The Tampermonkey Online Mission script and the My Memo Easy Keys extension are merged into one Chrome extension (`extension/`), with a Mac companion (`companion/`) that reads `memo …` Signal Notes to Self. Plan and Build log: [PLAN-my-memo-helper.md](PLAN-my-memo-helper.md).
 - **Companion is live**: LaunchAgent `com.anthony.mymemo-helper`, 127.0.0.1:8797, log `~/Library/Logs/mymemo/helper.log`, heartbeat job `mymemo-helper`.
-- **Extension is running in Chrome Profile 5** (first v2.0.0 reporting to the companion and signed in to My Memo since 2026-09-30 10:35; the version in the repo is now 2.12.0). Profile 5 loads it directly from `extension/` (pinned). Until 2026-10-02 a second copy also loaded through the old `~/Projects/my-memo-easy-keys` link; that link is gone, so one copy runs after Chrome restarts. It reloads itself whenever `extension/manifest.json` has a new version.
+- **Extension is running in Chrome Profile 5** (first v2.0.0 reporting to the companion and signed in to My Memo since 2026-09-30 10:35; the version in the repo is now 2.18.0). Profile 5 loads it directly from `extension/` (pinned). Until 2026-10-02 a second copy also loaded through the old `~/Projects/my-memo-easy-keys` link; that link is gone, so one copy runs after Chrome restarts. It reloads itself whenever `extension/manifest.json` has a new version.
 - **Signal delay is a choice:** song-ingest checks Signal every 5 minutes, so a `memo …` text takes up to about 6 minutes end to end. Anthony chose on 2026-09-30 to keep 5 minutes rather than check every minute. The My Memo panel's type-in box skips Signal and starts within seconds.
-- **1:00 AM Online Mission** (LaunchAgent `com.anthony.mymemo-online-mission`) now opens `onlineMissionStageMap.wmc#mmh-autorun`. The old Tampermonkey script is switched off (Anthony, 2026-09-30).
+- **Mac Online Mission launcher** (LaunchAgent `com.anthony.mymemo-online-mission`, 1:00 AM originally, 3:00 AM backup in the repo copy since the cloud run went live) opens `onlineMissionStageMap.wmc#mmh-autorun`. The old Tampermonkey script is switched off (Anthony, 2026-09-30).
 - **Chrome was signed out of My Memo at 1:00 AM on 2026-09-30** (Easy Keys history shows `login.wmc#autorun`), so that night's run did not happen. The extension now messages Anthony when this happens and starts the run after he signs in.
 - **Unconnected preaching records are live (v2.2.0).** First real run 2026-09-30 3:21 PM: `memo acquaintance, 1 40m` created the Acquaintance Preaching record (1 man 40s, Bible), the memo saved in about 25 seconds, and the Signal confirmation went out. My Memo fills the memo's Online Mission row by itself from the day's Online Mission (watched / commented / viewed web). Connected contacts are not built.
 ## How My Memo behaves (learned)
@@ -34,8 +34,8 @@ Daily Activity Memo (`report_day_write_v2.wmc`, mapped 2026-09-30 from Chrome's 
 
 ## How to check it
 
-- `node --test companion/test/*.test.js` (106 tests on 2026-11-04).
-- `cd cloud && npm ci && xvfb-run -a node --test test/*.test.mjs` (15 tests, 7 of them end to end against the synthetic site in `cloud/test/fixture/site.mjs`).
+- `node --test companion/test/*.test.js` (119 tests on 2026-12-09; the `pg` test is skipped until `npm ci` has run in `companion/`).
+- `cd cloud && npm ci && xvfb-run -a node --test test/*.test.mjs` (16 tests on 2026-12-09, 8 of them end to end against the synthetic site in `cloud/test/fixture/site.mjs`).
 - Offline harness (not in Git; it holds cached personal pages): rebuild `report_day_write_v2.wmc` and its scripts from Chrome Profile 5's cache, serve them with a fake `doServlet.soa`, and inject the content scripts with a stand-in `chrome.runtime`. Used on 2026-09-30; results in the plan's Build log.
 - Live: send `status` in the My Memo chat (or `memo status` as a Note to Self); the reply arrives in My Memo within about 6 minutes (song-ingest reads Signal every 5 minutes).
 
