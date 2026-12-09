@@ -10,7 +10,7 @@
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { PATHS, SEL, LOGIN, WORDS, itemUrl, finishedOnOpen } = require('../../extension/shared/mission-selectors.js');
+const { PATHS, SEL, LOGIN, WORDS, itemUrl } = require('../../extension/shared/mission-selectors.js');
 
 const clean0 = (t) => String(t || '').split('\n')[0].slice(0, 120);
 

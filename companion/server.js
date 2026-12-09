@@ -18,7 +18,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 
-const { Store } = require('./lib/store.js');
+const { Store, jsonStore } = require('./lib/store.js');
 const { Helper } = require('./lib/core.js');
 const { History } = require('./lib/history.js');
 const { drain, pullCloud, memoText } = require('./lib/inbox.js');
@@ -94,47 +94,23 @@ function launchChrome() {
 const history = new History(path.join(DATA, 'online-mission.jsonl'));
 
 // Each member's connected / unconnected count per day, recorded at 9 PM (Our Group Activity).
-const groupFile = path.join(DATA, 'group-activity.json');
-const groupStore = {
-  read() { try { return JSON.parse(fs.readFileSync(groupFile, 'utf8')); } catch (_) { return {}; } },
-  write(all) { fs.writeFileSync(groupFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(groupFile + '.tmp', groupFile); },
-};
+const groupStore = jsonStore(path.join(DATA, 'group-activity.json'));
 
 // Sermon evaluations seen on Search for preaching evaluation (the page keeps one month).
-const evalFile = path.join(DATA, 'evaluations.json');
-const evalStore = {
-  read() { try { return JSON.parse(fs.readFileSync(evalFile, 'utf8')); } catch (_) { return {}; } },
-  write(all) { fs.writeFileSync(evalFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(evalFile + '.tmp', evalFile); },
-};
+const evalStore = jsonStore(path.join(DATA, 'evaluations.json'));
 
 // Each unit member's activities per day from the Church Activity Record, Anthony included (9:15 PM).
-const unitFile = path.join(DATA, 'unit-activity.json');
-const unitStore = {
-  read() { try { return JSON.parse(fs.readFileSync(unitFile, 'utf8')); } catch (_) { return {}; } },
-  write(all) { fs.writeFileSync(unitFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(unitFile + '.tmp', unitFile); },
-};
+const unitStore = jsonStore(path.join(DATA, 'unit-activity.json'));
 
 // The last education status read (Friday 6 PM), kept for the group status.
-const eduFile = path.join(DATA, 'education-status.json');
-const eduStore = {
-  read() { try { return JSON.parse(fs.readFileSync(eduFile, 'utf8')); } catch (_) { return {}; } },
-  write(all) { fs.writeFileSync(eduFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(eduFile + '.tmp', eduFile); },
-};
+const eduStore = jsonStore(path.join(DATA, 'education-status.json'));
 
 // The nightly records: attendance, Sabbath School, festival, goals, offline education, notices.
-const recordsFile = path.join(DATA, 'records.json');
-const recordsStore = {
-  read() { try { return JSON.parse(fs.readFileSync(recordsFile, 'utf8')); } catch (_) { return {}; } },
-  write(all) { fs.writeFileSync(recordsFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(recordsFile + '.tmp', recordsFile); },
-};
+const recordsStore = jsonStore(path.join(DATA, 'records.json'));
 
 // Each member's education subjects, one member at a time (each run replaces the last).
 const { addEduMember } = require('./lib/edusubjects.js');
-const eduSubjectsFile = path.join(DATA, 'education-subjects.json');
-const eduSubjectsStore = {
-  read() { try { return JSON.parse(fs.readFileSync(eduSubjectsFile, 'utf8')); } catch (_) { return {}; } },
-  write(all) { fs.writeFileSync(eduSubjectsFile + '.tmp', JSON.stringify(all, null, 1)); fs.renameSync(eduSubjectsFile + '.tmp', eduSubjectsFile); },
-};
+const eduSubjectsStore = jsonStore(path.join(DATA, 'education-subjects.json'));
 
 // The same launcher the 1:00 AM timer uses (opens the Stage Map with #mmh-autorun).
 function launchMission() {
@@ -350,7 +326,6 @@ server.on('error', (e) => {
 });
 
 // The group status: built and pushed nightly, texted on Sunday evening (lib/groupstatus.js).
-const groupStatusFile = path.join(DATA, 'group-status-state.json');
 const gsCfg = cfg.groupStatus || {};
 const groupStatus = !gsCfg.enabled ? null : new GroupStatus({
   config: gsCfg, helper, beat: heartbeat, log, getToken: () => ghToken(),
@@ -359,10 +334,7 @@ const groupStatus = !gsCfg.enabled ? null : new GroupStatus({
     education: eduStore.read(), subjects: eduSubjectsStore.read(), records: recordsStore.read(), extras: cfg.groupExtraMembers || [],
   }),
   readPrayer: () => readZoomFolder(home(gsCfg.prayerFolder)),
-  stateStore: {
-    read() { try { return JSON.parse(fs.readFileSync(groupStatusFile, 'utf8')); } catch (_) { return {}; } },
-    write(all) { fs.writeFileSync(groupStatusFile + '.tmp', JSON.stringify(all)); fs.renameSync(groupStatusFile + '.tmp', groupStatusFile); },
-  },
+  stateStore: jsonStore(path.join(DATA, 'group-status-state.json'), 0),
 });
 
 server.listen(cfg.port, '127.0.0.1', () => {
