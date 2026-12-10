@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-10",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-12-10T08:23:35.429Z",
+ "finishedAt": "2026-12-10T08:28:38.598Z",
+ "counts": {
+  "readings": 3,
+  "videos": 7,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "48504080861",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "WMSCOG | ASEZ vs Invasive trees | Interview",
+   "url": "https://www.youtube.com/watch?v=YhiUW9ciNYw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-10T08:23:57.100Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "WMSCOG I Give Blood. Give Hope - 1608th Worldwide Blood Drive in Newport News, VA",
+   "url": "https://www.youtube.com/watch?v=osridiEMWzc",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-10T08:24:04.848Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "How to Avoid Death | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=-goF_Wca_MU",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-10T08:24:12.815Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "Ascension Day Service and Sacred Assembly of the Day of Pentecost 2024",
+   "url": "https://watv.org/ascension-day-and-pentecost-2024/",
+   "result": null,
+   "at": "2026-12-10T08:25:23.111Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "All Mankind Was Condemned to Hell​​ | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=azDoCd2N5Rc",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-10T08:25:31.047Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "Introduction Video of the Church of God. Part 2 | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=n16C19235Gc",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-10T08:25:38.962Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "Veil",
+   "url": "https://www.youtube.com/watch?v=amHU8vbmTkk",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-10T08:25:46.828Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "〖NEW SONG〗Beautuful is Today 이렇게 아름다운 날 ▷ 하나님의교회 세계복음선교협회",
+   "url": "https://www.youtube.com/watch?v=kLfJxUQJqc0",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-10T08:25:54.979Z"
+  },
+  {
+   "n": 9,
+   "kind": "reading",
+   "title": "Feast of Tabernacles",
+   "url": "https://lawmscog.org/beliefs/feasts-of-god/feast-of-tabernacles/",
+   "result": null,
+   "at": "2026-12-10T08:27:02.544Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "ASEZ WAO’s Environmental Cleanup in Nairobi",
+   "url": "https://kenyawmscog.org/activities/cleanup-campaign/asez-waos-environmental-cleanup-in-nairobi/",
+   "result": null,
+   "at": "2026-12-10T08:28:09.245Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 7 ON OFF 174 / 230 XP EMERALD 8 This Month 10 Time(s) Total 100 Time(s) Stage Map | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 303
+}
