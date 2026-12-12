@@ -2,21 +2,21 @@
  "date": "2026-12-12",
  "runner": "cloud",
  "mode": "run",
- "status": "stopped",
- "attempts": 1,
- "startedAt": "2026-12-12T08:21:20.993Z",
- "finishedAt": "2026-12-12T08:27:20.076Z",
+ "status": "already-done",
+ "attempts": 2,
+ "startedAt": "2026-12-12T09:17:57.561Z",
+ "finishedAt": "2026-12-12T09:18:25.652Z",
  "counts": {
   "readings": 4,
   "videos": 6,
   "liked": 0
  },
  "itemsDone": 10,
- "attendanceSaved": false,
+ "attendanceSaved": true,
  "attendanceConfirmed": null,
- "attendanceText": null,
- "detail": "attendance not confirmed (no dialog after Save)",
- "githubRunId": "48951729133",
+ "attendanceText": "Saved",
+ "detail": "items were already done; attendance saved",
+ "githubRunId": "48956847826",
  "items": [
   {
    "n": 1,
@@ -101,28 +101,5 @@
  ],
  "pcNotice": false,
  "visibility": "visible",
- "afterSave": {
-  "path": "/onlineMission_v2.wmc",
-  "saveButton": {
-   "visible": true,
-   "disabled": false,
-   "text": "Save to Online Mission Attendance",
-   "coveredBy": "p"
-  },
-  "purposeOpen": true,
-  "popups": [],
-  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 8 ON OFF 90 / 230 XP EMERALD 9 This Month 12 Time(s) Total 102 Time(s) Stage Map | YouTube Website Content Playlist",
-  "buttons": [
-   "Lovelace",
-   "ON",
-   "OFF",
-   "Stage Map",
-   "Badge",
-   "Ranking",
-   "Save to Online Mission Attendance",
-   "Go to Daily Activity Memo",
-   "Close"
-  ]
- },
- "durationS": 359
+ "durationS": 28
 }
