@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-12",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-12-12T08:21:20.993Z",
+ "finishedAt": "2026-12-12T08:27:20.076Z",
+ "counts": {
+  "readings": 4,
+  "videos": 6,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "48951729133",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "Sarah (Abraham’s Wife)",
+   "url": "https://churchofgod.wiki/en/Sarah_(Abraham%E2%80%99s_Wife)",
+   "result": null,
+   "at": "2026-12-12T08:22:45.156Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "Tree Planting Initiative Brings Community Together",
+   "url": "https://kenyawmscog.org/activities/cleanup-campaign/tree-planting-initiative-brings-community-together/",
+   "result": null,
+   "at": "2026-12-12T08:23:53.730Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "Oh, Mother Covers My Poor Soul | WMSCOG, Church of God, God the Mother, Newsong",
+   "url": "https://www.youtube.com/watch?v=0pnWIOxfGPw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-12T08:24:01.334Z"
+  },
+  {
+   "n": 4,
+   "kind": "reading",
+   "title": "ASEZ Attending the 68th UN Civil Society Conference",
+   "url": "https://churchofgod.wiki/en/ASEZ_Attending_the_68th_UN_Civil_Society_Conference",
+   "result": null,
+   "at": "2026-12-12T08:25:09.909Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "The Existence of Heavenly Mother",
+   "url": "https://namibiawmscog.org/beliefs/the-existence-of-heavenly-mother/",
+   "result": null,
+   "at": "2026-12-12T08:26:18.492Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "God Who Came Lower Than the Angels | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=ykRqfOuSw8Q",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-12T08:26:25.947Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "ASEZ WAO Entradero Park Fire Prevention | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=H3ftDH-EIqA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-12T08:26:33.262Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "The Battle Between the Goddess Minerva and Arachne | WMSCOG",
+   "url": "https://www.youtube.com/watch?v=fH-Mhv014bA",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-12T08:26:40.794Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "Through Baptism | WMSCOG, Church of God, God the Mother, Ahnsahnghong, Newsong",
+   "url": "https://www.youtube.com/watch?v=tsHRD9mIODc",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-12T08:26:48.263Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "[Seminar Video] Do You Know the Secret of the Tree of Life? l World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=i8ucwkX17VY",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-12T08:26:55.793Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 8 ON OFF 90 / 230 XP EMERALD 9 This Month 12 Time(s) Total 102 Time(s) Stage Map | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 359
+}
