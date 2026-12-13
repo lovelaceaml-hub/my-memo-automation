@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-13",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-12-13T08:21:52.855Z",
+ "finishedAt": "2026-12-13T08:25:43.633Z",
+ "counts": {
+  "readings": 2,
+  "videos": 8,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "49086598451",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "God’s Letter That Contains God’s Heart | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=_8ft7zpyro8",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-13T08:22:10.710Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "The Sabbath Day Must Be Kept Until the End of the Age | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=KoHgh9lB1Tg",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-13T08:22:17.875Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "WMSCOG Shorts | What Is the Weight of My Faith? | Christ Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=-l7RDb2KotE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-13T08:22:25.225Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "The Place of Prophecy Where the Blessing of Eternal Life Is Granted | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=naKgQMo93XQ",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-13T08:22:32.542Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "Oh, Mother Covers My Poor Soul | WMSCOG, Church of God, God the Mother, Newsong",
+   "url": "https://www.youtube.com/watch?v=f_t5Y0wJVko",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-13T08:22:39.724Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "Those Who Found the Tree of Life—the Secret in Eden | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=CCaphGW4cQI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-13T08:22:47.042Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "The Last Adam and the Last Eve | WMSCOG, Church of God, God the Mother, Ahnsahnghong, Newsong",
+   "url": "https://www.youtube.com/watch?v=eGXnQCafc8I",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-13T08:22:54.208Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "Great Miracles Come From Great Faith",
+   "url": "https://jerusalemmother.com/en/word/great-faith/",
+   "result": null,
+   "at": "2026-12-13T08:24:04.660Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "[WATVnews] Little changes in thinking pattern | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=SKI_IdEkE9A",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-13T08:24:11.870Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "The Church of God in San Salvador, El Salvador",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_San_Salvador,_El_Salvador",
+   "result": null,
+   "at": "2026-12-13T08:25:21.464Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 231
+}
