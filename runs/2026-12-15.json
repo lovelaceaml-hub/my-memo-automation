@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-15",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-12-15T08:23:40.009Z",
+ "finishedAt": "2026-12-15T08:26:30.140Z",
+ "counts": {
+  "readings": 1,
+  "videos": 9,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "49496801085",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "WMSCOG | ASEZ San Diego Receives Certificate of Recognition - It takes commitment and teamwork",
+   "url": "https://www.youtube.com/watch?v=ljxBY98Qkbg",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:23:58.789Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "The Tongue Is a Small Part of the Body | God the Mother",
+   "url": "https://www.youtube.com/watch?v=y1t3X1UzSOM",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:24:06.131Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "WMSCOG Shorts | Values That Lead to Success | Christ Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=j5WkhvLhisc",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:24:13.496Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "With These Little Lips of Mine | WMSCOG, Church of God, God the Mother, Heavenly Mother, Newsong",
+   "url": "https://www.youtube.com/watch?v=9876jupYi0M",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:24:20.762Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "The Holy Spirit's Amazing and Wonderful Works | WMSCOG, Church of God, God the Mother, Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=qYn4b7qZUcg",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:24:28.096Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "WMSCOG | Mother's Love 60th Anniversary Concert - A Worthy and Memorable Event #shorts",
+   "url": "https://www.youtube.com/watch?v=uVOF1vTM5So",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:24:35.580Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "The Value of the Gospel",
+   "url": "https://churchofgod.wiki/en/The_Value_of_the_Gospel",
+   "result": null,
+   "at": "2026-12-15T08:25:43.972Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "[WATVnews] We Spread Happiness! Making Omurice! | Church of God",
+   "url": "https://www.youtube.com/watch?v=0rE3sWrRhl4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:25:51.342Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "Awarded the Medal of Honor From the Congress of the Republic of Peru | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=xFjr7cUyksE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:25:58.708Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "What Is the Goal of Our Faith? #Shorts",
+   "url": "https://www.youtube.com/watch?v=ycpGAAyOY40",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-15T08:26:05.990Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 9 ON OFF 79 / 230 XP EMERALD 10 This Month 15 Time(s) Total 105 Time(s) Stage Map | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 170
+}
