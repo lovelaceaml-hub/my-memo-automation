@@ -516,3 +516,25 @@ test('evaluations: recorded at 8:50 PM, kept, and the memo jobs carry the sermon
   assert.equal(sent.length, before + 1);
   assert.match(sent.at(-1), /Added sermon preaching evaluation to Tue, Oct 20 and completed it/);
 });
+
+test('an Online Mission left unfinished stops reminding once its day is over', async () => {
+  const { h, sent, missions, at, missionDone } = setup(lv('2026-10-07', '07:00'));
+  await h.tick();
+  await h.event({ type: 'mission', date: '2026-10-07', state: 'started' });
+  const id = '2026-10-07:mission';
+  assert.equal(h.chores()[id].status, 'open');
+  at('2026-10-07', '13:00');
+  await h.tick();
+  assert.ok(sent.some((t) => /Online Mission started but hasn't finished/.test(t))); // same day: still reminds
+
+  missionDone('2026-10-08');
+  at('2026-10-08', '07:00');
+  const before = sent.length;
+  const launches = missions.length;
+  await h.tick();
+  at('2026-10-08', '13:30');
+  await h.tick();
+  assert.equal(h.chores()[id].status, 'stopped');
+  assert.equal(sent.slice(before).filter((t) => /Online Mission/.test(t)).length, 0);
+  assert.equal(missions.length, launches);
+});
