@@ -189,6 +189,8 @@ const methods = {
       if (!c || !c.enabled || c.archived) { inst.status = 'stopped'; inst.doneAt = this.iso(); continue; } // switched off in Settings
       if (this.choreFinished(c, inst)) { inst.status = 'done'; inst.doneAt = this.iso(); continue; }
       if (inst.status === 'running') continue; // its job reports back
+      // The mission can only run on its own day: an old one left open nagged and reported red for weeks.
+      if (c.type === 'mission' && inst.date < today) { inst.status = 'stopped'; inst.doneAt = this.iso(); continue; }
       if (!c.repeatMin) continue; // "remind once"
       if (this.ms(inst.lastAt) >= c.repeatMin * MIN && !this.quiet()) await this.repeatChore(c, inst, id, due);
     }
