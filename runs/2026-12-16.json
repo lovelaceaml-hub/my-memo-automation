@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-16",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-12-16T08:20:36.890Z",
+ "finishedAt": "2026-12-16T08:26:34.835Z",
+ "counts": {
+  "readings": 4,
+  "videos": 6,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "49752145505",
+ "items": [
+  {
+   "n": 1,
+   "kind": "video",
+   "title": "People Whose Names Are Recorded in the Bible | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=hqW4z21H4YI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-16T08:21:03.040Z"
+  },
+  {
+   "n": 2,
+   "kind": "reading",
+   "title": "The Trinity",
+   "url": "https://namibiawmscog.org/beliefs/christ-ahnsahnghong/the-trinity/",
+   "result": null,
+   "at": "2026-12-16T08:22:09.483Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "ASEZ University Student Volunteers Bring Hope Through Murals to Kenyan Primary School",
+   "url": "https://kenyawmscog.org/activities/asez-university-student-volunteers-bring-hope-through-murals-to-kenyan-primary-school/",
+   "result": null,
+   "at": "2026-12-16T08:23:16.073Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "[Student TV] Together, We’re Unstoppable! | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=LUFScTUx-aI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-16T08:23:23.233Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "The Soul Exists – Even After Death",
+   "url": "https://namibiawmscog.org/beliefs/christian-essential/the-soul-exists-even-after-death/",
+   "result": null,
+   "at": "2026-12-16T08:24:29.820Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "Christian",
+   "url": "https://churchofgod.wiki/en/Christian",
+   "result": null,
+   "at": "2026-12-16T08:25:41.351Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "When Will Jesus Come a Second Time?",
+   "url": "https://www.youtube.com/watch?v=JZGlw73u3So",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-16T08:25:48.560Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "[Introducing Christ Ahnsahnghong] Faith Testimony: We Believe in Christ Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=ng74IsJPgAE",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-16T08:25:56.026Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "God’s Great Mystery | WMSCOG, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=gSZE6hCDUt4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-16T08:26:03.375Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "WMSCOG | Mordialloc Beach Cleanup | ASEZ WAO | Australia",
+   "url": "https://www.youtube.com/watch?v=CVa_e7qkPh4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-16T08:26:10.575Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 9 ON OFF 157 / 230 XP EMERALD 10 This Month 16 Time(s) Total 106 Time(s) Stage Ma | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 358
+}
