@@ -103,3 +103,37 @@ test('no captions: the description is used; a failed draft waits 6 hours; New dr
   assert.match(again.text, /New Covenant/);
   assert.equal(drafts.get('https://www.youtube.com/watch?v=videoAAAA1').redo, undefined);
 });
+
+test('with the shared runner, drafts go through claude-run and failures are named', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mmh-runner-'));
+  const runner = path.join(dir, 'claude-run');
+  fs.writeFileSync(runner, '#!/bin/sh\n');
+  fs.chmodSync(runner, 0o755);
+  const calls = [];
+  let fail = false;
+  const run = async (cmd, args, opts = {}) => {
+    calls.push({ cmd, args, input: opts.input, timeout: opts.timeout });
+    if (cmd === runner) {
+      if (fail) throw Object.assign(new Error('Command failed'), { code: 10, stderr: 'claude-run: signed-out: Failed to authenticate\n' });
+      return 'Thank you for reminding me that the hope of heaven gives us strength each day.';
+    }
+    return 'About the heavenly citizens and the hope of heaven.';
+  };
+  const history = new History(path.join(dir, 'history.json'));
+  const drafts = new CommentDrafts({ file: path.join(dir, 'drafts.json'), history, run,
+    config: { ytDlp: 'yt-dlp', claudeRunner: runner } });
+  history.add({ date: '2026-10-27', n: 7, kind: 'video', title: 'A video', url: 'https://www.youtube.com/watch?v=runnerVid1' });
+  const first = await drafts.step();
+  assert.ok(first && first.text.startsWith('Thank you'));
+  const ask = calls.find((c) => c.cmd === runner);
+  assert.deepEqual(ask.args.slice(0, 7), ['--model', 'sonnet', '--timeout', '180', '--caller', 'mymemo-helper', '--']);
+  assert.ok(ask.args.includes('--system-prompt'));
+  assert.match(ask.input, /^Title: A video/);
+  assert.equal(ask.timeout, 195000);
+
+  fail = true;
+  drafts.redo('https://www.youtube.com/watch?v=runnerVid1');
+  assert.equal(await drafts.step(), null);
+  assert.equal(drafts.get('https://www.youtube.com/watch?v=runnerVid1').error, 'claude signed out: signed-out: Failed to authenticate');
+  fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -77,6 +77,15 @@ function firstExisting(list) {
   return list.find((p) => { try { fs.accessSync(p, fs.constants.X_OK); return true; } catch (_) { return false; } }) || null;
 }
 
+const RUNNER_FAILURES = { 2: 'bad arguments', 3: 'claude not found', 10: 'signed out', 11: 'limit reached', 12: 'timed out', 13: 'failed' };
+
+// The runner's stderr is one line that never holds the prompt or the draft.
+function runnerError(e) {
+  const kind = RUNNER_FAILURES[e && e.code] || 'failed';
+  const why = String((e && e.stderr) || '').trim().replace(/^claude-run:\s*/, '');
+  return new Error(`claude ${kind}${why ? `: ${why}` : ''}`);
+}
+
 class CommentDrafts {
   constructor({ file, history, isCommented = () => false, log = () => {}, run = defaultRun, config = {}, now = () => Date.now() }) {
     Object.assign(this, { file, history, isCommented, log, run, now });
@@ -84,6 +93,14 @@ class CommentDrafts {
     const pyfw = '/Library/Frameworks/Python.framework/Versions';
     const pythons = (() => { try { return fs.readdirSync(pyfw).sort().reverse().map((v) => path.join(pyfw, v, 'bin/yt-dlp')); } catch (_) { return []; } })();
     this.ytDlp = config.ytDlp || firstExisting(['/opt/homebrew/bin/yt-dlp', '/usr/local/bin/yt-dlp', ...pythons, path.join(home, '.local/bin/yt-dlp')]);
+    // The shared Claude runner (automation-scripts bin/claude-run) owns the sign-in (Keychain
+    // "claude-unattended" token, else the normal login), a clean environment, isolation, the
+    // timeout, and an exit code per failure (10 signed out, 11 limit reached, 12 timeout).
+    // config.claudeRunner: a path, or false to call claude directly. When config.claude names
+    // a claude binary and no runner is set, claude is called directly, as before.
+    this.runner = config.claudeRunner === false ? null
+      : config.claudeRunner ? firstExisting([config.claudeRunner])
+        : config.claude ? null : firstExisting([path.join(home, 'Automation/bin/claude-run')]);
     this.claude = config.claude || firstExisting([path.join(home, '.local/bin/claude'), '/opt/homebrew/bin/claude', '/usr/local/bin/claude']);
     this.model = config.model || 'sonnet';
     this.busy = false;
@@ -126,7 +143,7 @@ class CommentDrafts {
 
   // One video per call; the server calls this every minute.
   async step() {
-    if (this.busy || !this.ytDlp || !this.claude) return null;
+    if (this.busy || !this.ytDlp || !(this.runner || this.claude)) return null;
     const all0 = this.read();
     const redoId = Object.keys(all0).find((id) => all0[id].redo);
     const v = (redoId && this.history && this.history.all().find((r) => videoId(r.url) === redoId)) || this.next();
@@ -152,7 +169,7 @@ class CommentDrafts {
   }
 
   async draft(v) {
-    const env = { ...process.env, PATH: [path.dirname(this.ytDlp), path.dirname(this.claude), '/usr/bin', '/bin', process.env.PATH || ''].join(':') };
+    const env = { ...process.env, PATH: [path.dirname(this.ytDlp), ...(this.claude ? [path.dirname(this.claude)] : []), '/usr/bin', '/bin', process.env.PATH || ''].join(':') };
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mmh-subs-'));
     let words = '';
     let from = 'captions';
@@ -175,8 +192,11 @@ class CommentDrafts {
     const avoid = [...new Set(done.slice(0, 8).map((d) => opening(d.text)).filter(Boolean))];
     const input = `Title: ${v.title || ''}\n\n${from === 'captions' ? 'Transcript' : 'Description'}:\n${words || '(none)'}\n\n` +
       `Style for this comment: ${style}` + (avoid.length ? `\nDo not start with any of these: ${avoid.map((a) => `"${a}"`).join(', ')}.` : '') + '\n';
-    const out = await this.run(this.claude, ['-p', '--model', this.model, '--tools', '', '--strict-mcp-config', '--no-session-persistence',
-      '--system-prompt', SYSTEM], { input, env, timeout: 180000 });
+    const out = this.runner
+      ? await this.run(this.runner, ['--model', this.model, '--timeout', '180', '--caller', 'mymemo-helper', '--', '--system-prompt', SYSTEM],
+        { input, env, timeout: 195000 }).catch((e) => { throw runnerError(e); })
+      : await this.run(this.claude, ['-p', '--model', this.model, '--tools', '', '--strict-mcp-config', '--no-session-persistence',
+        '--system-prompt', SYSTEM], { input, env, timeout: 180000 });
     const text = cleanDraft(out);
     if (!text) throw new Error('the draft did not look like a comment');
     return { text, from };
