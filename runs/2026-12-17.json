@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-17",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "signed-out-failed",
+ "attempts": 1,
+ "startedAt": "2026-12-17T08:18:41.950Z",
+ "finishedAt": "2026-12-17T08:19:25.840Z",
+ "counts": {
+  "readings": 0,
+  "videos": 0,
+  "liked": 0
+ },
+ "itemsDone": 0,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "sign-in failed: An error occurred. Please contact the administrator.\nOk",
+ "githubRunId": "50008618533",
+ "items": [],
+ "durationS": 44
+}
