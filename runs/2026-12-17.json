@@ -2,21 +2,104 @@
  "date": "2026-12-17",
  "runner": "cloud",
  "mode": "run",
- "status": "signed-out-failed",
- "attempts": 1,
- "startedAt": "2026-12-17T08:18:41.950Z",
- "finishedAt": "2026-12-17T08:19:25.840Z",
+ "status": "saved",
+ "attempts": 2,
+ "startedAt": "2026-12-17T09:15:19.144Z",
+ "finishedAt": "2026-12-17T09:20:58.629Z",
  "counts": {
-  "readings": 0,
-  "videos": 0,
+  "readings": 4,
+  "videos": 6,
   "liked": 0
  },
- "itemsDone": 0,
- "attendanceSaved": false,
+ "itemsDone": 10,
+ "attendanceSaved": true,
  "attendanceConfirmed": null,
- "attendanceText": null,
- "detail": "sign-in failed: An error occurred. Please contact the administrator.\nOk",
- "githubRunId": "50008618533",
- "items": [],
- "durationS": 44
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "50018372549",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "History of Abraham’s Family",
+   "url": "https://kenyawmscog.org/beliefs/god-the-mother/history-of-abrahams-family/",
+   "result": null,
+   "at": "2026-12-17T09:16:42.051Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "WMSCOG | Bible Webinar | Korean Cultural Festival | Australia",
+   "url": "https://www.youtube.com/watch?v=SW6vV7Mld9I",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-17T09:16:49.328Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "What Is Jesus’ Flesh and Blood? | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=J-d51CUVsIg",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-17T09:16:56.394Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "WMSCOG I ASEZ Student Volunteer for a Brighter Future",
+   "url": "https://www.youtube.com/watch?v=cxmB6kfTxNc",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-17T09:17:03.410Z"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "title": "Carnations of Thanks | WMSCOG, Church of God, God the Mother, Heavenly Mother, Newsong",
+   "url": "https://www.youtube.com/watch?v=7rTrUT9vW8g",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-17T09:17:10.509Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "Be Prepared by Preaching the Gospel",
+   "url": "https://jerusalemmother.com/en/word/be-ready/",
+   "result": null,
+   "at": "2026-12-17T09:18:20.051Z"
+  },
+  {
+   "n": 7,
+   "kind": "reading",
+   "title": "The Church of God in Atlanta, GA, USA",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Atlanta,_GA,_USA",
+   "result": null,
+   "at": "2026-12-17T09:19:28.767Z"
+  },
+  {
+   "n": 8,
+   "kind": "reading",
+   "title": "Sin Is Lawlessness",
+   "url": "https://jerusalemmother.com/en/word/sin-is-lawlessness/",
+   "result": null,
+   "at": "2026-12-17T09:20:37.246Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "The Story of Two Brothers Illustrating the Importance of Goals | WMSCOG, Church of God",
+   "url": "https://www.youtube.com/watch?v=-T7GP_fy8_s",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-17T09:20:44.368Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "WMSCOG I ASEZ WAO Stewart State Park 750 Trees Planted #shorts",
+   "url": "https://www.youtube.com/watch?v=D01xmSh4ouo",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-17T09:20:51.451Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 339
 }
