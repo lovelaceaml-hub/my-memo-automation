@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-18",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "stopped",
+ "attempts": 1,
+ "startedAt": "2026-12-18T08:17:04.186Z",
+ "finishedAt": "2026-12-18T08:20:52.326Z",
+ "counts": {
+  "readings": 2,
+  "videos": 8,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": false,
+ "attendanceConfirmed": null,
+ "attendanceText": null,
+ "detail": "attendance not confirmed (no dialog after Save)",
+ "githubRunId": "50255284691",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "The True Church Established by the Root of David",
+   "url": "https://lawmscog.org/beliefs/christ-ahnsahnghong/the-true-church-established-by-the-root-of-david/",
+   "result": null,
+   "at": "2026-12-18T08:18:23.024Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "WMSCOG Shorts | The Difference Between a Filial Son and an Unfilial Son | Christ Ahnsahnghong",
+   "url": "https://www.youtube.com/shorts/iE4uq9IBtHQ",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-18T08:18:30.723Z"
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "title": "The Passover That Grants Eternal Life & the Heavenly Family | WMSCOG, Church of God, Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=km4AZPPHO9I",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-18T08:18:37.823Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "The Bible Is Fact",
+   "url": "https://www.youtube.com/watch?v=VPLMORTxN9U",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-18T08:18:45.008Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "The Parable of the Wedding Banquet: Will You Attend?",
+   "url": "https://malawiwmscog.org/beliefs/god-the-mother/parable-of-the-wedding-banquet/",
+   "result": null,
+   "at": "2026-12-18T08:19:51.624Z"
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "title": "To Whom Is the Crown of Life Granted? | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=SpopDTEBnG4",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-18T08:19:58.785Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "[New song | Praise] My Home Prepared by Father | World Mission Society Church of God",
+   "url": "https://www.youtube.com/watch?v=8bwMvTIzJ6E",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-18T08:20:05.952Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "ASEZ GREENSHIP",
+   "url": "https://www.youtube.com/shorts/-jnXZXkPQ_Y",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-18T08:20:13.619Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "The Rich Man & Lazarus | WMSCOG, Church of God, Ahnsahnghong, God the Mother",
+   "url": "https://www.youtube.com/watch?v=bvufftGLavI",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-18T08:20:20.735Z"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "title": "WMSCOG | LA Wildfire Relief Drive part 6 #Short",
+   "url": "https://www.youtube.com/shorts/4SGHaSyXzy0",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-18T08:20:28.185Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "afterSave": {
+  "path": "/onlineMission_v2.wmc",
+  "saveButton": {
+   "visible": true,
+   "disabled": false,
+   "text": "Save to Online Mission Attendance",
+   "coveredBy": "p"
+  },
+  "purposeOpen": true,
+  "popups": [],
+  "nearSave": "Participate in Online Mission | Online Gospel Prophet Lovelace EMERALD 10 ON OFF 73 / 275 XP Diamond 1 This Month 18 Time(s) Total 108 Time(s) Stage Map | YouTube Website Content Playlist",
+  "buttons": [
+   "Lovelace",
+   "ON",
+   "OFF",
+   "Stage Map",
+   "Badge",
+   "Ranking",
+   "Save to Online Mission Attendance",
+   "Go to Daily Activity Memo",
+   "Close"
+  ]
+ },
+ "durationS": 228
+}
