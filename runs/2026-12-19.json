@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-19",
+ "runner": "cloud",
+ "mode": "run",
+ "status": "saved",
+ "attempts": 1,
+ "startedAt": "2026-12-19T08:15:08.455Z",
+ "finishedAt": "2026-12-19T08:21:59.864Z",
+ "counts": {
+  "readings": 5,
+  "videos": 5,
+  "liked": 0
+ },
+ "itemsDone": 10,
+ "attendanceSaved": true,
+ "attendanceConfirmed": null,
+ "attendanceText": "Saved",
+ "detail": null,
+ "githubRunId": "50464093926",
+ "items": [
+  {
+   "n": 1,
+   "kind": "reading",
+   "title": "Sabbath: The Day of the Creator",
+   "url": "https://sgwmscog.org/bible-study/sabbath/sabbath-day-of-creator/",
+   "result": null,
+   "at": "2026-12-19T08:16:29.744Z"
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "title": "WMSCOG I Hope Concert SWR #shorts",
+   "url": "https://www.youtube.com/watch?v=1T3ZsUx5TWk",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-19T08:16:37.184Z"
+  },
+  {
+   "n": 3,
+   "kind": "reading",
+   "title": "Seven Feasts in Three Times: Classification, Names, Prophecies",
+   "url": "https://ahnsahnghong.com/en/teaching/7-feasts-in-the-bible/",
+   "result": null,
+   "at": "2026-12-19T08:17:48.688Z"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "title": "[WATVNews] Family, the Source of Happiness-Bible Seminar for Pentecost",
+   "url": "https://www.youtube.com/watch?v=u45wpqh82xw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-19T08:17:56.065Z"
+  },
+  {
+   "n": 5,
+   "kind": "reading",
+   "title": "Thyatira",
+   "url": "https://churchofgod.wiki/en/Thyatira",
+   "result": null,
+   "at": "2026-12-19T08:19:06.565Z"
+  },
+  {
+   "n": 6,
+   "kind": "reading",
+   "title": "ASEZ and ASEZ WAO: International Volunteer and Cultural Exchanges Summer 2024",
+   "url": "https://watv.org/2024-asez-wao-volunteer-exchange/",
+   "result": null,
+   "at": "2026-12-19T08:20:18.169Z"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "title": "WMSCOG Shorts | What You Can Know When Spring Comes to a Small Pond | Christ Ahnsahnghong",
+   "url": "https://www.youtube.com/watch?v=a6FWyUPJn4g",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-19T08:20:25.477Z"
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "title": "You Raise Me Up – Pt. 7 Times Square NYC | Hope Sharing challenge | WMSCOG #shorts",
+   "url": "https://www.youtube.com/watch?v=LKkJzu3wy-E",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-19T08:20:32.943Z"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "title": "Getting Back Up Again with Hope 《World Mission Society Church of God》",
+   "url": "https://www.youtube.com/watch?v=CTRHw4e6EWw",
+   "result": "Like skipped (cloud)",
+   "at": "2026-12-19T08:20:40.059Z"
+  },
+  {
+   "n": 10,
+   "kind": "reading",
+   "title": "The Church of God in Dunedin, New Zealand",
+   "url": "https://churchofgod.wiki/en/The_Church_of_God_in_Dunedin,_New_Zealand",
+   "result": null,
+   "at": "2026-12-19T08:21:47.697Z"
+  }
+ ],
+ "pcNotice": false,
+ "visibility": "visible",
+ "durationS": 411
+}
